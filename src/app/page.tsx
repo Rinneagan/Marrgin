@@ -8,6 +8,7 @@ import { trackUniqueVisit, createAdminNotification, getHomepageData, HomepageDat
 import PieceCard from "@/components/PieceCard";
 import EmailSignup from "@/components/EmailSignup";
 import SurpriseButton from "@/components/SurpriseButton";
+import { OPENING_QUOTES } from "@/lib/openingQuotes";
 import { 
   ArrowRight, 
   MapPin, 
@@ -25,26 +26,12 @@ const letterAnimation: any = {
   }
 };
 
-// Protected signature poetry quotes for the 3.5s cinematic splash
-const quotes = [
-  { text: "Poetry is what gets lost in translation.", author: "Robert Frost" },
-  { text: "Poetry is when an emotion has found its thought and the thought has found words.", author: "Robert Frost" },
-  { text: "If I read a book and it makes my whole body so cold no fire can warm me, I know that is poetry.", author: "Emily Dickinson" },
-  { text: "Poetry is the clear expression of mixed feelings.", author: "W.H. Auden" },
-  { text: "A poem begins as a lump in the throat, a sense of wrong, a homesickness, a lovesickness.", author: "Robert Frost" },
-  { text: "Poetry is an echo, asking a shadow to dance.", author: "Carl Sandburg" },
-  { text: "To be a poet is a condition, not a profession.", author: "Robert Graves" },
-  { text: "Poetry is language at its most distilled and most powerful.", author: "Rita Dove" },
-  { text: "Genuine poetry can communicate before it is understood.", author: "T.S. Eliot" },
-  { text: "Poetry is the spontaneous overflow of powerful feelings.", author: "William Wordsworth" },
-];
-
 export default function Home() {
   const containerRef = useRef<HTMLDivElement>(null);
   const { scrollYProgress } = useScroll({ target: containerRef });
   
   // Splash screen state (Strictly protected design element)
-  const [randomQuote, setRandomQuote] = useState(quotes[0]);
+  const [randomQuote, setRandomQuote] = useState(OPENING_QUOTES[0]);
   const [isLoading, setIsLoading] = useState(true);
 
   // Database-driven homepage data
@@ -59,7 +46,7 @@ export default function Home() {
     }
 
     // Pick a random quote after hydration to avoid SSR mismatch
-    setRandomQuote(quotes[Math.floor(Math.random() * quotes.length)]);
+    setRandomQuote(OPENING_QUOTES[Math.floor(Math.random() * OPENING_QUOTES.length)]);
     
     // Protected 3.5-second cinematic splash screen timer
     const timer = setTimeout(() => {

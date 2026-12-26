@@ -8,7 +8,7 @@ import { motion, useScroll, useTransform, AnimatePresence } from "framer-motion"
 
 const QUOTES = [
   {
-    text: "Poetry is when an emotion has found its thought and the thought has found words.",
+    text: "A complete poem is one where an emotion has found its thought and the thought has found the words.",
     author: "Robert Frost",
   },
   {
@@ -16,7 +16,7 @@ const QUOTES = [
     author: "Ken Saro-Wiwa",
   },
   {
-    text: "Poetry is a clear expression of mixed feelings.",
+    text: "Poetry might be defined as the clear expression of mixed feelings.",
     author: "W.H. Auden",
   },
   {
