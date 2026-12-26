@@ -9,9 +9,12 @@ export type Quote = { piece: Piece; passages: Passage[] };
 export type CardShape = "story" | "post";
 export type CardTone = "dark" | "light";
 
+// Published pieces the author keeps off quote cards: The Silt in the Channel
+const NOT_QUOTABLE = new Set(["RKG5OhRORojrmvj5muy2"]);
+
 // Drafts, vaulted and unpublished pieces must never become a picture
 export function canQuote(piece: Piece): boolean {
-  return piece.status === "published" && !piece.isVaulted;
+  return piece.status === "published" && !piece.isVaulted && !NOT_QUOTABLE.has(piece.id);
 }
 
 function splitSentences(text: string): string[] {
@@ -181,7 +184,7 @@ function loadImage(src: string): Promise<HTMLImageElement | null> {
 }
 
 export async function drawQuoteCard(quote: Quote, shape: CardShape, tone: CardTone): Promise<Blob> {
-  if (!canQuote(quote.piece)) throw new Error("Only published pieces can be quoted");
+  if (!canQuote(quote.piece)) throw new Error("This piece can't be quoted");
   const [logo] = await Promise.all([loadImage("/icon.png"), loadCardFonts(quote)]);
 
   const canvas = document.createElement("canvas");
