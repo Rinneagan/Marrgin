@@ -21,6 +21,7 @@ import CommentsSection from "@/components/CommentsSection";
 import LanguageSwitch, { PoemLanguage } from "@/components/LanguageSwitch";
 import ReadNext from "@/components/ReadNext";
 import EmailSignup from "@/components/EmailSignup";
+import { HomeScreenCard } from "@/components/AddToHomeScreen";
 import CopyEmailButton from "@/components/CopyEmailButton";
 import QuoteCard from "@/components/QuoteCard";
 import { BUTTONDOWN_USERNAME } from "@/lib/newsletter";
@@ -629,6 +630,7 @@ export default function ReadingPage({ params }: { params: Promise<{ id: string }
       {!isZenMode && (
         <div className="w-full max-w-[820px] mx-auto mt-12 px-6 sm:px-10">
           <EmailSignup />
+          <HomeScreenCard />
         </div>
       )}
 
