@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react";
 import { useParams, useRouter } from "next/navigation";
 import { getUserProfile, getPoemsByUser, getCollectionsForUser, Poem, Collection, toggleFollowUser, checkIsFollowing } from "@/lib/db";
+import { bylineName } from "@/lib/author";
 import { useAuth } from "@/context/AuthContext";
 import Link from "next/link";
 import { motion } from "framer-motion";
@@ -112,9 +113,9 @@ export default function UserProfilePage() {
         <div className="w-24 h-24 mx-auto mb-6 bg-gray-100 dark:bg-gray-900 rounded-full flex items-center justify-center border-4 border-white dark:border-black shadow-lg">
           <Feather size={32} className="text-gray-400" />
         </div>
-        <h1 className="font-serif text-4xl md:text-5xl mb-2">{profile.currentPenName || profile.displayName}</h1>
+        <h1 className="font-serif text-4xl md:text-5xl mb-2">{bylineName(profile.currentPenName || profile.displayName)}</h1>
         {profile.currentPenName && profile.currentPenName !== profile.displayName && (
-          <p className="text-sm text-secondary uppercase tracking-widest mb-6">Also known as {profile.displayName}</p>
+          <p className="text-sm text-secondary uppercase tracking-widest mb-6">Also known as {bylineName(profile.displayName)}</p>
         )}
         
         <p className="text-lg text-gray-600 dark:text-gray-300 max-w-lg mx-auto mb-8 leading-relaxed font-poem">

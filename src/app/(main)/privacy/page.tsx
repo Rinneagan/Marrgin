@@ -121,7 +121,7 @@ export default function PrivacyPage() {
           <div>
             <h2 className="font-serif text-4xl mb-6">Editorial AI Integrations</h2>
             <p className="font-poem text-xl leading-loose text-gray-700 dark:text-gray-300">
-              Where AI tools are used within Marrgin—such as Hugging Face FLUX cover visualization and Google Gemini synthesis for specific investigative chapters like &ldquo;Beyond the Rain&rdquo;—all requests execute strictly server-side through authenticated API routes. No reader identity, personal information, or private drafts are provided to AI model providers.
+              Where AI tools are used within Marrgin—such as Hugging Face FLUX cover visualization and Google Gemini synthesis for specific investigative chapters like &ldquo;Beyond the Rain&rdquo;—all requests execute strictly server-side through authenticated API routes. We never send reader information to AI providers. When the editor asks for an AI cover, the title, the cover description and up to the first 250 characters of that piece are sent to the image provider, even if the piece is still a draft.
             </p>
           </div>
         </section>
