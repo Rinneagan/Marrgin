@@ -49,6 +49,7 @@ import PieceSettingsDrawer from "@/components/PieceSettingsDrawer";
 import PiecePreviewModal from "@/components/PiecePreviewModal";
 import PublishConfirmationModal from "@/components/PublishConfirmationModal";
 import EditorialWorkspaceDrawer from "@/components/EditorialWorkspaceDrawer";
+import ReadingRecorderModal from "@/components/ReadingRecorderModal";
 import AdminAccountModal from "@/components/AdminAccountModal";
 import { BlockCanvas } from "@/components/studio/BlockCanvas";
 import { SocialPreviewModal } from "@/components/studio/SocialPreviewModal";
@@ -120,6 +121,7 @@ function WritingDeskContent() {
   const [isSettingsDrawerOpen, setIsSettingsDrawerOpen] = useState(false);
   const [isWorkspaceDrawerOpen, setIsWorkspaceDrawerOpen] = useState(false);
   const [isPreviewModalOpen, setIsPreviewModalOpen] = useState(false);
+  const [isReadingModalOpen, setIsReadingModalOpen] = useState(false);
   const [isPublishModalOpen, setIsPublishModalOpen] = useState(false);
   const [isSocialPreviewOpen, setIsSocialPreviewOpen] = useState(false);
   const [toast, setToast] = useState<ToastItem | null>(null);
@@ -872,6 +874,7 @@ function WritingDeskContent() {
           triggerAutosave();
         }}
         onOpenEditorialWorkspace={() => setIsWorkspaceDrawerOpen(true)}
+        onOpenReading={() => setIsReadingModalOpen(true)}
         observationDate={observationDate}
         onObservationDateChange={(val) => {
           setObservationDate(val);
@@ -926,6 +929,18 @@ function WritingDeskContent() {
           await assertPieceDraftExists(activePieceId, "investigation", user?.uid, userDisplayName);
         }}
       />
+
+      {/* Audio Reading Recorder */}
+      {isReadingModalOpen && (
+        <ReadingRecorderModal
+          pieceId={activePieceId}
+          mode={mode}
+          title={title}
+          content={content}
+          isVaulted={isVaulted}
+          onClose={() => setIsReadingModalOpen(false)}
+        />
+      )}
 
       {/* High-Fidelity Reader Preview Modal */}
       <PiecePreviewModal

@@ -19,7 +19,8 @@ import {
   Wand2,
   Loader2,
   CloudRain,
-  Type
+  Type,
+  Mic
 } from "lucide-react";
 import { motion, AnimatePresence } from "framer-motion";
 
@@ -68,6 +69,7 @@ interface PieceSettingsDrawerProps {
   limitations: string;
   onLimitationsChange: (val: string) => void;
   onOpenEditorialWorkspace: () => void;
+  onOpenReading: () => void;
 
   // Field Note
   observationDate: string;
@@ -126,6 +128,7 @@ export default function PieceSettingsDrawer({
   limitations,
   onLimitationsChange,
   onOpenEditorialWorkspace,
+  onOpenReading,
   observationDate,
   onObservationDateChange,
   datasetName,
@@ -415,6 +418,26 @@ export default function PieceSettingsDrawer({
                     </button>
                   </div>
                 )}
+              </div>
+
+              {/* Audio Reading */}
+              <div className="space-y-1.5">
+                <label className="font-mono uppercase tracking-widest text-neutral-400 flex items-center gap-1.5">
+                  <Mic size={12} /> Audio Reading
+                </label>
+                <button
+                  type="button"
+                  onClick={() => {
+                    onClose();
+                    onOpenReading();
+                  }}
+                  className="w-full py-2 px-3 rounded-xl border border-gray-200 dark:border-gray-800 text-neutral-700 dark:text-neutral-300 hover:border-neutral-400 font-medium text-xs transition-colors"
+                >
+                  Record or upload a reading →
+                </button>
+                <p className="text-[11px] text-neutral-400">
+                  Adds a play button to the piece so readers can hear it in your voice.
+                </p>
               </div>
 
               {/* 5. Featured Story Toggle */}
