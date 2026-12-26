@@ -18,6 +18,7 @@ import DataStoryMetadata from "@/components/DataStoryMetadata";
 import EchoesPanel from "@/components/EchoesPanel";
 import WeatherOverlay from "@/components/WeatherOverlay";
 import CommentsSection from "@/components/CommentsSection";
+import LanguageSwitch, { PoemLanguage } from "@/components/LanguageSwitch";
 import ReadNext from "@/components/ReadNext";
 import EmailSignup from "@/components/EmailSignup";
 import CopyEmailButton from "@/components/CopyEmailButton";
@@ -70,6 +71,11 @@ export default function ReadingPage({ params }: { params: Promise<{ id: string }
   });
 
   const mode: EditorialMode = piece?.mode || "poetry";
+
+  // Only poems with a Twi version from the author offer the switch
+  const [language, setLanguage] = useState<PoemLanguage>("en");
+  const twiContent = mode === "poetry" ? piece?.translationContent?.trim() : "";
+  const isTwi = Boolean(twiContent) && language === "tw";
 
   // Track completion based on scroll
   useEffect(() => {
@@ -408,12 +414,14 @@ export default function ReadingPage({ params }: { params: Promise<{ id: string }
 
         {/* Mode-Aware Piece Header */}
         <PieceHeader 
-          piece={piece}
+          piece={isTwi && piece.translationTitle ? { ...piece, title: piece.translationTitle } : piece}
           readingTimeText={calculateReadingTime()}
           onSaveToPlaylist={handleSaveToPlaylist}
           isZenMode={isZenMode}
         />
         
+        {twiContent && <LanguageSwitch language={language} onChange={setLanguage} />}
+
         {/* Mode-Aware Article Body */}
         <motion.div 
           ref={poemRef}
@@ -431,7 +439,12 @@ export default function ReadingPage({ params }: { params: Promise<{ id: string }
                 </div>
               )}
 
-              {piece.isScrapbook ? (
+              {isTwi && twiContent ? (
+                // Echoes belong to the English lines, so Twi lines can't be tapped
+                <div lang="tw">
+                  <PoemRenderer content={twiContent} aesthetic={piece.aesthetic} fontSize={piece.fontSize || "medium"} />
+                </div>
+              ) : piece.isScrapbook ? (
                 <div className="relative w-full min-h-[600px] border border-gray-100 dark:border-gray-800 rounded-xl bg-white/5 overflow-hidden">
                   {piece.scrapbookElements?.map((el, i) => (
                     <div 
@@ -444,26 +457,13 @@ export default function ReadingPage({ params }: { params: Promise<{ id: string }
                   ))}
                 </div>
               ) : (
-                <div className={piece.translationContent ? "flex flex-col md:flex-row gap-16 md:gap-8 justify-center" : ""}>
-                  <div className={piece.translationContent ? "flex-1 border-r border-gray-100 dark:border-gray-800 pr-8" : ""}>
-                    <PoemRenderer 
-                      content={piece.content}
-                      aesthetic={piece.aesthetic}
-                      echoedLines={comments.map(c => c.lineIndex).filter(i => i !== null) as number[]}
-                      onLineClick={handleLineClick}
-                      fontSize={piece.fontSize || "medium"}
-                    />
-                  </div>
-                  {piece.translationContent && (
-                    <div className="flex-1 pl-8">
-                      <PoemRenderer 
-                        content={piece.translationContent}
-                        aesthetic={piece.aesthetic}
-                        fontSize={piece.fontSize || "medium"}
-                      />
-                    </div>
-                  )}
-                </div>
+                <PoemRenderer 
+                  content={piece.content}
+                  aesthetic={piece.aesthetic}
+                  echoedLines={comments.map(c => c.lineIndex).filter(i => i !== null) as number[]}
+                  onLineClick={handleLineClick}
+                  fontSize={piece.fontSize || "medium"}
+                />
               )}
 
               {piece.footnote && (
