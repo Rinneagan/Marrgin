@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import { useAuth } from "@/context/AuthContext";
 import { getUserProfile, updateAdminBio, updatePenNames, getAllPoems, Poem } from "@/lib/db";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { motion, AnimatePresence } from "framer-motion";
 import { PenTool, Heart, BookOpen, Pin, Palette, Activity, Eye, Clock, CheckCircle, ListMusic } from "lucide-react";
 
@@ -21,7 +22,8 @@ const item: any = {
 };
 
 export default function ProfilePage() {
-  const { user } = useAuth();
+  const { user, loading: authLoading } = useAuth();
+  const router = useRouter();
   const [profile, setProfile] = useState<any>(null);
   const [poems, setPoems] = useState<Poem[]>([]);
   const [loading, setLoading] = useState(true);
@@ -37,20 +39,21 @@ export default function ProfilePage() {
   const adminEmails = process.env.NEXT_PUBLIC_ADMIN_EMAILS?.split(",").map(e => e.trim().toLowerCase()) || [];
   const isAdmin = user?.email && adminEmails.includes(user.email.toLowerCase());
 
+  // This page is the editor's own; readers have no profile to show here
   useEffect(() => {
+    if (authLoading) return;
+    if (!isAdmin) {
+      router.replace("/home");
+      return;
+    }
+
     const fetchData = async () => {
       try {
-        if (isAdmin && user) {
+        if (user) {
           const data = await getUserProfile(user.uid) as any;
           setProfile(data);
           if (data?.bio) setBioInput(data.bio);
           if (data?.penNames) setPenNames(data.penNames);
-        } else {
-          setProfile({
-            displayName: "Ebenezer Essel",
-            bio: "I am a poet. Welcome to my thoughts and quiet reflections. This is my personal space where I share the poetry that shapes my world.",
-            playlists: []
-          });
         }
 
         const allPoems = await getAllPoems();
@@ -62,7 +65,7 @@ export default function ProfilePage() {
       }
     };
     fetchData();
-  }, [user, isAdmin]);
+  }, [user, authLoading, isAdmin, router]);
 
   const handleSaveBio = async () => {
     if (!user) return;

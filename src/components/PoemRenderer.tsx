@@ -3,12 +3,8 @@ import React, { useState } from "react";
 interface PoemRendererProps {
   content: string;
   aesthetic?: string;
-  isReadInDark?: boolean;
-  hoveredLineIndex?: number | null;
-  onHoverLine?: (index: number | null) => void;
   echoedLines?: number[];
   onLineClick?: (index: number) => void;
-  revisionDraft?: number;
   fontSize?: "small" | "medium" | "large";
 }
 
@@ -43,35 +39,18 @@ const renderTextLine = (line: string) => {
 export default function PoemRenderer({ 
   content, 
   aesthetic = "default", 
-  isReadInDark = false, 
-  hoveredLineIndex = null, 
-  onHoverLine,
   echoedLines = [],
   onLineClick,
-  revisionDraft = 100,
   fontSize = "medium"
 }: PoemRendererProps) {
   const blocks = content.split(/(<fold>[\s\S]*?<\/fold>)/g);
   
   let globalLineIndex = 0;
 
-  const renderObscuredLine = (line: string, index: number) => {
-    if (revisionDraft === 100) return line;
-    
-    const seed = index * 100 + revisionDraft;
-    const words = line.split(" ");
-    
-    return words.map((word, i) => {
-      const random = Math.sin(seed + i) * 10000;
-      const isVisible = (random - Math.floor(random)) < (revisionDraft / 100);
-      return isVisible ? word : "█".repeat(word.length);
-    }).join(" ");
-  };
-
   const renderBlock = (block: string, blockIndex: number) => {
     if (block.startsWith("<fold>") && block.endsWith("</fold>")) {
       const innerText = block.substring(6, block.length - 7).trim();
-      return <FoldedBlock key={`block-${blockIndex}`} text={innerText} revisionDraft={revisionDraft} />;
+      return <FoldedBlock key={`block-${blockIndex}`} text={innerText} />;
     }
 
     const lines = block.split('\n');
@@ -83,29 +62,18 @@ export default function PoemRenderer({
       }
 
       const hasEcho = echoedLines.includes(currentIdx);
-      const obscuredLine = renderObscuredLine(line, currentIdx);
 
       return (
         <div 
           key={`line-${currentIdx}`}
-          onMouseEnter={() => onHoverLine?.(currentIdx)}
           onClick={() => onLineClick?.(currentIdx)}
-          className={`relative transition-all duration-700 cursor-pointer ${
-            isReadInDark 
-              ? hoveredLineIndex === currentIdx 
-                ? "text-white text-shadow-glow" 
-                : "text-[#111] hover:text-white" 
-              : "hover:text-accent"
-          }`}
+          className={`relative transition-all duration-700 cursor-pointer hover:text-accent`}
         >
-          {hasEcho && !isReadInDark && (
+          {hasEcho && (
             <div className="absolute -left-6 top-1/2 -translate-y-1/2 w-2 h-2 rounded-full bg-accent/50 shadow-[0_0_8px_rgba(var(--accent),0.8)] animate-pulse" title="This line has echoes" />
           )}
-          {hasEcho && isReadInDark && (
-            <div className="absolute -left-6 top-1/2 -translate-y-1/2 w-2 h-2 rounded-full bg-white/50 shadow-[0_0_8px_rgba(255,255,255,0.8)] animate-pulse" title="This line has echoes" />
-          )}
           
-          {obscuredLine ? renderTextLine(obscuredLine) : <br/>}
+          {line ? renderTextLine(line) : <br/>}
         </div>
       );
     });
@@ -121,30 +89,17 @@ export default function PoemRenderer({
       ${aesthetic === 'typewriter' ? "font-mono text-xl md:text-2xl tracking-tight leading-[2.5]" : ""}
       ${aesthetic === 'brutalist' ? "font-sans font-black uppercase text-3xl md:text-5xl lg:text-7xl tracking-tighter leading-[1.1]" : ""}
       ${!aesthetic || aesthetic === 'default' ? defaultPoemSizeClass : ""}
-      transition-colors duration-1000 
-      ${isReadInDark ? "bg-black p-8 rounded-3xl" : "text-gray-800 dark:text-gray-200"}
+      text-gray-800 dark:text-gray-200
     `}
-    onMouseLeave={() => onHoverLine?.(null)}
     >
       {blocks.map((block, i) => renderBlock(block, i))}
     </div>
   );
 }
 
-const FoldedBlock = ({ text, revisionDraft = 100 }: { text: string, revisionDraft?: number }) => {
+const FoldedBlock = ({ text }: { text: string }) => {
   const [isHovered, setIsHovered] = useState(false);
   const [isOpen, setIsOpen] = useState(false);
-
-  const obscureLine = (line: string, index: number) => {
-    if (revisionDraft === 100) return line;
-    const seed = index * 200 + revisionDraft;
-    const words = line.split(" ");
-    return words.map((word, i) => {
-      const random = Math.sin(seed + i) * 10000;
-      const isVisible = (random - Math.floor(random)) < (revisionDraft / 100);
-      return isVisible ? word : "█".repeat(word.length);
-    }).join(" ");
-  };
 
   return (
     <div 
@@ -163,7 +118,7 @@ const FoldedBlock = ({ text, revisionDraft = 100 }: { text: string, revisionDraf
       ) : (
         <div className="animate-in fade-in slide-in-from-top-4 duration-700">
           {text.split('\n').map((line, idx) => (
-            <div key={idx}>{line ? emotionalTypography(obscureLine(line, idx)) : <br/>}</div>
+            <div key={idx}>{line ? emotionalTypography(line) : <br/>}</div>
           ))}
         </div>
       )}

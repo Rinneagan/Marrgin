@@ -23,6 +23,8 @@ export default function UserProfilePage() {
   
   const [activeTab, setActiveTab] = useState<"poems" | "anthologies">("poems");
 
+  const adminEmails = process.env.NEXT_PUBLIC_ADMIN_EMAILS?.split(",").map(e => e.trim().toLowerCase()) || [];
+  const isAdmin = user?.email && adminEmails.includes(user.email.toLowerCase());
   const isOwnProfile = user?.uid === params.id;
 
   useEffect(() => {
@@ -156,7 +158,7 @@ export default function UserProfilePage() {
               </>
             )}
           </button>
-        ) : (
+        ) : isAdmin && (
           <Link href="/profile" className="inline-block border border-gray-200 dark:border-gray-800 px-8 py-3 rounded-full text-sm font-medium hover:bg-gray-50 dark:hover:bg-gray-900 transition-colors">
             Edit Profile
           </Link>
