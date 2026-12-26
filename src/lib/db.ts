@@ -1,7 +1,7 @@
 import { db } from "./firebase";
-import { doc, setDoc, getDoc, serverTimestamp, updateDoc, collection, addDoc, getDocs, query, where, orderBy, limit, deleteDoc, increment, writeBatch } from "firebase/firestore";
+import { doc, setDoc, getDoc, serverTimestamp, updateDoc, collection, addDoc, getDocs, query, where, orderBy, limit, deleteDoc, increment, writeBatch, QueryConstraint } from "firebase/firestore";
 
-export const createUserProfile = async (uid: string, email: string, username: string) => {
+export const createUserProfile = async (uid: string, username: string) => {
   if (!uid) return;
 
   const userRef = doc(db, "users", uid);
@@ -10,8 +10,8 @@ export const createUserProfile = async (uid: string, email: string, username: st
   // Only create if the profile doesn't exist yet
   if (!userSnap.exists()) {
     try {
+      // Profiles are publicly readable, so the email address stays in Firebase Auth only.
       await setDoc(userRef, {
-        email,
         displayName: username,
         bio: "I am a poet. Welcome to my thoughts.",
         followersCount: 0,
@@ -28,7 +28,7 @@ export const createUserProfile = async (uid: string, email: string, username: st
       await setDoc(usernameRef, { uid, createdAt: serverTimestamp() });
 
       // TRIGGER ADMIN NOTIFICATION
-      await createAdminNotification("signup", `New user signed up: ${username} (${email})`);
+      await createAdminNotification("signup", `New user signed up: ${username}`);
     } catch (error) {
       console.error("Error creating user profile", error);
     }
@@ -139,11 +139,16 @@ export const addPoemToCollection = async (collectionId: string, poemId: string) 
   }
 };
 
-export const getCollectionsForUser = async (uid: string) => {
+// Pass publicOnly when showing someone else's anthologies: the rules refuse a query that could return private ones.
+export const getCollectionsForUser = async (uid: string, publicOnly: boolean = false) => {
   const collectionsRef = collection(db, "collections");
-  const q = query(collectionsRef, where("authorId", "==", uid), orderBy("createdAt", "desc"));
+  const q = publicOnly
+    ? query(collectionsRef, where("authorId", "==", uid), where("isPublic", "==", true))
+    : query(collectionsRef, where("authorId", "==", uid));
   const snapshot = await getDocs(q);
-  return snapshot.docs.map(doc => ({ id: doc.id, ...doc.data() } as Collection));
+  return snapshot.docs
+    .map(doc => ({ id: doc.id, ...doc.data() } as Collection))
+    .sort((a, b) => (b.createdAt?.toMillis?.() || 0) - (a.createdAt?.toMillis?.() || 0));
 };
 
 export const getCollectionById = async (id: string) => {
@@ -169,21 +174,36 @@ export const trackPoemRead = async (poemId: string, readTimeSeconds: number, isC
   }
 };
 
-// We get the admin's poems by fetching all poems (since it's a personal blog)
-export const getAllPoems = async () => {
-  const poemsRef = collection(db, "poems");
-  const q = query(poemsRef, orderBy("createdAt", "desc"));
+// The only way public pages may list pieces. Firestore refuses a query unless the query itself
+// guarantees every result is allowed, so both conditions must stay. They are equality-only
+// (sorted here, not in the query) so no composite index is needed.
+const fetchPublicPieces = async (...extra: QueryConstraint[]): Promise<Piece[]> => {
+  const q = query(
+    collection(db, "poems"),
+    where("status", "==", "published"),
+    where("isVaulted", "==", false),
+    ...extra
+  );
   const snapshot = await getDocs(q);
   return snapshot.docs
-    .map(doc => ({ id: doc.id, ...doc.data() } as Poem))
-    .filter(poem => !poem.isVaulted); // Ensure vaulted poems never show in public profile
+    .map(d => normalizePiece(d.data(), d.id))
+    .filter(p => p.createdAt)
+    .sort((a, b) => (b.createdAt?.toMillis?.() || 0) - (a.createdAt?.toMillis?.() || 0));
 };
 
-export const getVaultedPoems = async (passphrase: string) => {
-  const poemsRef = collection(db, "poems");
-  const q = query(poemsRef, where("isVaulted", "==", true), where("passphrase", "==", passphrase), orderBy("createdAt", "desc"));
-  const snapshot = await getDocs(q);
-  return snapshot.docs.map(doc => ({ id: doc.id, ...doc.data() } as Poem));
+// We get the admin's poems by fetching all public pieces (since it's a personal blog)
+export const getAllPoems = async () => fetchPublicPieces();
+
+// Vaulted pieces are never readable from the browser; the server checks the passphrase.
+export const getVaultedPoems = async (passphrase: string): Promise<Poem[]> => {
+  const res = await fetch("/api/vault", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ passphrase }),
+  });
+  if (!res.ok) throw new Error(`Vault request failed (${res.status})`);
+  const { pieces } = await res.json();
+  return pieces.map((p: any) => normalizePiece(p, p.id));
 };
 
 // --- Pieces & Editorial Models ---
@@ -426,15 +446,7 @@ export const deletePoem = async (poemId: string) => {
   await deleteDoc(poemRef);
 };
 export const getLatestPoems = async (limitCount = 20) => {
-  const poemsRef = collection(db, "poems");
-  // Only get unvaulted poems
-  const q = query(poemsRef, where("isVaulted", "!=", true), orderBy("isVaulted"), orderBy("createdAt", "desc"), limit(limitCount));
-  const snapshot = await getDocs(q);
-  // Filtering locally in case index isn't ready
-  return snapshot.docs
-    .map(doc => ({ id: doc.id, ...doc.data() } as Poem))
-    .filter(poem => !poem.isVaulted)
-    .sort((a, b) => b.createdAt?.toMillis() - a.createdAt?.toMillis());
+  return (await fetchPublicPieces()).slice(0, limitCount);
 };
 
 export interface FeedOptions {
@@ -454,18 +466,7 @@ export const getPiecesFeed = async (options: FeedOptions = {}): Promise<Piece[]>
     const rawFollowing = await getFollowingPoems(followerId, limitCount * 2);
     pieces = rawFollowing.map(p => normalizePiece(p, p.id));
   } else {
-    const poemsRef = collection(db, "poems");
-    const q = query(
-      poemsRef,
-      where("isVaulted", "!=", true),
-      orderBy("isVaulted"),
-      orderBy("createdAt", "desc"),
-      limit(Math.max(50, limitCount * 2))
-    );
-    const snapshot = await getDocs(q);
-    pieces = snapshot.docs
-      .map(doc => normalizePiece(doc.data(), doc.id))
-      .filter(p => !p.isVaulted && (p.status === "published" || !p.status));
+    pieces = await fetchPublicPieces();
   }
 
   // Filter by mode or editorial group
@@ -534,18 +535,7 @@ export interface HomepageData {
 }
 
 export const getHomepageData = async (): Promise<HomepageData> => {
-  const poemsRef = collection(db, "poems");
-  const q = query(
-    poemsRef,
-    where("isVaulted", "!=", true),
-    orderBy("isVaulted"),
-    orderBy("createdAt", "desc"),
-    limit(50)
-  );
-  const snapshot = await getDocs(q);
-  const pieces = snapshot.docs
-    .map(doc => normalizePiece(doc.data(), doc.id))
-    .filter(p => !p.isVaulted && (p.status === "published" || !p.status));
+  const pieces = (await fetchPublicPieces()).slice(0, 50);
 
   // 1. Determine the lead story
   // Priority: explicit isFeatured, then investigation with centralQuestion, then most substantial piece
@@ -593,14 +583,8 @@ export const getHomepageData = async (): Promise<HomepageData> => {
   };
 };
 
-export const getPoemsByUser = async (authorId: string) => {
-  const poemsRef = collection(db, "poems");
-  const q = query(poemsRef, where("authorId", "==", authorId), orderBy("createdAt", "desc"));
-  const snapshot = await getDocs(q);
-  return snapshot.docs
-    .map(doc => ({ id: doc.id, ...doc.data() } as Poem))
-    .filter(poem => !poem.isVaulted);
-};
+export const getPoemsByUser = async (authorId: string) =>
+  fetchPublicPieces(where("authorId", "==", authorId));
 
 export const getFollowingPoems = async (followerId: string, limitCount = 30) => {
   // First, fetch the list of followed users
@@ -617,19 +601,10 @@ export const getFollowingPoems = async (followerId: string, limitCount = 30) => 
     chunks.push(followedUserIds.slice(i, i + 10));
   }
 
-  const poemsRef = collection(db, "poems");
   let allPoems: Poem[] = [];
 
   for (const chunk of chunks) {
-    const q = query(
-      poemsRef, 
-      where("authorId", "in", chunk),
-      where("isVaulted", "==", false),
-      limit(limitCount)
-    );
-    const snap = await getDocs(q);
-    const poems = snap.docs.map(doc => ({ id: doc.id, ...doc.data() } as Poem));
-    allPoems = [...allPoems, ...poems];
+    allPoems = [...allPoems, ...(await fetchPublicPieces(where("authorId", "in", chunk)))];
   }
 
   // Sort locally across all chunks
@@ -780,12 +755,8 @@ export const createAdminNotification = async (type: "signup" | "visit", details:
 export const trackUniqueVisit = async () => {
   const statsRef = doc(db, "statistics", "global");
   try {
-    const snap = await getDoc(statsRef);
-    if (!snap.exists()) {
-      await setDoc(statsRef, { totalVisits: 1 }, { merge: true });
-    } else {
-      await updateDoc(statsRef, { totalVisits: increment(1) });
-    }
+    // Visitors may add to the count but not read it
+    await setDoc(statsRef, { totalVisits: increment(1) }, { merge: true });
   } catch (e) {
     console.error("Error tracking visit", e);
   }
