@@ -111,7 +111,7 @@ export default function UserProfilePage() {
       {/* Profile Header */}
       <div className="pt-32 pb-16 px-8 max-w-[800px] mx-auto text-center">
         <div className="w-24 h-24 mx-auto mb-6 bg-gray-100 dark:bg-gray-900 rounded-full flex items-center justify-center border-4 border-white dark:border-black shadow-lg">
-          <Feather size={32} className="text-gray-400" />
+          <Feather size={32} className="text-gray-600" />
         </div>
         <h1 className="font-serif text-4xl md:text-5xl mb-2">{bylineName(profile.currentPenName || profile.displayName)}</h1>
         {profile.currentPenName && profile.currentPenName !== profile.displayName && (
@@ -172,7 +172,7 @@ export default function UserProfilePage() {
           <button 
             onClick={() => setActiveTab("poems")}
             className={`flex items-center gap-2 pb-4 px-6 text-sm font-medium transition-colors relative ${
-              activeTab === "poems" ? "text-black dark:text-white" : "text-gray-400 hover:text-gray-600 dark:hover:text-gray-300"
+              activeTab === "poems" ? "text-black dark:text-white" : "text-gray-600 hover:text-gray-600 dark:hover:text-gray-300"
             }`}
           >
             <BookOpen size={18} /> Published Work
@@ -183,7 +183,7 @@ export default function UserProfilePage() {
           <button 
             onClick={() => setActiveTab("anthologies")}
             className={`flex items-center gap-2 pb-4 px-6 text-sm font-medium transition-colors relative ${
-              activeTab === "anthologies" ? "text-black dark:text-white" : "text-gray-400 hover:text-gray-600 dark:hover:text-gray-300"
+              activeTab === "anthologies" ? "text-black dark:text-white" : "text-gray-600 hover:text-gray-600 dark:hover:text-gray-300"
             }`}
           >
             <Library size={18} /> Anthologies
@@ -215,7 +215,7 @@ export default function UserProfilePage() {
                         <p className="text-gray-600 dark:text-gray-400 line-clamp-4 font-poem flex-1">
                           {poem.content.replace(/<[^>]+>/g, '')}
                         </p>
-                        <div className="mt-6 text-xs text-secondary uppercase tracking-widest flex items-center gap-4">
+                        <div className="mt-6 text-sm text-secondary uppercase tracking-widest flex items-center gap-4">
                           <span>{poem.createdAt?.toDate().toLocaleDateString()}</span>
                           <span className="flex items-center gap-1"><Heart size={12} /> {poem.likesCount || 0}</span>
                         </div>

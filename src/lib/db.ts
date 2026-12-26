@@ -560,6 +560,7 @@ export function searchPieces(queryStr: string, pieces: Piece[]): Piece[] {
 }
 
 export interface HomepageData {
+  newestPiece: Piece | null;
   leadPiece: Piece | null;
   modePieces: {
     writing: Piece[];
@@ -613,6 +614,7 @@ export const getHomepageData = async (): Promise<HomepageData> => {
     .slice(0, 8);
 
   return {
+    newestPiece: pieces[0] || null,
     leadPiece,
     modePieces,
     featuredLocations

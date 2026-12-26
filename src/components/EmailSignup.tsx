@@ -40,7 +40,7 @@ export default function EmailSignup() {
           Sign up
         </button>
       </form>
-      <p className="font-serif text-sm text-neutral-500 dark:text-neutral-400 mt-4">
+      <p className="font-serif text-sm text-neutral-600 dark:text-neutral-400 mt-4">
         You&rsquo;ll be asked to confirm. Unsubscribe any time.{" "}
         <Link href="/privacy" className="underline hover:text-neutral-900 dark:hover:text-neutral-100">
           Privacy

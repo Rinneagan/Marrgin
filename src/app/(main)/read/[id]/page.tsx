@@ -375,10 +375,10 @@ export default function ReadingPage({ params }: { params: Promise<{ id: string }
           {/* Universal: Zen Mode */}
           <button 
             onClick={() => setZenMode(!isZenMode)}
-            className={`flex items-center gap-1.5 px-3.5 py-1.5 rounded-full transition-all text-xs font-medium ${
+            className={`flex items-center gap-1.5 px-3.5 py-1.5 rounded-full transition-all text-sm font-medium ${
               isZenMode 
                 ? "bg-accent text-white shadow-[0_0_15px_rgba(var(--accent),0.3)]" 
-                : "bg-white/40 dark:bg-black/20 border border-gray-200 dark:border-gray-800 text-gray-500 hover:text-black dark:hover:text-white"
+                : "bg-white/40 dark:bg-black/20 border border-gray-200 dark:border-gray-800 text-gray-600 hover:text-black dark:hover:text-white"
             }`}
           >
             <Wind size={15} />
@@ -389,7 +389,7 @@ export default function ReadingPage({ params }: { params: Promise<{ id: string }
           <button 
             onClick={handleExport}
             disabled={isExporting}
-            className="flex items-center gap-1.5 px-3.5 py-1.5 rounded-full transition-all bg-white/40 dark:bg-black/20 border border-gray-200 dark:border-gray-800 text-gray-500 hover:text-black dark:hover:text-white disabled:opacity-50 text-xs font-medium"
+            className="flex items-center gap-1.5 px-3.5 py-1.5 rounded-full transition-all bg-white/40 dark:bg-black/20 border border-gray-200 dark:border-gray-800 text-gray-600 hover:text-black dark:hover:text-white disabled:opacity-50 text-sm font-medium"
           >
             <Download size={15} />
             <span>{isExporting ? "Tearing..." : "Tear Out"}</span>
@@ -402,7 +402,7 @@ export default function ReadingPage({ params }: { params: Promise<{ id: string }
             <div className="flex items-center gap-2">
               <Link 
                 href={`/write?id=${piece.id}`}
-                className="flex items-center gap-1.5 px-3.5 py-1.5 rounded-full transition-all bg-white/40 dark:bg-black/20 border border-gray-200 dark:border-gray-800 text-gray-500 hover:text-black dark:hover:text-white hover:border-accent text-xs font-medium"
+                className="flex items-center gap-1.5 px-3.5 py-1.5 rounded-full transition-all bg-white/40 dark:bg-black/20 border border-gray-200 dark:border-gray-800 text-gray-600 hover:text-black dark:hover:text-white hover:border-accent text-sm font-medium"
                 title="Edit this piece in Writing Desk"
               >
                 <Pencil size={14} />
@@ -412,7 +412,7 @@ export default function ReadingPage({ params }: { params: Promise<{ id: string }
               <button 
                 onClick={handleUnpublish}
                 disabled={isUnpublishing}
-                className="flex items-center gap-1.5 px-3.5 py-1.5 rounded-full transition-all bg-amber-50 dark:bg-amber-900/20 border border-amber-200 dark:border-amber-800/50 text-amber-700 dark:text-amber-400 hover:bg-amber-500 hover:text-white dark:hover:bg-amber-600 dark:hover:text-white text-xs font-medium disabled:opacity-50"
+                className="flex items-center gap-1.5 px-3.5 py-1.5 rounded-full transition-all bg-amber-50 dark:bg-amber-900/20 border border-amber-200 dark:border-amber-800/50 text-amber-700 dark:text-amber-400 hover:bg-amber-500 hover:text-white dark:hover:bg-amber-600 dark:hover:text-white text-sm font-medium disabled:opacity-50"
                 title="Unpublish this piece back to private drafts"
               >
                 <RotateCcw size={14} className={isUnpublishing ? "animate-spin" : ""} />
@@ -420,7 +420,7 @@ export default function ReadingPage({ params }: { params: Promise<{ id: string }
               </button>
               <button 
                 onClick={() => setShowDeleteConfirm(true)}
-                className="flex items-center gap-1.5 px-3.5 py-1.5 rounded-full transition-all bg-red-50 dark:bg-red-900/20 border border-red-200 dark:border-red-800/50 text-red-500 hover:bg-red-500 hover:text-white dark:hover:bg-red-600 dark:hover:text-white text-xs font-medium"
+                className="flex items-center gap-1.5 px-3.5 py-1.5 rounded-full transition-all bg-red-50 dark:bg-red-900/20 border border-red-200 dark:border-red-800/50 text-red-500 hover:bg-red-500 hover:text-white dark:hover:bg-red-600 dark:hover:text-white text-sm font-medium"
                 title="Permanently delete piece"
               >
                 <Trash2 size={14} />
@@ -452,7 +452,7 @@ export default function ReadingPage({ params }: { params: Promise<{ id: string }
           {mode === "poetry" && (
             <>
               {piece.epigraph && (
-                <div className="mb-14 italic text-sm text-gray-500 dark:text-gray-400 text-right max-w-sm ml-auto border-r-2 border-gray-200 dark:border-gray-800 pr-4 font-serif">
+                <div className="mb-14 italic text-sm text-gray-600 dark:text-gray-400 text-right max-w-sm ml-auto border-r-2 border-gray-200 dark:border-gray-800 pr-4 font-serif">
                   {piece.epigraph}
                 </div>
               )}
@@ -485,7 +485,7 @@ export default function ReadingPage({ params }: { params: Promise<{ id: string }
               )}
 
               {piece.footnote && (
-                <div className="mt-14 pt-8 border-t border-gray-100 dark:border-gray-800 text-sm text-gray-500 dark:text-gray-400 font-serif">
+                <div className="mt-14 pt-8 border-t border-gray-100 dark:border-gray-800 text-sm text-gray-600 dark:text-gray-400 font-serif">
                   * {piece.footnote}
                 </div>
               )}
@@ -528,7 +528,7 @@ export default function ReadingPage({ params }: { params: Promise<{ id: string }
               />
 
               {piece.footnote && (
-                <div className="mt-14 pt-6 border-t border-gray-200 dark:border-gray-800 text-sm text-gray-500 dark:text-gray-400 font-serif">
+                <div className="mt-14 pt-6 border-t border-gray-200 dark:border-gray-800 text-sm text-gray-600 dark:text-gray-400 font-serif">
                   * {piece.footnote}
                 </div>
               )}
@@ -568,7 +568,7 @@ export default function ReadingPage({ params }: { params: Promise<{ id: string }
               <CorrectionsNotice corrections={piece.corrections} />
 
               {piece.footnote && (
-                <div className="mt-10 pt-6 border-t border-gray-100 dark:border-gray-900 text-xs text-gray-500 font-sans">
+                <div className="mt-10 pt-6 border-t border-gray-100 dark:border-gray-900 text-sm text-gray-600 font-sans">
                   * {piece.footnote}
                 </div>
               )}
@@ -586,7 +586,7 @@ export default function ReadingPage({ params }: { params: Promise<{ id: string }
               />
 
               {piece.footnote && (
-                <div className="mt-10 pt-6 border-t border-gray-100 dark:border-gray-900 text-xs text-gray-500 font-sans">
+                <div className="mt-10 pt-6 border-t border-gray-100 dark:border-gray-900 text-sm text-gray-600 font-sans">
                   * {piece.footnote}
                 </div>
               )}
@@ -680,7 +680,7 @@ export default function ReadingPage({ params }: { params: Promise<{ id: string }
                       className="w-full text-left px-4 py-3 rounded-xl border border-gray-200 dark:border-gray-800 hover:border-black dark:hover:border-white transition-colors flex justify-between items-center"
                     >
                       <span className="font-medium">{col.title}</span>
-                      <span className="text-xs text-secondary">{col.poemIds.length} pieces</span>
+                      <span className="text-sm text-secondary">{col.poemIds.length} pieces</span>
                     </button>
                   ))}
                 </div>

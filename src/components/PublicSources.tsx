@@ -18,7 +18,7 @@ export default function PublicSources({ sources }: PublicSourcesProps) {
 
   return (
     <section className="my-14 pt-8 border-t border-gray-200 dark:border-gray-800 font-sans">
-      <div className="flex items-center gap-2 text-xs font-mono uppercase tracking-widest text-gray-500 dark:text-gray-400 mb-6">
+      <div className="flex items-center gap-2 text-sm font-mono uppercase tracking-widest text-gray-600 dark:text-gray-400 mb-6">
         <BookOpen size={16} className="text-accent" />
         <span>Sources & Documentation</span>
       </div>
@@ -35,12 +35,12 @@ export default function PublicSources({ sources }: PublicSourcesProps) {
                   {src.title}
                 </h4>
                 {(src.publisherOrOrg || src.date) && (
-                  <p className="text-xs text-gray-500 font-sans mt-0.5">
+                  <p className="text-sm text-gray-600 font-sans mt-0.5">
                     {[src.publisherOrOrg, src.date].filter(Boolean).join(" • ")}
                   </p>
                 )}
                 {src.notes && (
-                  <p className="text-xs text-gray-600 dark:text-gray-400 mt-2 font-serif italic leading-relaxed">
+                  <p className="text-sm text-gray-600 dark:text-gray-400 mt-2 font-serif italic leading-relaxed">
                     {src.notes}
                   </p>
                 )}
@@ -51,7 +51,7 @@ export default function PublicSources({ sources }: PublicSourcesProps) {
                   href={src.url}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="p-1.5 rounded-lg text-gray-400 hover:text-black dark:hover:text-white hover:bg-white/5 transition-colors shrink-0"
+                  className="p-1.5 rounded-lg text-gray-600 hover:text-black dark:hover:text-white hover:bg-white/5 transition-colors shrink-0"
                   title="Open source document"
                 >
                   <ExternalLink size={16} />

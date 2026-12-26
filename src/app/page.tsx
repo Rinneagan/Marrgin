@@ -39,6 +39,43 @@ const quotes = [
   { text: "Poetry is the spontaneous overflow of powerful feelings.", author: "William Wordsworth" },
 ];
 
+function NewestPiece({ piece }: { piece: Piece }) {
+  const isPoem = !piece.mode || piece.mode === "poetry";
+  const lines = (piece.content || "").replace(/<[^>]+>/g, "").split("\n").map(line => line.trim()).filter(Boolean);
+
+  return (
+    <Link href={`/read/${piece.id}`} className="group flex items-start gap-5 md:gap-9 text-left">
+      {piece.coverImage && (
+        // eslint-disable-next-line @next/next/no-img-element
+        <img
+          src={piece.coverImage}
+          alt=""
+          className="w-[38%] md:w-[260px] shrink-0 aspect-square object-cover rounded-xl md:rounded-2xl bg-neutral-100"
+        />
+      )}
+      <div className="min-w-0 flex-1 md:self-center">
+        <p className="text-sm text-neutral-600 dark:text-neutral-400">
+          Newest {isPoem ? "poem" : "piece"}
+        </p>
+        <h3 className="font-serif text-2xl sm:text-3xl md:text-5xl text-neutral-900 dark:text-neutral-100 group-hover:text-amber-900 dark:group-hover:text-amber-400 transition-colors leading-tight mb-2 md:mb-4">
+          {piece.title || "Untitled"}
+        </h3>
+        {isPoem ? (
+          lines.slice(0, 4).map((line, i) => (
+            <p key={i} className={`font-serif text-base md:text-xl text-neutral-800 dark:text-neutral-200 leading-snug mb-1 pl-4 -indent-4 ${i > 2 ? "hidden md:block" : ""}`}>
+              {line}
+            </p>
+          ))
+        ) : (
+          <p className="font-serif text-base md:text-xl text-neutral-800 dark:text-neutral-200 leading-snug line-clamp-4">
+            {piece.subtitle || lines.join(" ")}
+          </p>
+        )}
+      </div>
+    </Link>
+  );
+}
+
 export default function Home() {
   const containerRef = useRef<HTMLDivElement>(null);
   const { scrollYProgress } = useScroll({ target: containerRef });
@@ -75,11 +112,10 @@ export default function Home() {
   }, []);
 
   // Parallax transforms
-  const heroY = useTransform(scrollYProgress, [0, 0.25], [0, 140]);
-  const heroOpacity = useTransform(scrollYProgress, [0, 0.18], [1, 0]);
   const watermarkY = useTransform(scrollYProgress, [0, 1], [0, -350]);
 
   const leadPiece = homepageData?.leadPiece;
+  const newestPiece = homepageData?.newestPiece;
 
   const getLeadReadingTime = (piece: Piece) => {
     if (piece.readingTimeMinutes && piece.readingTimeMinutes > 0) {
@@ -119,7 +155,10 @@ export default function Home() {
       description: "Empirical measurements, precipitation records, and spatial analysis.",
       pieces: homepageData?.modePieces.dataStories || []
     }
-  ].filter(desk => desk.pieces.length > 0 || !["field-note", "data-story"].includes(desk.modeKey));
+  ]
+    // The newest piece already opens the page
+    .map(desk => ({ ...desk, pieces: desk.pieces.filter(p => p.id !== newestPiece?.id) }))
+    .filter(desk => desk.pieces.length > 0);
 
   return (
     <>
@@ -169,17 +208,14 @@ export default function Home() {
         {/* ------------------------------------------------------------- */}
         {/* 2. EDITORIAL HERO & MASTHEAD                                  */}
         {/* ------------------------------------------------------------- */}
-        <section className="min-h-[85vh] flex flex-col items-center justify-center px-6 sm:px-12 pt-28 pb-16 relative z-10 text-center">
-          <motion.div 
-            style={{ y: heroY, opacity: heroOpacity }}
-            className="max-w-4xl mx-auto flex flex-col items-center"
-          >
+        <section className="flex flex-col items-center px-6 sm:px-12 pt-24 md:pt-28 pb-16 relative z-10 text-center">
+          <div className="max-w-4xl mx-auto flex flex-col items-center">
             {/* Split Letter Masthead Entrance */}
             <motion.div 
               initial="hidden"
               animate={!isLoading ? "visible" : "hidden"}
               transition={{ staggerChildren: 0.06, delayChildren: 0.1 }}
-              className="flex justify-center overflow-hidden mb-6 select-none"
+              className="flex justify-center overflow-hidden mb-2 md:mb-3 select-none"
             >
               {"MARRGIN".split("").map((char, index) => (
                 <motion.span 
@@ -197,7 +233,7 @@ export default function Home() {
               initial={{ opacity: 0, y: 15 }}
               animate={!isLoading ? { opacity: 1, y: 0 } : { opacity: 0, y: 15 }}
               transition={{ delay: 0.6, duration: 0.8 }}
-              className="font-serif italic text-2xl sm:text-3xl md:text-4xl text-neutral-800 dark:text-neutral-200 mb-4 tracking-tight"
+              className="font-serif italic text-2xl sm:text-3xl md:text-4xl text-neutral-800 dark:text-neutral-200 mb-2 tracking-tight"
             >
               Writing from where things happen.
             </motion.h2>
@@ -206,17 +242,28 @@ export default function Home() {
               initial={{ opacity: 0, y: 15 }}
               animate={!isLoading ? { opacity: 1, y: 0 } : { opacity: 0, y: 15 }}
               transition={{ delay: 0.8, duration: 0.8 }}
-              className="text-sm sm:text-base md:text-lg text-neutral-600 dark:text-neutral-400 max-w-2xl mx-auto mb-10 leading-relaxed font-sans"
+              className="text-sm sm:text-base md:text-lg text-neutral-600 dark:text-neutral-400 max-w-2xl mx-auto mb-7 md:mb-9 [text-wrap:balance] leading-snug md:leading-relaxed font-sans"
             >
               An independent publication observing Ghana through writing, reporting, fieldwork, and evidence.
             </motion.p>
-            
+          </div>
+
+          {/* Newest piece, readable from the first screen */}
+          <motion.div
+            initial={{ opacity: 0, y: 15 }}
+            animate={!isLoading ? { opacity: 1, y: 0 } : { opacity: 0, y: 15 }}
+            transition={{ delay: 1, duration: 0.8 }}
+            className="w-full max-w-3xl mb-8 md:mb-10 min-h-[200px] md:min-h-[260px]"
+          >
+            {newestPiece && <NewestPiece piece={newestPiece} />}
+          </motion.div>
+
             {/* Primary Discovery Call to Actions */}
             <motion.div 
               initial={{ opacity: 0, y: 15 }}
               animate={!isLoading ? { opacity: 1, y: 0 } : { opacity: 0, y: 15 }}
-              transition={{ delay: 1, duration: 0.8 }}
-              className="flex flex-wrap gap-4 justify-center items-center text-xs sm:text-sm font-sans"
+              transition={{ delay: 1.2, duration: 0.8 }}
+              className="flex flex-wrap gap-3 sm:gap-4 justify-center items-center text-sm font-sans"
             >
               <a 
                 href="#lead-story" 
@@ -233,7 +280,6 @@ export default function Home() {
               </Link>
               <SurpriseButton className="border border-neutral-300 dark:border-neutral-700 text-neutral-700 dark:text-neutral-300 hover:border-neutral-900 dark:hover:border-neutral-100 px-7 py-3 rounded-full transition-colors font-medium flex items-center gap-2" />
             </motion.div>
-          </motion.div>
         </section>
 
         {/* ------------------------------------------------------------- */}
@@ -241,11 +287,11 @@ export default function Home() {
         {/* ------------------------------------------------------------- */}
         <section id="lead-story" className="max-w-5xl mx-auto px-6 sm:px-8 py-16 relative z-10">
           <div className="flex items-center gap-3 mb-8 border-b border-gray-200/70 dark:border-gray-800/70 pb-3">
-            <span className="text-[11px] font-mono uppercase tracking-[0.2em] text-amber-900 dark:text-amber-400 font-medium">
+            <span className="text-[13px] font-mono uppercase tracking-[0.2em] text-amber-900 dark:text-amber-400 font-medium">
               The Lead Story
             </span>
             <span className="text-neutral-300 dark:text-neutral-700">·</span>
-            <span className="text-xs text-neutral-500 dark:text-neutral-400 font-sans">
+            <span className="text-sm text-neutral-600 dark:text-neutral-400 font-sans">
               Featured Piece
             </span>
           </div>
@@ -254,7 +300,7 @@ export default function Home() {
             <Link href={`/read/${leadPiece.id}`} className="group block">
               <article className="rounded-3xl border border-gray-200/80 dark:border-gray-800/80 bg-white/60 dark:bg-neutral-950/40 backdrop-blur-xl p-8 sm:p-12 lg:p-16 hover:border-amber-500/40 dark:hover:border-amber-500/30 transition-all shadow-[0_8px_30px_rgba(0,0,0,0.03)] hover:shadow-xl">
                 {/* Eyebrow / Meta */}
-                <div className="flex flex-wrap items-center gap-3 text-xs font-mono uppercase tracking-widest text-neutral-500 mb-6">
+                <div className="flex flex-wrap items-center gap-3 text-sm font-mono uppercase tracking-widest text-neutral-600 mb-6">
                   <span className="text-amber-900 dark:text-amber-400 bg-amber-500/10 px-2.5 py-0.5 rounded border border-amber-500/20 font-medium">
                     {leadPiece.mode || "Investigation"}
                   </span>
@@ -283,7 +329,7 @@ export default function Home() {
                 {/* Central Question Callout Box */}
                 {leadPiece.centralQuestion && (
                   <div className="p-6 rounded-2xl bg-amber-50/60 dark:bg-amber-950/20 border border-amber-200/60 dark:border-amber-900/40 mb-8 max-w-2xl">
-                    <div className="flex items-center gap-2 text-xs font-mono tracking-widest text-amber-900 dark:text-amber-400 uppercase mb-2">
+                    <div className="flex items-center gap-2 text-sm font-mono tracking-widest text-amber-900 dark:text-amber-400 uppercase mb-2">
                       <HelpCircle size={13} />
                       <span>The Question</span>
                     </div>
@@ -294,7 +340,7 @@ export default function Home() {
                 )}
 
                 {/* Footer Byline */}
-                <div className="flex items-center justify-between pt-6 border-t border-gray-200/70 dark:border-gray-800/70 text-xs text-neutral-500">
+                <div className="flex items-center justify-between pt-6 border-t border-gray-200/70 dark:border-gray-800/70 text-sm text-neutral-600">
                   <span className="font-medium text-neutral-800 dark:text-neutral-200 text-sm">
                     By {leadPiece.authorName || (leadPiece as any).author || "Marrgin"}
                   </span>
@@ -306,7 +352,7 @@ export default function Home() {
             </Link>
           ) : (
             <div className="p-12 text-center border border-dashed border-gray-200 dark:border-gray-800 rounded-3xl">
-              <p className="font-serif text-xl text-neutral-500">Loading lead story...</p>
+              <p className="font-serif text-xl text-neutral-600">Loading lead story...</p>
             </div>
           )}
         </section>
@@ -323,13 +369,13 @@ export default function Home() {
                   <h3 className="font-serif text-2xl sm:text-3xl text-neutral-900 dark:text-neutral-100">
                     {desk.title}
                   </h3>
-                  <p className="font-serif italic text-xs sm:text-sm text-neutral-500 dark:text-neutral-400 mt-0.5">
+                  <p className="font-serif italic text-sm text-neutral-600 dark:text-neutral-400 mt-0.5">
                     &ldquo;{desk.description}&rdquo;
                   </p>
                 </div>
                 <Link
                   href={`/explore?mode=${desk.modeKey}`}
-                  className="text-xs font-mono uppercase tracking-wider text-amber-900 dark:text-amber-400 hover:underline flex items-center gap-1 whitespace-nowrap self-start sm:self-auto"
+                  className="text-sm font-mono uppercase tracking-wider text-amber-900 dark:text-amber-400 hover:underline flex items-center gap-1 whitespace-nowrap self-start sm:self-auto"
                 >
                   View Desk Archive <ArrowRight size={12} />
                 </Link>
@@ -337,7 +383,7 @@ export default function Home() {
 
               {/* Desk Pieces Showcase */}
               {desk.pieces.length === 0 ? (
-                <div className="py-10 text-center text-neutral-400 font-serif text-sm border border-dashed border-gray-200/60 dark:border-gray-800/60 rounded-2xl">
+                <div className="py-10 text-center text-neutral-600 font-serif text-sm border border-dashed border-gray-200/60 dark:border-gray-800/60 rounded-2xl">
                   No published pieces in this desk yet.
                 </div>
               ) : (
@@ -357,7 +403,7 @@ export default function Home() {
         <section className="max-w-5xl mx-auto px-6 sm:px-8 py-16 relative z-10">
           <div className="p-8 sm:p-12 rounded-3xl border border-gray-200/80 dark:border-gray-800/80 bg-neutral-50/50 dark:bg-neutral-950/30 backdrop-blur-xl">
             <div className="max-w-2xl mb-8">
-              <span className="text-[11px] font-mono uppercase tracking-[0.2em] text-amber-900 dark:text-amber-400 font-medium block mb-2">
+              <span className="text-[13px] font-mono uppercase tracking-[0.2em] text-amber-900 dark:text-amber-400 font-medium block mb-2">
                 Documented Ground
               </span>
               <h2 className="font-serif text-3xl sm:text-4xl text-neutral-900 dark:text-neutral-100 mb-3">
@@ -375,23 +421,23 @@ export default function Home() {
                   <Link
                     key={loc.name}
                     href={`/explore?location=${encodeURIComponent(loc.name)}`}
-                    className="group flex items-center gap-2 px-4 py-2 rounded-full bg-white dark:bg-neutral-900 border border-gray-200 dark:border-gray-800 hover:border-amber-500/50 dark:hover:border-amber-500/40 text-xs font-sans transition-all shadow-sm"
+                    className="group flex items-center gap-2 px-4 py-2 rounded-full bg-white dark:bg-neutral-900 border border-gray-200 dark:border-gray-800 hover:border-amber-500/50 dark:hover:border-amber-500/40 text-sm font-sans transition-all shadow-sm"
                   >
                     <MapPin size={13} className="text-amber-800 dark:text-amber-400 group-hover:scale-110 transition-transform" />
                     <span className="font-medium text-neutral-800 dark:text-neutral-200">{loc.name}</span>
-                    <span className="text-[10px] font-mono text-neutral-400">({loc.count})</span>
+                    <span className="text-[13px] font-mono text-neutral-600">({loc.count})</span>
                   </Link>
                 ))}
                 <Link
                   href="/explore"
-                  className="flex items-center gap-1.5 px-4 py-2 rounded-full text-xs font-mono uppercase tracking-wider text-amber-900 dark:text-amber-400 hover:underline"
+                  className="flex items-center gap-1.5 px-4 py-2 rounded-full text-sm font-mono uppercase tracking-wider text-amber-900 dark:text-amber-400 hover:underline"
                 >
                   <span>All Locations</span>
                   <ArrowRight size={12} />
                 </Link>
               </div>
             ) : (
-              <p className="text-xs text-neutral-400 italic">No geographic locations logged in the archive yet.</p>
+              <p className="text-sm text-neutral-600 italic">No geographic locations logged in the archive yet.</p>
             )}
           </div>
         </section>
@@ -410,13 +456,13 @@ export default function Home() {
             &ldquo;Marrgin is not a corporate media brand or an NGO portal. It is one coherent publication with multiple modes of thinking, grounded in Ghanaian reality.&rdquo;
           </p>
 
-          <p className="text-xs sm:text-sm text-neutral-500 dark:text-neutral-400 max-w-xl mx-auto mb-12 leading-relaxed font-sans">
+          <p className="text-sm text-neutral-600 dark:text-neutral-400 max-w-xl mx-auto mb-12 leading-relaxed font-sans">
             Built around primary reporting, credible documents, lyrical literature, and transparent data. Beautiful writing, but precise claims.
           </p>
 
           <Link
             href="/explore"
-            className="inline-flex items-center gap-2.5 px-8 py-3.5 rounded-full bg-neutral-900 text-white dark:bg-neutral-100 dark:text-neutral-900 hover:bg-neutral-800 dark:hover:bg-neutral-200 transition-all text-xs sm:text-sm font-medium tracking-wide shadow-sm"
+            className="inline-flex items-center gap-2.5 px-8 py-3.5 rounded-full bg-neutral-900 text-white dark:bg-neutral-100 dark:text-neutral-900 hover:bg-neutral-800 dark:hover:bg-neutral-200 transition-all text-sm font-medium tracking-wide shadow-sm"
           >
             <Compass size={16} />
             <span>Enter the Full Archive</span>
@@ -430,9 +476,9 @@ export default function Home() {
         {/* ------------------------------------------------------------- */}
         {/* 7. FOOTER                                                     */}
         {/* ------------------------------------------------------------- */}
-        <footer className="border-t border-gray-200/70 dark:border-gray-800/70 py-12 px-6 sm:px-8 text-center text-xs text-neutral-400 font-mono tracking-widest relative z-10">
+        <footer className="border-t border-gray-200/70 dark:border-gray-800/70 py-12 px-6 sm:px-8 text-center text-sm text-neutral-600 font-mono tracking-widest relative z-10">
           <p>© {new Date().getFullYear()} MARRGIN · ACCRA, GHANA</p>
-          <div className="flex items-center justify-center gap-4 mt-3 text-[11px] font-mono tracking-wider">
+          <div className="flex items-center justify-center gap-4 mt-3 text-[13px] font-mono tracking-wider">
             <Link href="/privacy" className="hover:text-neutral-800 dark:hover:text-neutral-200 transition-colors">
               Privacy Policy
             </Link>
@@ -441,7 +487,7 @@ export default function Home() {
               Terms & Conditions
             </Link>
           </div>
-          <p className="text-[10px] text-neutral-500 mt-2 font-sans">Different modes. One Marrgin.</p>
+          <p className="text-[13px] text-neutral-600 mt-2 font-sans">Different modes. One Marrgin.</p>
         </footer>
       </div>
     </>

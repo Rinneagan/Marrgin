@@ -45,7 +45,7 @@ export default function PieceHeader({
       {/* Optional Editorial Mode Tag */}
       {mode !== "poetry" && (
         <div className="mb-4">
-          <span className="text-[11px] font-mono uppercase tracking-widest px-3 py-1 rounded-full bg-white/[0.04] border border-gray-200 dark:border-gray-800 text-gray-500 dark:text-gray-400">
+          <span className="text-[13px] font-mono uppercase tracking-widest px-3 py-1 rounded-full bg-white/[0.04] border border-gray-200 dark:border-gray-800 text-gray-600 dark:text-gray-400">
             {mode.replace("-", " ")}
           </span>
         </div>
@@ -101,30 +101,30 @@ export default function PieceHeader({
       )}
 
       {/* Secondary Metadata Row (Date, Updated, Location, Reading Time, Anthology) */}
-      <div className="mt-6 pt-4 border-t border-dashed border-gray-100 dark:border-gray-900 flex flex-wrap items-center justify-between gap-4 font-sans text-xs text-gray-400 uppercase tracking-widest">
+      <div className="mt-6 pt-4 border-t border-dashed border-gray-100 dark:border-gray-900 flex flex-wrap items-center justify-between gap-4 font-sans text-sm text-gray-600 uppercase tracking-widest">
         <div className="flex flex-wrap items-center gap-4">
           {formattedCreatedDate && (
             <span className="flex items-center gap-1.5">
-              <Calendar size={13} className="text-gray-400" />
+              <Calendar size={13} className="text-gray-600" />
               {formattedCreatedDate}
             </span>
           )}
 
           {showUpdated && (
-            <span className="text-gray-500 font-normal lowercase">
+            <span className="text-gray-600 font-normal lowercase">
               (updated {formattedUpdatedDate})
             </span>
           )}
 
           {(piece.location || piece.dateObserved) && (
-            <span className="flex items-center gap-1.5 text-gray-400">
+            <span className="flex items-center gap-1.5 text-gray-600">
               <MapPin size={13} className="text-accent" />
               {[piece.location, piece.dateObserved].filter(Boolean).join(" • ")}
             </span>
           )}
 
           {readingTimeText && (
-            <span className="flex items-center gap-1.5 text-gray-400">
+            <span className="flex items-center gap-1.5 text-gray-600">
               <Clock size={13} />
               {readingTimeText}
             </span>
@@ -133,17 +133,17 @@ export default function PieceHeader({
 
         <button
           onClick={onSaveToPlaylist}
-          className="flex items-center gap-1.5 px-3 py-1.5 rounded-full transition-all bg-white/40 dark:bg-black/20 border border-gray-200 dark:border-gray-800 text-gray-500 hover:text-black dark:hover:text-white hover:border-accent"
+          className="flex items-center gap-1.5 px-3 py-1.5 rounded-full transition-all bg-white/40 dark:bg-black/20 border border-gray-200 dark:border-gray-800 text-gray-600 hover:text-black dark:hover:text-white hover:border-accent"
         >
           <ListPlus size={14} />
-          <span className="text-[11px] font-medium font-sans">Save to Anthology</span>
+          <span className="text-[13px] font-medium font-sans">Save to Anthology</span>
         </button>
       </div>
 
       {/* Prominently Featured: THE QUESTION (Investigation Mode or Data Story Mode) */}
       {(mode === "investigation" || mode === "data-story") && piece.centralQuestion && (
         <div className="mt-8 p-6 md:p-8 rounded-2xl bg-white/[0.03] dark:bg-white/[0.02] border border-accent/40 dark:border-accent/30 shadow-sm relative overflow-hidden">
-          <div className="flex items-center gap-2 text-xs font-mono uppercase tracking-widest text-accent font-semibold mb-2">
+          <div className="flex items-center gap-2 text-sm font-mono uppercase tracking-widest text-accent font-semibold mb-2">
             <HelpCircle size={15} />
             <span>The Reporting Question</span>
           </div>

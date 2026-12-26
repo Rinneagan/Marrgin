@@ -49,7 +49,7 @@ export default function PlaylistPage({ params }: { params: Promise<{ id: string 
   if (!playlist) {
     return (
       <div className="min-h-screen flex flex-col items-center justify-center">
-        <h1 className="font-serif text-3xl mb-4 text-gray-500">Playlist not found</h1>
+        <h1 className="font-serif text-3xl mb-4 text-gray-600">Playlist not found</h1>
         <Link href="/profile" className="text-accent hover:underline">Return to Profile</Link>
       </div>
     );
@@ -60,7 +60,7 @@ export default function PlaylistPage({ params }: { params: Promise<{ id: string 
       <div className="sticky top-0 z-50 bg-white/80 dark:bg-black/80 backdrop-blur-md border-b border-gray-100 dark:border-gray-800 py-6 px-8">
         <div className="max-w-[800px] mx-auto flex items-center justify-between">
           <div className="flex items-center gap-4">
-            <Link href="/profile" className="text-gray-400 hover:text-black dark:hover:text-white transition-colors">
+            <Link href="/profile" className="text-gray-600 hover:text-black dark:hover:text-white transition-colors">
               <ArrowLeft size={24} />
             </Link>
             <div>
@@ -68,7 +68,7 @@ export default function PlaylistPage({ params }: { params: Promise<{ id: string 
                 <PlayCircle className="text-accent" size={28} />
                 {playlist.name}
               </h1>
-              <p className="text-xs uppercase tracking-widest text-secondary mt-1">
+              <p className="text-sm uppercase tracking-widest text-secondary mt-1">
                 Curated Flow • {poems.length} Poems
               </p>
             </div>
@@ -109,7 +109,7 @@ export default function PlaylistPage({ params }: { params: Promise<{ id: string 
       </div>
       
       {poems.length === 0 && (
-        <div className="text-center mt-32 text-gray-500 font-serif text-2xl">
+        <div className="text-center mt-32 text-gray-600 font-serif text-2xl">
           This playlist is empty.
         </div>
       )}

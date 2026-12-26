@@ -86,7 +86,7 @@ export default function ProseRenderer({
                 <img src={src} alt={caption || "Article photograph"} className="w-full h-auto object-cover max-h-[550px]" />
               </div>
               {caption && (
-                <figcaption className="text-center font-sans text-xs text-gray-500 dark:text-gray-400 mt-2.5 italic">
+                <figcaption className="text-center font-sans text-sm text-gray-600 dark:text-gray-400 mt-2.5 italic">
                   {caption}
                 </figcaption>
               )}

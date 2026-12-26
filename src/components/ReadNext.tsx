@@ -48,7 +48,7 @@ export default function ReadNext({ piece }: { piece: Piece }) {
     <div ref={containerRef} className="w-full max-w-[820px] mx-auto">
       {next && (
         <nav aria-label="Read next">
-          <h2 className="font-mono text-xs uppercase tracking-[0.25em] text-neutral-500 dark:text-neutral-400 font-medium mb-4 px-1">
+          <h2 className="font-mono text-sm uppercase tracking-[0.25em] text-neutral-600 dark:text-neutral-400 font-medium mb-4 px-1">
             Read next
           </h2>
           <Link
@@ -65,7 +65,7 @@ export default function ReadNext({ piece }: { piece: Piece }) {
               />
             )}
             <span className="flex-1 min-w-0">
-              <span className="block text-[11px] uppercase tracking-widest text-neutral-500 dark:text-neutral-400 mb-1">
+              <span className="block text-[13px] uppercase tracking-widest text-neutral-600 dark:text-neutral-400 mb-1">
                 {(next.mode || "poetry").replace("-", " ")}
               </span>
               <span className="block font-serif text-2xl md:text-3xl leading-tight text-neutral-900 dark:text-neutral-100 group-hover:underline underline-offset-4 decoration-1">
@@ -77,7 +77,7 @@ export default function ReadNext({ piece }: { piece: Piece }) {
                 </span>
               )}
             </span>
-            <ArrowRight size={20} className="hidden sm:block shrink-0 text-neutral-400 group-hover:translate-x-1 transition-transform" />
+            <ArrowRight size={20} className="hidden sm:block shrink-0 text-neutral-600 group-hover:translate-x-1 transition-transform" />
           </Link>
         </nav>
       )}

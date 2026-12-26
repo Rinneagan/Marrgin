@@ -74,7 +74,7 @@ export default function RightSidebar() {
                   <Link
                     key={tag}
                     href={`/explore?tag=${encodeURIComponent(tag)}`}
-                    className="text-xs bg-white/60 dark:bg-gray-800/60 border border-transparent hover:border-amber-500/40 px-2.5 py-1 rounded-full text-neutral-700 dark:text-neutral-300 hover:text-amber-900 dark:hover:text-amber-400 transition-colors"
+                    className="text-sm bg-white/60 dark:bg-gray-800/60 border border-transparent hover:border-amber-500/40 px-2.5 py-1 rounded-full text-neutral-700 dark:text-neutral-300 hover:text-amber-900 dark:hover:text-amber-400 transition-colors"
                   >
                     {tag}
                   </Link>
@@ -88,7 +88,7 @@ export default function RightSidebar() {
               <p className="font-serif text-base italic text-gray-700 dark:text-gray-300 leading-relaxed mb-3">
                 &ldquo;{quote.text}&rdquo;
               </p>
-              <p className="text-secondary text-xs font-mono">— {quote.author}</p>
+              <p className="text-secondary text-sm font-mono">— {quote.author}</p>
             </div>
           </motion.div>
         )}

@@ -42,7 +42,7 @@ export default function FollowButton({
   return (
     <button
       onClick={toggleFollow}
-      className={`text-xs px-3 py-1.5 rounded-full transition-colors ${
+      className={`text-sm px-3 py-1.5 rounded-full transition-colors ${
         isFollowing
           ? "bg-gray-100 text-gray-800 border border-transparent"
           : "bg-transparent text-accent border border-accent hover:bg-accent hover:text-white"
