@@ -22,6 +22,7 @@ import {
   CloudRain
 } from "lucide-react";
 import { useAuth } from "@/context/AuthContext";
+import { useEmptySections } from "@/lib/sections";
 import { auth } from "@/lib/firebase";
 import { signOut } from "firebase/auth";
 
@@ -32,6 +33,7 @@ function MobileNavbarContent() {
   const pathname = usePathname();
   const searchParams = useSearchParams();
   const currentMode = searchParams.get("mode");
+  const emptySections = useEmptySections();
 
   const adminEmails = process.env.NEXT_PUBLIC_ADMIN_EMAILS?.split(",").map(e => e.trim().toLowerCase()) || [];
   const isAdmin = user?.email && adminEmails.includes(user.email.toLowerCase());
@@ -64,10 +66,10 @@ function MobileNavbarContent() {
       items: [
         { name: "Writing", href: "/explore?mode=writing", icon: Feather, modeKey: "writing" },
         { name: "Investigations", href: "/explore?mode=investigation", icon: Search, modeKey: "investigation" },
-        { name: "Beyond the Rain", href: "/beyond-the-rain", icon: CloudRain, exact: true },
+        { name: "Beyond the Rain", href: "/beyond-the-rain", icon: CloudRain, exact: true, modeKey: undefined, section: "beyond-the-rain" },
         { name: "Field Notes", href: "/explore?mode=field-note", icon: Eye, modeKey: "field-note" },
         { name: "Data Stories", href: "/explore?mode=data-story", icon: BarChart3, modeKey: "data-story" },
-      ]
+      ].filter(item => !emptySections.includes(item.section ?? item.modeKey ?? ""))
     },
     {
       title: "Library",
@@ -76,8 +78,8 @@ function MobileNavbarContent() {
         { name: "About", href: "/about", icon: Info },
         ...(user ? [
           { name: "Notifications", href: "/notifications", icon: Bell, badge: true },
-          { name: "Profile", href: "/profile", icon: User },
         ] : []),
+        ...(isAdmin ? [{ name: "Profile", href: "/profile", icon: User }] : []),
       ]
     }
   ];

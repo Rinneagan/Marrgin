@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { SITE_URL } from "@/lib/site";
-import { Shield, Lock, Feather, BarChart3, Database, Sparkles, Scale, Mail } from "lucide-react";
+import { BUTTONDOWN_USERNAME } from "@/lib/newsletter";
+import { Shield, Lock, Feather, BarChart3, Database, Send, Sparkles, Scale, Mail } from "lucide-react";
 
 export const metadata: Metadata = {
   title: "Privacy Policy",
@@ -54,6 +55,21 @@ export default function PrivacyPage() {
             </p>
           </div>
         </section>
+
+        {/* Email Sign-up */}
+        {BUTTONDOWN_USERNAME && (
+          <section className="flex flex-col md:flex-row gap-12 items-start">
+            <div className="w-16 h-16 rounded-full bg-accent/10 flex items-center justify-center flex-shrink-0 mt-2">
+              <Send className="text-accent" size={28} />
+            </div>
+            <div>
+              <h2 className="font-serif text-4xl mb-6">Email Sign-up</h2>
+              <p className="font-poem text-xl leading-loose text-gray-700 dark:text-gray-300">
+                If you sign up for new pieces by email, your address goes directly to <a href="https://buttondown.com/legal/privacy" target="_blank" rel="noopener noreferrer" className="underline">Buttondown</a>, the US-based service that sends our emails. Buttondown also records technical details such as your IP address. We do not keep your address in Marrgin&rsquo;s own database, and we use it only to tell you about new writing. You are added only after you confirm by email, and you can stop at any time with the unsubscribe link in our emails. To have your address deleted entirely, write to the contact address below.
+              </p>
+            </div>
+          </section>
+        )}
 
         {/* Comments & Literary Pseudonyms */}
         <section className="flex flex-col md:flex-row gap-12 items-start">

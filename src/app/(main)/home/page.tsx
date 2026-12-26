@@ -2,8 +2,10 @@
 
 import { useEffect, useState } from "react";
 import { getPiecesFeed, Piece, EditorialGroup } from "@/lib/db";
+import { usePublishedTopics } from "@/lib/topics";
 import Link from "next/link";
 import { useAuth } from "@/context/AuthContext";
+import { useEmptySections } from "@/lib/sections";
 import { motion, AnimatePresence } from "framer-motion";
 import PieceCard from "@/components/PieceCard";
 
@@ -22,6 +24,8 @@ const item: any = {
 
 export default function HomeFeed() {
   const { user } = useAuth();
+  const topics = usePublishedTopics();
+  const emptySections = useEmptySections();
   const [pieces, setPieces] = useState<Piece[]>([]);
   const [loading, setLoading] = useState(true);
   const [feedType, setFeedType] = useState<"global" | "following">("global");
@@ -50,13 +54,14 @@ export default function HomeFeed() {
     fetchFeed();
   }, [activeGroup, feedType, user]);
 
-  const filterTabs: { id: EditorialGroup | "all"; label: string }[] = [
+  const filterTabs = ([
     { id: "all", label: "All" },
     { id: "writing", label: "Writing" },
     { id: "investigations", label: "Investigations" },
-    { id: "field-notes", label: "Field Notes" },
-    { id: "data", label: "Data Stories" },
-  ];
+    { id: "field-notes", label: "Field Notes", section: "field-note" },
+    { id: "data", label: "Data Stories", section: "data-story" },
+  ] as { id: EditorialGroup | "all"; label: string; section?: string }[])
+    .filter(tab => !tab.section || !emptySections.includes(tab.section));
 
   return (
     <div className="py-10 px-4 sm:px-8 max-w-[900px] mx-auto min-h-screen">
@@ -189,22 +194,13 @@ export default function HomeFeed() {
       )}
 
       {/* Mobile-only Extras */}
-      <div className="md:hidden mt-14 pt-8 border-t border-gray-200/70 dark:border-gray-800/70 space-y-6">
+      {topics.length > 0 && <div className="md:hidden mt-14 pt-8 border-t border-gray-200/70 dark:border-gray-800/70 space-y-6">
         <div>
           <h3 className="text-xs font-mono tracking-widest uppercase text-neutral-400 mb-3">
             Topics & Desks
           </h3>
           <div className="flex flex-wrap gap-1.5">
-            {[
-              "Accra", 
-              "Odaw Basin", 
-              "Flooding", 
-              "Water Security", 
-              "Jamestown", 
-              "Mining", 
-              "Memory", 
-              "Urban Form"
-            ].map((tag) => (
+            {topics.map((tag) => (
               <Link
                 key={tag}
                 href={`/explore?tag=${encodeURIComponent(tag)}`}
@@ -215,7 +211,7 @@ export default function HomeFeed() {
             ))}
           </div>
         </div>
-      </div>
+      </div>}
     </div>
   );
 }

@@ -2,9 +2,11 @@
 
 import Link from "next/link";
 import { useAuth } from "@/context/AuthContext";
+import { useEmptySections } from "@/lib/sections";
 
 export default function Navbar() {
   const { user, loading } = useAuth();
+  const emptySections = useEmptySections();
 
   return (
     <nav className="absolute w-full top-0 z-50">
@@ -21,15 +23,21 @@ export default function Navbar() {
           <Link href="/explore?mode=investigation" className="hover:text-neutral-900 dark:hover:text-white transition-colors">
             Investigations
           </Link>
-          <Link href="/beyond-the-rain" className="hover:text-neutral-900 dark:hover:text-white transition-colors">
-            Beyond the Rain
-          </Link>
-          <Link href="/explore?mode=field-note" className="hover:text-neutral-900 dark:hover:text-white transition-colors">
-            Field Notes
-          </Link>
-          <Link href="/explore?mode=data-story" className="hover:text-neutral-900 dark:hover:text-white transition-colors">
-            Data Stories
-          </Link>
+          {!emptySections.includes("beyond-the-rain") && (
+            <Link href="/beyond-the-rain" className="hover:text-neutral-900 dark:hover:text-white transition-colors">
+              Beyond the Rain
+            </Link>
+          )}
+          {!emptySections.includes("field-note") && (
+            <Link href="/explore?mode=field-note" className="hover:text-neutral-900 dark:hover:text-white transition-colors">
+              Field Notes
+            </Link>
+          )}
+          {!emptySections.includes("data-story") && (
+            <Link href="/explore?mode=data-story" className="hover:text-neutral-900 dark:hover:text-white transition-colors">
+              Data Stories
+            </Link>
+          )}
           <Link href="/explore" className="hover:text-neutral-900 dark:hover:text-white transition-colors">
             Explore
           </Link>

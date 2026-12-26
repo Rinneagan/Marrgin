@@ -5,7 +5,7 @@ import { getPoemById, getVaultedPoems, Piece, CommentData, getComments, trackPoe
 import Link from "next/link";
 import { motion, useScroll, useSpring, AnimatePresence } from "framer-motion";
 import { useZenMode } from "@/context/ZenContext";
-import { Wind, Moon, ArrowDown, Activity, Download, Trash2, Pencil, RotateCcw } from "lucide-react";
+import { Wind, Download, Trash2, Pencil, RotateCcw } from "lucide-react";
 import PoemRenderer from "@/components/PoemRenderer";
 import PieceHeader from "@/components/PieceHeader";
 import ProseRenderer from "@/components/ProseRenderer";
@@ -18,6 +18,10 @@ import DataStoryMetadata from "@/components/DataStoryMetadata";
 import EchoesPanel from "@/components/EchoesPanel";
 import WeatherOverlay from "@/components/WeatherOverlay";
 import CommentsSection from "@/components/CommentsSection";
+import ReadNext from "@/components/ReadNext";
+import EmailSignup from "@/components/EmailSignup";
+import CopyEmailButton from "@/components/CopyEmailButton";
+import { BUTTONDOWN_USERNAME } from "@/lib/newsletter";
 import { toPng } from 'html-to-image';
 import { useRef } from "react";
 import { useAuth } from "@/context/AuthContext";
@@ -31,15 +35,8 @@ export default function ReadingPage({ params }: { params: Promise<{ id: string }
   const { user } = useAuth();
   const router = useRouter();
   
-  // Reading Atmosphere & Focus Controls
-  const [isReadInDark, setIsReadInDark] = useState(false);
-  const [isAutoScrolling, setIsAutoScrolling] = useState(false);
-  const [hoveredLineIndex, setHoveredLineIndex] = useState<number | null>(null);
-  const [showBreathing, setShowBreathing] = useState(false);
-  
   // Poetry Specific Publication Metadata
   const [showDedication, setShowDedication] = useState(true);
-  const [revisionDraft, setRevisionDraft] = useState(100);
   
   // Echoes & Marginalia (Works for stanzas in poetry & paragraphs in prose)
   const [comments, setComments] = useState<CommentData[]>([]);
@@ -174,17 +171,6 @@ export default function ReadingPage({ params }: { params: Promise<{ id: string }
     };
   }, [piece, startTime, isCompleted, hasTracked]);
 
-  // Poetry-Only: Auto-Scroll Rhythm
-  useEffect(() => {
-    let scrollInterval: NodeJS.Timeout;
-    if (isAutoScrolling && mode === "poetry") {
-      scrollInterval = setInterval(() => {
-        window.scrollBy({ top: 1, behavior: "auto" });
-      }, 50);
-    }
-    return () => clearInterval(scrollInterval);
-  }, [isAutoScrolling, mode]);
-
   if (loading) {
     return (
       <div className="py-24 px-8 flex justify-center items-center min-h-[50vh]">
@@ -222,16 +208,6 @@ export default function ReadingPage({ params }: { params: Promise<{ id: string }
     return `${Math.max(1, Math.ceil(wordCount / 225))} min read`;
   };
 
-  const startDeepRead = () => {
-    setShowBreathing(true);
-    document.body.style.overflow = "hidden";
-    setTimeout(() => {
-      setShowBreathing(false);
-      setZenMode(true);
-      document.body.style.overflow = "unset";
-    }, 8000);
-  };
-
   // Line-Level Echoes (Poetry)
   const handleLineClick = (index: number) => {
     if (!piece) return;
@@ -253,7 +229,7 @@ export default function ReadingPage({ params }: { params: Promise<{ id: string }
     try {
       const dataUrl = await toPng(poemRef.current, {
         cacheBust: true,
-        backgroundColor: isReadInDark ? '#000000' : '#ffffff',
+        backgroundColor: '#ffffff',
         style: { padding: '40px' }
       });
       const link = document.createElement('a');
@@ -338,37 +314,6 @@ export default function ReadingPage({ params }: { params: Promise<{ id: string }
         <WeatherOverlay weather={piece.weather} />
       )}
 
-      {/* Poetry-Only Breathing Interstitial */}
-      <AnimatePresence>
-        {mode === "poetry" && showBreathing && (
-          <motion.div 
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            exit={{ opacity: 0 }}
-            className="fixed inset-0 z-[100] bg-black flex flex-col items-center justify-center text-white"
-          >
-            <motion.div
-              animate={{ 
-                scale: [1, 2, 1],
-                opacity: [0.3, 0.8, 0.3]
-              }}
-              transition={{
-                duration: 8,
-                ease: "easeInOut"
-              }}
-              className="w-32 h-32 rounded-full border border-white/20 bg-white/5 flex items-center justify-center absolute"
-            />
-            <motion.p
-              animate={{ opacity: [0, 1, 0, 1, 0] }}
-              transition={{ duration: 8, times: [0, 0.2, 0.5, 0.7, 1] }}
-              className="font-serif text-2xl z-10 tracking-widest text-white/70"
-            >
-              Breathe in...
-            </motion.p>
-          </motion.div>
-        )}
-      </AnimatePresence>
-
       {/* Poetry-Only Dedication Splash Screen */}
       <AnimatePresence>
         {mode === "poetry" && showDedication && piece?.dedication && (
@@ -405,45 +350,6 @@ export default function ReadingPage({ params }: { params: Promise<{ id: string }
       >
         {/* Universal & Mode-Filtered Controls Toolbar */}
         <div className="flex flex-wrap justify-end mb-10 gap-3 font-sans">
-          {/* Poetry-Only: Deep Read (Breathing Pacer) */}
-          {mode === "poetry" && (
-            <button 
-              onClick={startDeepRead}
-              className="flex items-center gap-1.5 px-3.5 py-1.5 rounded-full transition-all bg-white/40 dark:bg-black/20 border border-gray-200 dark:border-gray-800 text-gray-500 hover:text-black dark:hover:text-white hover:border-accent text-xs font-medium"
-            >
-              <Activity size={15} />
-              <span>Deep Read</span>
-            </button>
-          )}
-          
-          {/* Poetry-Only: Auto-Scroll */}
-          {mode === "poetry" && (
-            <button 
-              onClick={() => setIsAutoScrolling(!isAutoScrolling)}
-              className={`flex items-center gap-1.5 px-3.5 py-1.5 rounded-full transition-all text-xs font-medium ${
-                isAutoScrolling 
-                  ? "bg-accent text-white" 
-                  : "bg-white/40 dark:bg-black/20 border border-gray-200 dark:border-gray-800 text-gray-500 hover:text-black dark:hover:text-white"
-              }`}
-            >
-              <ArrowDown size={15} className={isAutoScrolling ? "animate-bounce" : ""} />
-              <span>Auto-Scroll</span>
-            </button>
-          )}
-          
-          {/* Universal: Dark Mode */}
-          <button 
-            onClick={() => setIsReadInDark(!isReadInDark)}
-            className={`flex items-center gap-1.5 px-3.5 py-1.5 rounded-full transition-all text-xs font-medium ${
-              isReadInDark 
-                ? "bg-black text-white border border-white/20 shadow-[0_0_15px_rgba(255,255,255,0.2)]" 
-                : "bg-white/40 dark:bg-black/20 border border-gray-200 dark:border-gray-800 text-gray-500 hover:text-black dark:hover:text-white"
-            }`}
-          >
-            <Moon size={15} />
-            <span>Dark Reading</span>
-          </button>
-
           {/* Universal: Zen Mode */}
           <button 
             onClick={() => setZenMode(!isZenMode)}
@@ -478,6 +384,7 @@ export default function ReadingPage({ params }: { params: Promise<{ id: string }
                 <Pencil size={14} />
                 <span>Edit</span>
               </Link>
+              {BUTTONDOWN_USERNAME && piece.status === "published" && !piece.isVaulted && <CopyEmailButton piece={piece} />}
               <button 
                 onClick={handleUnpublish}
                 disabled={isUnpublishing}
@@ -542,12 +449,8 @@ export default function ReadingPage({ params }: { params: Promise<{ id: string }
                     <PoemRenderer 
                       content={piece.content}
                       aesthetic={piece.aesthetic}
-                      isReadInDark={isReadInDark}
-                      hoveredLineIndex={hoveredLineIndex}
-                      onHoverLine={setHoveredLineIndex}
                       echoedLines={comments.map(c => c.lineIndex).filter(i => i !== null) as number[]}
                       onLineClick={handleLineClick}
-                      revisionDraft={revisionDraft}
                       fontSize={piece.fontSize || "medium"}
                     />
                   </div>
@@ -556,10 +459,6 @@ export default function ReadingPage({ params }: { params: Promise<{ id: string }
                       <PoemRenderer 
                         content={piece.translationContent}
                         aesthetic={piece.aesthetic}
-                        isReadInDark={isReadInDark}
-                        hoveredLineIndex={hoveredLineIndex}
-                        onHoverLine={setHoveredLineIndex}
-                        revisionDraft={revisionDraft}
                         fontSize={piece.fontSize || "medium"}
                       />
                     </div>
@@ -590,22 +489,6 @@ export default function ReadingPage({ params }: { params: Promise<{ id: string }
                 )}
               </AnimatePresence>
 
-              {/* Draft History Slider */}
-              {!piece.isScrapbook && !isZenMode && (
-                <div className="mt-16 pt-8 border-t border-gray-100 dark:border-gray-800 flex flex-col items-center">
-                  <label className="text-xs font-medium text-gray-400 uppercase tracking-widest mb-4">
-                    Draft History: {revisionDraft === 100 ? "Final Publication" : `Draft v0.${Math.floor(revisionDraft)}`}
-                  </label>
-                  <input 
-                    type="range" 
-                    min="10" 
-                    max="100" 
-                    value={revisionDraft} 
-                    onChange={(e) => setRevisionDraft(parseInt(e.target.value))}
-                    className="w-full max-w-xs accent-accent"
-                  />
-                </div>
-              )}
             </>
           )}
 
@@ -620,7 +503,6 @@ export default function ReadingPage({ params }: { params: Promise<{ id: string }
 
               <ProseRenderer 
                 content={piece.content}
-                isReadInDark={isReadInDark}
                 onParagraphClick={handleParagraphClick}
                 echoedParagraphs={comments.map(c => c.lineIndex).filter(i => i !== null) as number[]}
                 mode="essay"
@@ -649,7 +531,6 @@ export default function ReadingPage({ params }: { params: Promise<{ id: string }
             <>
               <ProseRenderer 
                 content={piece.content}
-                isReadInDark={isReadInDark}
                 onParagraphClick={handleParagraphClick}
                 echoedParagraphs={comments.map(c => c.lineIndex).filter(i => i !== null) as number[]}
                 mode="investigation"
@@ -707,7 +588,6 @@ export default function ReadingPage({ params }: { params: Promise<{ id: string }
 
               <ProseRenderer 
                 content={piece.content}
-                isReadInDark={isReadInDark}
                 onParagraphClick={handleParagraphClick}
                 echoedParagraphs={comments.map(c => c.lineIndex).filter(i => i !== null) as number[]}
                 mode="data-story"
@@ -721,6 +601,14 @@ export default function ReadingPage({ params }: { params: Promise<{ id: string }
           )}
         </motion.div>
       </motion.article>
+
+      {!isZenMode && <ReadNext piece={piece} />}
+
+      {!isZenMode && (
+        <div className="w-full max-w-[820px] mx-auto mt-12 px-6 sm:px-10">
+          <EmailSignup />
+        </div>
+      )}
 
       {/* Global Comments Section (Universal across all modes) */}
       {!isZenMode && (

@@ -6,6 +6,7 @@ import Link from "next/link";
 import { useRef, useState, useEffect } from "react";
 import { trackUniqueVisit, createAdminNotification, getHomepageData, HomepageData, Piece } from "@/lib/db";
 import PieceCard from "@/components/PieceCard";
+import EmailSignup from "@/components/EmailSignup";
 import { 
   ArrowRight, 
   MapPin, 
@@ -117,7 +118,7 @@ export default function Home() {
       description: "Empirical measurements, precipitation records, and spatial analysis.",
       pieces: homepageData?.modePieces.dataStories || []
     }
-  ];
+  ].filter(desk => desk.pieces.length > 0 || !["field-note", "data-story"].includes(desk.modeKey));
 
   return (
     <>
@@ -419,6 +420,10 @@ export default function Home() {
             <span>Enter the Full Archive</span>
           </Link>
         </section>
+
+        <div className="max-w-3xl mx-auto px-6 sm:px-8 pb-20 relative z-10">
+          <EmailSignup />
+        </div>
 
         {/* ------------------------------------------------------------- */}
         {/* 7. FOOTER                                                     */}

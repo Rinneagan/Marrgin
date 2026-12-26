@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import { ChevronLeft, ChevronRight, Hash } from "lucide-react";
+import { usePublishedTopics } from "@/lib/topics";
 import { motion, useScroll, useTransform, AnimatePresence } from "framer-motion";
 
 const QUOTES = [
@@ -39,16 +40,7 @@ export default function RightSidebar() {
   const { scrollY } = useScroll();
   const opacity = useTransform(scrollY, [0, 300], [1, 0.3]);
 
-  const trendingTags = [
-    "Odaw Basin", 
-    "Flooding", 
-    "Water Security", 
-    "Mining", 
-    "Jamestown", 
-    "Accra", 
-    "Memory", 
-    "Urban Form"
-  ];
+  const topics = usePublishedTopics();
 
   return (
     <motion.aside 
@@ -72,13 +64,13 @@ export default function RightSidebar() {
             exit={{ opacity: 0, x: 20, transition: { duration: 0.2 } }}
             className="w-full flex flex-col"
           >
-            {/* Trending Topics & Tags */}
-            <div className="bg-white/40 dark:bg-black/20 backdrop-blur-xl border border-white/40 dark:border-white/10 rounded-2xl p-6 mb-6 shadow-sm">
+            {/* Topics & Tags */}
+            {topics.length > 0 && <div className="bg-white/40 dark:bg-black/20 backdrop-blur-xl border border-white/40 dark:border-white/10 rounded-2xl p-6 mb-6 shadow-sm">
               <h3 className="font-serif text-lg text-neutral-900 dark:text-neutral-100 mb-3 flex items-center gap-2">
                 <Hash size={16} /> Topics & Desks
               </h3>
               <div className="flex flex-wrap gap-1.5">
-                {trendingTags.map((tag) => (
+                {topics.map((tag) => (
                   <Link
                     key={tag}
                     href={`/explore?tag=${encodeURIComponent(tag)}`}
@@ -88,7 +80,7 @@ export default function RightSidebar() {
                   </Link>
                 ))}
               </div>
-            </div>
+            </div>}
 
             {/* Daily Quote / Observation */}
             <div className="bg-amber-500/5 border border-amber-500/10 rounded-2xl p-6">
