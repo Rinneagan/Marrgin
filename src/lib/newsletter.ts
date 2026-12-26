@@ -3,7 +3,7 @@ import { getShareSummary } from "@/lib/share";
 
 // The Buttondown username that collects sign-ups and sends the emails.
 // While this is empty, the sign-up form and its privacy section stay hidden.
-export const BUTTONDOWN_USERNAME: string = "";
+export const BUTTONDOWN_USERNAME: string = "marrgin";
 
 type Emailable = Parameters<typeof getShareSummary>[0] & { id: string };
 
