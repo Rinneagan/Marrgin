@@ -21,6 +21,7 @@ import CommentsSection from "@/components/CommentsSection";
 import ReadNext from "@/components/ReadNext";
 import EmailSignup from "@/components/EmailSignup";
 import CopyEmailButton from "@/components/CopyEmailButton";
+import QuoteCard from "@/components/QuoteCard";
 import { BUTTONDOWN_USERNAME } from "@/lib/newsletter";
 import { toPng } from 'html-to-image';
 import { useRef } from "react";
@@ -372,6 +373,8 @@ export default function ReadingPage({ params }: { params: Promise<{ id: string }
             <Download size={15} />
             <span>{isExporting ? "Tearing..." : "Tear Out"}</span>
           </button>
+
+          <QuoteCard piece={piece} />
           
           {/* Author & Publisher Controls */}
           {user && (user.uid === piece.authorId || user.uid === SINGLE_ADMIN_UID) && (
@@ -600,6 +603,11 @@ export default function ReadingPage({ params }: { params: Promise<{ id: string }
             </>
           )}
         </motion.div>
+
+        {/* Again at the end, when a reader has a favourite line in mind */}
+        <div className="flex justify-center mt-14 empty:hidden">
+          <QuoteCard piece={piece} />
+        </div>
       </motion.article>
 
       {!isZenMode && <ReadNext piece={piece} />}
