@@ -90,8 +90,10 @@ const HOST_SIZE = 34;
 // Only the site's own font. The variable also names a stand-in that uses a font installed on the
 // device, and loading that one fails on phones without it.
 function cardFont() {
-  const [family] = getComputedStyle(document.documentElement).getPropertyValue("--font-cormorant").split(",");
-  return family.trim() ? `${family.trim()}, serif` : "serif";
+  const styles = getComputedStyle(document.documentElement);
+  const [family] = styles.getPropertyValue("--font-cormorant").split(",");
+  const [twiLetters] = styles.getPropertyValue("--font-twi-letters").split(",");
+  return [twiLetters, family, "serif"].map((name) => name.trim()).filter(Boolean).join(", ");
 }
 
 // The text decides which character sets are fetched, such as accented letters

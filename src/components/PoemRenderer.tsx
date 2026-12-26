@@ -67,7 +67,7 @@ export default function PoemRenderer({
         <div 
           key={`line-${currentIdx}`}
           onClick={() => onLineClick?.(currentIdx)}
-          className={`relative transition-all duration-700 cursor-pointer hover:text-accent`}
+          className={`relative transition-all duration-700 ${onLineClick ? "cursor-pointer hover:text-accent" : ""}`}
         >
           {hasEcho && (
             <div className="absolute -left-6 top-1/2 -translate-y-1/2 w-2 h-2 rounded-full bg-accent/50 shadow-[0_0_8px_rgba(var(--accent),0.8)] animate-pulse" title="This line has echoes" />

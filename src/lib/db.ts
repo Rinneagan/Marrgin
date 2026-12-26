@@ -250,7 +250,8 @@ export interface Poem {
   completionsCount?: number;
   isAnonymous?: boolean;
   weather?: string;
-  translationContent?: string;
+  translationTitle?: string;
+  translationContent?: string; // The author's Twi version, see lib/twi.ts
   isScrapbook?: boolean;
   scrapbookElements?: any[];
   epigraph?: string;
@@ -369,6 +370,7 @@ export const normalizePiece = (raw: any, id: string): Piece => {
     aesthetic: raw.aesthetic || "default",
     isAnonymous: Boolean(raw.isAnonymous),
     weather: raw.weather || "none",
+    translationTitle: raw.translationTitle || "",
     translationContent: raw.translationContent || "",
     isScrapbook: Boolean(raw.isScrapbook),
     scrapbookElements: raw.scrapbookElements || [],
@@ -466,10 +468,14 @@ export const createPoem = async (
   return docRef.id;
 };
 
+// The unfinished Twi version of a poem, readable only by the admin
+export const twiDraftRef = (pieceId: string) => doc(db, "editorialWorkspaces", pieceId, "translations", "twi");
+
 export const deletePoem = async (poemId: string) => {
   const poemRef = doc(db, "poems", poemId);
   await deleteDoc(poemRef);
   await deleteReadingParts(poemId).catch((e) => console.error("Recording not cleaned up:", e));
+  await deleteDoc(twiDraftRef(poemId)).catch((e) => console.error("Twi draft not cleaned up:", e));
 };
 
 // Deletes every stored recording of a piece except the version given
@@ -1117,6 +1123,7 @@ export const deletePieceWithWorkspace = async (pieceId: string): Promise<void> =
     // Delete workspace root doc
     const workspaceRef = doc(db, "editorialWorkspaces", pieceId);
     batch.delete(workspaceRef);
+    batch.delete(twiDraftRef(pieceId));
 
     await batch.commit();
   } catch (e) {

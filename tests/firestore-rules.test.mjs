@@ -71,6 +71,18 @@ test("drafts and vaulted pieces are admin-only", async () => {
   await assertSucceeds(getDocs(collection(admin, "poems")));
 });
 
+test("an unfinished Twi version is admin-only, even for a published poem", async () => {
+  const draft = "editorialWorkspaces/live/translations/twi";
+  await assertSucceeds(setDoc(doc(admin, draft), { content: "x" }));
+  await assertSucceeds(getDoc(doc(admin, draft)));
+  for (const db of [guest, reader]) {
+    await assertFails(getDoc(doc(db, draft)));
+    await assertFails(getDocs(collection(db, "editorialWorkspaces/live/translations")));
+    await assertFails(setDoc(doc(db, draft), { content: "y" }));
+    await assertFails(updateDoc(doc(db, "poems/live"), { translationContent: "y" }));
+  }
+});
+
 test("the user list and stored emails are private", async () => {
   await assertFails(getDocs(collection(reader, "users")));
   await assertFails(getDoc(doc(guest, "users/old")));
