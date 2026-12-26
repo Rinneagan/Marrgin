@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState, use } from "react";
+import { useEffect, useMemo, useState, use } from "react";
 import { getPoemById, getVaultedPoems, Piece, CommentData, getComments, trackPoemRead, getCollectionsForUser, createCollection, addPoemToCollection, Collection, deletePoem, unpublishPiece, EditorialMode } from "@/lib/db";
 import Link from "next/link";
 import { motion, useScroll, useSpring, AnimatePresence } from "framer-motion";
@@ -78,6 +78,15 @@ export default function ReadingPage({ params }: { params: Promise<{ id: string }
   const [language, setLanguage] = useState<PoemLanguage>("en");
   const twiContent = mode === "poetry" ? piece?.translationContent?.trim() : "";
   const isTwi = Boolean(twiContent) && language === "tw";
+
+  // The piece in the language being read, for the title and quote cards
+  const shownPiece = useMemo(
+    () =>
+      piece && isTwi && twiContent
+        ? { ...piece, title: piece.translationTitle || piece.title, content: twiContent, isScrapbook: false }
+        : piece,
+    [piece, isTwi, twiContent]
+  );
 
   // Track completion based on scroll
   useEffect(() => {
@@ -385,7 +394,7 @@ export default function ReadingPage({ params }: { params: Promise<{ id: string }
             <span>{isExporting ? "Tearing..." : "Tear Out"}</span>
           </button>
 
-          <QuoteCard piece={piece} />
+          <QuoteCard piece={shownPiece || piece} />
           
           {/* Author & Publisher Controls */}
           {user && (user.uid === piece.authorId || user.uid === SINGLE_ADMIN_UID) && (
@@ -422,7 +431,7 @@ export default function ReadingPage({ params }: { params: Promise<{ id: string }
 
         {/* Mode-Aware Piece Header */}
         <PieceHeader 
-          piece={isTwi && piece.translationTitle ? { ...piece, title: piece.translationTitle } : piece}
+          piece={shownPiece || piece}
           readingTimeText={calculateReadingTime()}
           onSaveToPlaylist={handleSaveToPlaylist}
           isZenMode={isZenMode}
@@ -611,7 +620,7 @@ export default function ReadingPage({ params }: { params: Promise<{ id: string }
 
         {/* Again at the end, when a reader has a favourite line in mind */}
         <div className="flex justify-center mt-14 empty:hidden">
-          <QuoteCard piece={piece} />
+          <QuoteCard piece={shownPiece || piece} />
         </div>
       </motion.article>
 
