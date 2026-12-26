@@ -132,7 +132,7 @@ function PoemForm({ initial, isBusy, saveError, onSave, onCancel }: {
       <Field label="Link to the full poem" hint={poem.showing === "whole" ? "(optional)" : undefined}>
         <input {...text("link")} inputMode="url" placeholder="https://" />
       </Field>
-      <Field label="Why I keep it" hint="(optional, in your own words)">
+      <Field label="Why I chose it" hint="(optional, in your own words)">
         <textarea value={poem.note} onChange={e => edit({ note: e.target.value })} rows={3} className={`${inputClass} font-poem`} />
       </Field>
 

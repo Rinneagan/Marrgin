@@ -69,7 +69,7 @@ function Poem({ poem }: { poem: FavoritePoem }) {
 
       {poem.note.trim() && (
         <div className="mt-8 pl-5 border-l-2 border-amber-800/40 dark:border-amber-400/40">
-          <h3 className="font-serif text-xl mb-1">Why I keep it</h3>
+          <h3 className="font-serif text-xl mb-1">Why I chose it</h3>
           <p className="font-poem text-xl leading-relaxed whitespace-pre-line text-gray-700 dark:text-gray-300">
             {poem.note.trim()}
           </p>

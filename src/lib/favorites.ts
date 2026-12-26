@@ -1,5 +1,5 @@
 // The collection of favorite poems by other writers. Change the title here and it changes everywhere.
-export const FAVORITES_TITLE = "Poems I Keep";
+export const FAVORITES_TITLE = "My Favorite Poems";
 export const FAVORITES_PATH = "/favorites";
 
 export interface FavoritePoem {
