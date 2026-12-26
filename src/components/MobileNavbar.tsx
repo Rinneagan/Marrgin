@@ -19,10 +19,12 @@ import {
   Eye, 
   BarChart3, 
   Info,
+  Quote,
   CloudRain
 } from "lucide-react";
 import { useAuth } from "@/context/AuthContext";
 import { HomeScreenMenuItem } from "@/components/AddToHomeScreen";
+import { FAVORITES_PATH, FAVORITES_TITLE } from "@/lib/favorites";
 import { useEmptySections } from "@/lib/sections";
 import { auth } from "@/lib/firebase";
 import { signOut } from "firebase/auth";
@@ -77,6 +79,7 @@ function MobileNavbarContent() {
       title: "Library",
       items: [
         { name: "Anthologies", href: "/collections", icon: BookMarked },
+        { name: FAVORITES_TITLE, href: FAVORITES_PATH, icon: Quote },
         { name: "About", href: "/about", icon: Info },
         ...(user ? [
           { name: "Notifications", href: "/notifications", icon: Bell, badge: true },

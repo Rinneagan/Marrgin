@@ -1,3 +1,4 @@
+import type { FavoritePoem } from "@/lib/favorites";
 import { CURATED_PSEUDONYMS } from "@/lib/seedCommentNames";
 
 export const SINGLE_ADMIN_UID = "54WZPYBFR8VIPv9qpIDn1FI0bcz1";
@@ -110,6 +111,18 @@ export async function restGetPublicPiece(pieceId: string): Promise<any | null> {
   if (!res.ok) return null;
   const json = await res.json();
   return parseFirestoreFields(json.fields);
+}
+
+// The saved list of favorite poems, or null if it has never been saved.
+export async function restGetFavorites(): Promise<FavoritePoem[] | null> {
+  const token = await getAdminIdToken();
+  const res = await fetch(`${FS_BASE}/adminConfig/favoritePoems`, {
+    headers: { Authorization: `Bearer ${token}` },
+    cache: "no-store",
+  });
+  if (res.status === 404) return null;
+  if (!res.ok) throw new Error(`Favorite poems answered ${res.status}`);
+  return parseFirestoreFields((await res.json()).fields).poems ?? [];
 }
 
 // One stored part of a recording. Only call this for a piece restGetPublicPiece has returned.

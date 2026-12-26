@@ -1,5 +1,7 @@
 import { db } from "./firebase";
 import { pieceByline } from "./author";
+import type { FavoritePoem } from "./favorites";
+import { STARTER_FAVORITES } from "./starterFavorites";
 import { doc, setDoc, getDoc, serverTimestamp, updateDoc, collection, addDoc, getDocs, query, where, orderBy, limit, deleteDoc, increment, writeBatch, QueryConstraint } from "firebase/firestore";
 
 export const createUserProfile = async (uid: string, username: string) => {
@@ -185,6 +187,15 @@ export const getReaderNumbers = async (): Promise<ReaderNumbers> => {
   const data = (await getDoc(doc(db, "adminConfig", "readerNumbers"))).data();
   return { since: data?.since ?? null, pieces: data?.pieces ?? {} };
 };
+
+// Favorite poems by other writers. Readers get them through the server, which reads this same document.
+const favoritesRef = () => doc(db, "adminConfig", "favoritePoems");
+
+export const getFavorites = async (): Promise<FavoritePoem[]> =>
+  (await getDoc(favoritesRef())).data()?.poems ?? STARTER_FAVORITES;
+
+export const saveFavorites = (poems: FavoritePoem[]) =>
+  setDoc(favoritesRef(), { poems, updatedAt: serverTimestamp() });
 
 // The only way public pages may list pieces. Firestore refuses a query unless the query itself
 // guarantees every result is allowed, so both conditions must stay. They are equality-only
