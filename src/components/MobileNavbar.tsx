@@ -22,6 +22,7 @@ import {
   CloudRain
 } from "lucide-react";
 import { useAuth } from "@/context/AuthContext";
+import { HomeScreenMenuItem } from "@/components/AddToHomeScreen";
 import { useEmptySections } from "@/lib/sections";
 import { auth } from "@/lib/firebase";
 import { signOut } from "firebase/auth";
@@ -216,6 +217,7 @@ function MobileNavbarContent() {
 
               {/* Drawer Footer */}
               <div className="pt-4 border-t border-gray-200/70 dark:border-gray-800/70 mt-6">
+                <HomeScreenMenuItem />
                 {!user ? (
                   <div className="flex flex-col gap-2">
                     <Link
