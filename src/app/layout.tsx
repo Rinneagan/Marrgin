@@ -1,5 +1,6 @@
 import type { Metadata, Viewport } from "next";
 import { Cormorant_Garamond } from "next/font/google";
+import localFont from "next/font/local";
 import "./globals.css";
 import { AuthProvider } from "@/context/AuthContext";
 import { ZenProvider } from "@/context/ZenContext";
@@ -12,6 +13,21 @@ const cormorant = Cormorant_Garamond({
   style: ["normal", "italic"],
   subsets: ["latin"], 
   variable: "--font-cormorant" 
+});
+
+// Cormorant has no Twi letters. These four come from EB Garamond (SIL Open Font License), scaled to match.
+const twiLetters = localFont({
+  src: [
+    { path: "./fonts/twi-letters.woff2", weight: "400 800", style: "normal" },
+    { path: "./fonts/twi-letters-italic.woff2", weight: "400 800", style: "italic" },
+  ],
+  declarations: [
+    { prop: "unicode-range", value: "U+0186, U+0190, U+0254, U+025B" },
+    { prop: "size-adjust", value: "96.5%" },
+  ],
+  adjustFontFallback: false,
+  preload: false,
+  variable: "--font-twi-letters",
 });
 
 export const metadata: Metadata = {
@@ -81,7 +97,7 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="en" suppressHydrationWarning className={`${cormorant.variable}`}>
+    <html lang="en" suppressHydrationWarning className={`${cormorant.variable} ${twiLetters.variable}`}>
       <body className="bg-background text-black antialiased font-sans selection:bg-accent/30 selection:text-accent-foreground">
         <AuthProvider>
           <ZenProvider>

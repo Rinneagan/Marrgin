@@ -1,4 +1,6 @@
 import { db } from "./firebase";
+import { bylineName } from "./author";
+import { AUTHOR_NAME } from "./site";
 import { doc, setDoc, getDoc, serverTimestamp, updateDoc, collection, addDoc, getDocs, query, where, orderBy, limit, deleteDoc, increment, writeBatch, QueryConstraint } from "firebase/firestore";
 
 export const createUserProfile = async (uid: string, username: string) => {
@@ -174,6 +176,17 @@ export const trackPoemRead = async (poemId: string, readTimeSeconds: number, isC
   }
 };
 
+export interface ReaderNumbers {
+  since: number | null; // When counting began, in milliseconds. Null until the first count.
+  pieces: Record<string, { reads?: number; shares?: number }>;
+}
+
+// Totals written by /api/reader-count. Only the administrator may read them.
+export const getReaderNumbers = async (): Promise<ReaderNumbers> => {
+  const data = (await getDoc(doc(db, "adminConfig", "readerNumbers"))).data();
+  return { since: data?.since ?? null, pieces: data?.pieces ?? {} };
+};
+
 // The only way public pages may list pieces. Firestore refuses a query unless the query itself
 // guarantees every result is allowed, so both conditions must stay. They are equality-only
 // (sorted here, not in the query) so no composite index is needed.
@@ -237,7 +250,8 @@ export interface Poem {
   completionsCount?: number;
   isAnonymous?: boolean;
   weather?: string;
-  translationContent?: string;
+  translationTitle?: string;
+  translationContent?: string; // The author's Twi version, see lib/twi.ts
   isScrapbook?: boolean;
   scrapbookElements?: any[];
   epigraph?: string;
@@ -343,7 +357,8 @@ export const normalizePiece = (raw: any, id: string): Piece => {
     title: raw.title || "Untitled",
     content: raw.content || "",
     authorId: raw.authorId || "anonymous",
-    authorName: raw.authorName || "Ghost Writer",
+    // "Author" is the placeholder a new draft gets before its first save
+    authorName: raw.authorName === "Author" ? AUTHOR_NAME : bylineName(raw.authorName) || "Ghost Writer",
     createdAt: raw.createdAt || null,
     updatedAt: raw.updatedAt || null,
     likesCount: raw.likesCount || 0,
@@ -355,6 +370,7 @@ export const normalizePiece = (raw: any, id: string): Piece => {
     aesthetic: raw.aesthetic || "default",
     isAnonymous: Boolean(raw.isAnonymous),
     weather: raw.weather || "none",
+    translationTitle: raw.translationTitle || "",
     translationContent: raw.translationContent || "",
     isScrapbook: Boolean(raw.isScrapbook),
     scrapbookElements: raw.scrapbookElements || [],
@@ -452,10 +468,14 @@ export const createPoem = async (
   return docRef.id;
 };
 
+// The unfinished Twi version of a poem, readable only by the admin
+export const twiDraftRef = (pieceId: string) => doc(db, "editorialWorkspaces", pieceId, "translations", "twi");
+
 export const deletePoem = async (poemId: string) => {
   const poemRef = doc(db, "poems", poemId);
   await deleteDoc(poemRef);
   await deleteReadingParts(poemId).catch((e) => console.error("Recording not cleaned up:", e));
+  await deleteDoc(twiDraftRef(poemId)).catch((e) => console.error("Twi draft not cleaned up:", e));
 };
 
 // Deletes every stored recording of a piece except the version given
@@ -1103,6 +1123,7 @@ export const deletePieceWithWorkspace = async (pieceId: string): Promise<void> =
     // Delete workspace root doc
     const workspaceRef = doc(db, "editorialWorkspaces", pieceId);
     batch.delete(workspaceRef);
+    batch.delete(twiDraftRef(pieceId));
 
     await batch.commit();
   } catch (e) {

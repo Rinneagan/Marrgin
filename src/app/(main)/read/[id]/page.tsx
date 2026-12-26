@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState, use } from "react";
+import { useEffect, useMemo, useState, use } from "react";
 import { getPoemById, getVaultedPoems, Piece, CommentData, getComments, trackPoemRead, getCollectionsForUser, createCollection, addPoemToCollection, Collection, deletePoem, unpublishPiece, EditorialMode } from "@/lib/db";
 import Link from "next/link";
 import { motion, useScroll, useSpring, AnimatePresence } from "framer-motion";
@@ -18,14 +18,17 @@ import DataStoryMetadata from "@/components/DataStoryMetadata";
 import EchoesPanel from "@/components/EchoesPanel";
 import WeatherOverlay from "@/components/WeatherOverlay";
 import CommentsSection from "@/components/CommentsSection";
+import LanguageSwitch, { PoemLanguage } from "@/components/LanguageSwitch";
 import ReadNext from "@/components/ReadNext";
 import EmailSignup from "@/components/EmailSignup";
 import { HomeScreenCard } from "@/components/AddToHomeScreen";
 import CopyEmailButton from "@/components/CopyEmailButton";
+import QuoteCard from "@/components/QuoteCard";
 import { BUTTONDOWN_USERNAME } from "@/lib/newsletter";
 import { toPng } from 'html-to-image';
 import { useRef } from "react";
 import { useAuth } from "@/context/AuthContext";
+import { countReadAfterStay } from "@/lib/readerCount";
 import { useRouter } from "next/navigation";
 
 export default function ReadingPage({ params }: { params: Promise<{ id: string }> }) {
@@ -71,6 +74,20 @@ export default function ReadingPage({ params }: { params: Promise<{ id: string }
   });
 
   const mode: EditorialMode = piece?.mode || "poetry";
+
+  // Only poems with a Twi version from the author offer the switch
+  const [language, setLanguage] = useState<PoemLanguage>("en");
+  const twiContent = mode === "poetry" ? piece?.translationContent?.trim() : "";
+  const isTwi = Boolean(twiContent) && language === "tw";
+
+  // The piece in the language being read, for the title and quote cards
+  const shownPiece = useMemo(
+    () =>
+      piece && isTwi && twiContent
+        ? { ...piece, title: piece.translationTitle || piece.title, content: twiContent, isScrapbook: false }
+        : piece,
+    [piece, isTwi, twiContent]
+  );
 
   // Track completion based on scroll
   useEffect(() => {
@@ -158,6 +175,10 @@ export default function ReadingPage({ params }: { params: Promise<{ id: string }
       setAmbientColor(null);
     };
   }, [resolvedParams.id, setZenMode, setAmbientColor]);
+
+  // Reads shown in the Writing Desk
+  const loadedPieceId = piece?.id;
+  useEffect(() => (loadedPieceId ? countReadAfterStay(loadedPieceId) : undefined), [loadedPieceId]);
 
   // Reading Analytics Tracker (Universal across all modes)
   useEffect(() => {
@@ -373,6 +394,8 @@ export default function ReadingPage({ params }: { params: Promise<{ id: string }
             <Download size={15} />
             <span>{isExporting ? "Tearing..." : "Tear Out"}</span>
           </button>
+
+          <QuoteCard piece={shownPiece || piece} />
           
           {/* Author & Publisher Controls */}
           {user && (user.uid === piece.authorId || user.uid === SINGLE_ADMIN_UID) && (
@@ -409,12 +432,14 @@ export default function ReadingPage({ params }: { params: Promise<{ id: string }
 
         {/* Mode-Aware Piece Header */}
         <PieceHeader 
-          piece={piece}
+          piece={shownPiece || piece}
           readingTimeText={calculateReadingTime()}
           onSaveToPlaylist={handleSaveToPlaylist}
           isZenMode={isZenMode}
         />
         
+        {twiContent && <LanguageSwitch language={language} onChange={setLanguage} />}
+
         {/* Mode-Aware Article Body */}
         <motion.div 
           ref={poemRef}
@@ -432,7 +457,12 @@ export default function ReadingPage({ params }: { params: Promise<{ id: string }
                 </div>
               )}
 
-              {piece.isScrapbook ? (
+              {isTwi && twiContent ? (
+                // Echoes belong to the English lines, so Twi lines can't be tapped
+                <div lang="tw">
+                  <PoemRenderer content={twiContent} aesthetic={piece.aesthetic} fontSize={piece.fontSize || "medium"} />
+                </div>
+              ) : piece.isScrapbook ? (
                 <div className="relative w-full min-h-[600px] border border-gray-100 dark:border-gray-800 rounded-xl bg-white/5 overflow-hidden">
                   {piece.scrapbookElements?.map((el, i) => (
                     <div 
@@ -445,26 +475,13 @@ export default function ReadingPage({ params }: { params: Promise<{ id: string }
                   ))}
                 </div>
               ) : (
-                <div className={piece.translationContent ? "flex flex-col md:flex-row gap-16 md:gap-8 justify-center" : ""}>
-                  <div className={piece.translationContent ? "flex-1 border-r border-gray-100 dark:border-gray-800 pr-8" : ""}>
-                    <PoemRenderer 
-                      content={piece.content}
-                      aesthetic={piece.aesthetic}
-                      echoedLines={comments.map(c => c.lineIndex).filter(i => i !== null) as number[]}
-                      onLineClick={handleLineClick}
-                      fontSize={piece.fontSize || "medium"}
-                    />
-                  </div>
-                  {piece.translationContent && (
-                    <div className="flex-1 pl-8">
-                      <PoemRenderer 
-                        content={piece.translationContent}
-                        aesthetic={piece.aesthetic}
-                        fontSize={piece.fontSize || "medium"}
-                      />
-                    </div>
-                  )}
-                </div>
+                <PoemRenderer 
+                  content={piece.content}
+                  aesthetic={piece.aesthetic}
+                  echoedLines={comments.map(c => c.lineIndex).filter(i => i !== null) as number[]}
+                  onLineClick={handleLineClick}
+                  fontSize={piece.fontSize || "medium"}
+                />
               )}
 
               {piece.footnote && (
@@ -601,6 +618,11 @@ export default function ReadingPage({ params }: { params: Promise<{ id: string }
             </>
           )}
         </motion.div>
+
+        {/* Again at the end, when a reader has a favourite line in mind */}
+        <div className="flex justify-center mt-14 empty:hidden">
+          <QuoteCard piece={shownPiece || piece} />
+        </div>
       </motion.article>
 
       {!isZenMode && <ReadNext piece={piece} />}

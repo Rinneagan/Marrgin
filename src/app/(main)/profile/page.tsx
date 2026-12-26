@@ -1,6 +1,8 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { bylineName } from "@/lib/author";
+import { AUTHOR_NAME } from "@/lib/site";
 import { useAuth } from "@/context/AuthContext";
 import { getUserProfile, updateAdminBio, updatePenNames, getAllPoems, Poem } from "@/lib/db";
 import Link from "next/link";
@@ -141,7 +143,7 @@ export default function ProfilePage() {
             </span>
           </div>
           
-          <h1 className="font-serif text-5xl mb-4">{profile?.displayName || "Ebenezer Essel"}</h1>
+          <h1 className="font-serif text-5xl mb-4">{bylineName(profile?.displayName) || AUTHOR_NAME}</h1>
           
           <div className="flex justify-center gap-8 mb-8 text-secondary">
             <div className="flex items-center gap-2">

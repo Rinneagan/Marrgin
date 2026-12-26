@@ -20,7 +20,8 @@ import {
   Loader2,
   CloudRain,
   Type,
-  Mic
+  Mic,
+  Languages
 } from "lucide-react";
 import { motion, AnimatePresence } from "framer-motion";
 
@@ -70,6 +71,7 @@ interface PieceSettingsDrawerProps {
   onLimitationsChange: (val: string) => void;
   onOpenEditorialWorkspace: () => void;
   onOpenReading: () => void;
+  onOpenTwi: () => void;
 
   // Field Note
   observationDate: string;
@@ -129,6 +131,7 @@ export default function PieceSettingsDrawer({
   onLimitationsChange,
   onOpenEditorialWorkspace,
   onOpenReading,
+  onOpenTwi,
   observationDate,
   onObservationDateChange,
   datasetName,
@@ -601,6 +604,27 @@ export default function PieceSettingsDrawer({
               {/* ------------------------------------------------------------- */}
               {/* MODE SPECIFIC: POETRY / ESSAY                                 */}
               {/* ------------------------------------------------------------- */}
+              {mode === "poetry" && (
+                <div className="space-y-1.5">
+                  <span className="font-mono uppercase tracking-widest text-neutral-400 flex items-center gap-1.5">
+                    <Languages size={12} /> Twi Version
+                  </span>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      onClose();
+                      onOpenTwi();
+                    }}
+                    className="w-full py-2 px-3 rounded-xl border border-gray-200 dark:border-gray-800 text-neutral-700 dark:text-neutral-300 hover:border-neutral-400 font-medium text-xs transition-colors"
+                  >
+                    Write the Twi version →
+                  </button>
+                  <p className="text-[11px] text-neutral-400">
+                    Adds a switch to the poem so readers can move between English and Twi.
+                  </p>
+                </div>
+              )}
+
               {(mode === "poetry" || mode === "essay") && (
                 <div className="pt-4 border-t border-gray-100 dark:border-gray-900 space-y-4">
                   <span className="font-mono uppercase tracking-widest text-neutral-400 flex items-center gap-1.5">

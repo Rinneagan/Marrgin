@@ -1,6 +1,7 @@
 "use client";
 
 import { useState, useEffect, useRef, useCallback, Suspense } from "react";
+import { AUTHOR_NAME } from "@/lib/site";
 import { useAuth } from "@/context/AuthContext";
 import { useRouter, useSearchParams } from "next/navigation";
 import { 
@@ -50,6 +51,7 @@ import PiecePreviewModal from "@/components/PiecePreviewModal";
 import PublishConfirmationModal from "@/components/PublishConfirmationModal";
 import EditorialWorkspaceDrawer from "@/components/EditorialWorkspaceDrawer";
 import ReadingRecorderModal from "@/components/ReadingRecorderModal";
+import TwiVersionModal from "@/components/TwiVersionModal";
 import AdminAccountModal from "@/components/AdminAccountModal";
 import { BlockCanvas } from "@/components/studio/BlockCanvas";
 import { SocialPreviewModal } from "@/components/studio/SocialPreviewModal";
@@ -66,7 +68,7 @@ function WritingDeskContent() {
 
   // Invariant: ONE ADMIN UID -> ALL EDITORIAL AUTHORITY
   const isAdmin = user?.uid === SINGLE_ADMIN_UID;
-  const userDisplayName = user?.displayName || (user?.email ? user.email.split("@")[0] : "Author");
+  const userDisplayName = isAdmin ? AUTHOR_NAME : user?.displayName || (user?.email ? user.email.split("@")[0] : "Author");
 
   // Admin Account Modal State
   const [isAdminAccountModalOpen, setIsAdminAccountModalOpen] = useState(false);
@@ -122,6 +124,7 @@ function WritingDeskContent() {
   const [isWorkspaceDrawerOpen, setIsWorkspaceDrawerOpen] = useState(false);
   const [isPreviewModalOpen, setIsPreviewModalOpen] = useState(false);
   const [isReadingModalOpen, setIsReadingModalOpen] = useState(false);
+  const [isTwiModalOpen, setIsTwiModalOpen] = useState(false);
   const [isPublishModalOpen, setIsPublishModalOpen] = useState(false);
   const [isSocialPreviewOpen, setIsSocialPreviewOpen] = useState(false);
   const [toast, setToast] = useState<ToastItem | null>(null);
@@ -875,6 +878,7 @@ function WritingDeskContent() {
         }}
         onOpenEditorialWorkspace={() => setIsWorkspaceDrawerOpen(true)}
         onOpenReading={() => setIsReadingModalOpen(true)}
+        onOpenTwi={() => setIsTwiModalOpen(true)}
         observationDate={observationDate}
         onObservationDateChange={(val) => {
           setObservationDate(val);
@@ -939,6 +943,18 @@ function WritingDeskContent() {
           content={content}
           isVaulted={isVaulted}
           onClose={() => setIsReadingModalOpen(false)}
+        />
+      )}
+
+      {/* Twi Version Editor */}
+      {isTwiModalOpen && (
+        <TwiVersionModal
+          pieceId={activePieceId}
+          title={title}
+          content={content}
+          isPublished={status === "published"}
+          isVaulted={isVaulted}
+          onClose={() => setIsTwiModalOpen(false)}
         />
       )}
 

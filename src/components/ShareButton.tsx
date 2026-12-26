@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import { Check, Share2 } from "lucide-react";
+import { countReader } from "@/lib/readerCount";
 import { SITE_URL } from "@/lib/site";
 
 // Loads the share image once so the site has it ready when the other app asks for it a moment later
@@ -24,6 +25,7 @@ export default function ShareButton({ pieceId, title }: { pieceId: string; title
     if (typeof navigator.share === "function" && window.matchMedia("(pointer: coarse)").matches) {
       try {
         await navigator.share({ title, url });
+        countReader(pieceId, "share");
         return;
       } catch (error) {
         // Closing the share menu is not a failure
@@ -33,6 +35,7 @@ export default function ShareButton({ pieceId, title }: { pieceId: string; title
 
     try {
       await navigator.clipboard.writeText(url);
+      countReader(pieceId, "share");
       setCopied(true);
       clearTimeout(resetTimer.current);
       resetTimer.current = setTimeout(() => setCopied(false), 2500);
