@@ -3,6 +3,7 @@ import Link from "next/link";
 import FollowButton from "@/components/FollowButton";
 import BookmarkButton from "@/components/BookmarkButton";
 import LikeButton from "@/components/LikeButton";
+import ShareButton from "@/components/ShareButton";
 import { ListPlus, MapPin, Calendar, HelpCircle, Clock } from "lucide-react";
 import { Piece, EditorialMode } from "@/lib/db";
 
@@ -34,6 +35,9 @@ export default function PieceHeader({
     : null;
 
   const showUpdated = formattedUpdatedDate && formattedCreatedDate && formattedUpdatedDate !== formattedCreatedDate;
+
+  // Drafts and vaulted pieces have no public link to share
+  const isPublic = !piece.isVaulted && (!piece.status || piece.status === "published");
 
   return (
     <header className={`mb-14 transition-opacity duration-1000 ${isZenMode ? "opacity-20 hover:opacity-100" : "opacity-100"}`}>
@@ -83,6 +87,7 @@ export default function PieceHeader({
         <div className="flex items-center gap-6 self-end sm:self-auto">
           <LikeButton poemId={piece.id} initialLikesCount={piece.likesCount} />
           <BookmarkButton poemId={piece.id} />
+          {isPublic && <ShareButton pieceId={piece.id} title={piece.title || "Untitled"} />}
         </div>
       </div>
 
