@@ -19,7 +19,7 @@ export const metadata: Metadata = {
   },
 };
 
-// The four desks, matching the homepage and the ?mode= filter on Explore
+// Only the desks with published pieces. Add Field Notes and Data Stories once they have some.
 const desks = [
   {
     name: "Writing",
@@ -30,16 +30,6 @@ const desks = [
     name: "Investigations",
     href: "/explore?mode=investigation",
     text: "Longer pieces that begin with one question about water, land, waste or power, and follow the evidence.",
-  },
-  {
-    name: "Field Notes",
-    href: "/explore?mode=field-note",
-    text: "Short records of a place: what was seen, what was heard, and what is still only a guess.",
-  },
-  {
-    name: "Data Stories",
-    href: "/explore?mode=data-story",
-    text: "Measurements and maps, with the sources and the limits of the numbers shown.",
   },
 ];
 
