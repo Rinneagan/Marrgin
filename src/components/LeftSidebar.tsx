@@ -24,6 +24,7 @@ import { useAuth } from "@/context/AuthContext";
 import { useEmptySections } from "@/lib/sections";
 import { auth } from "@/lib/firebase";
 import { signOut } from "firebase/auth";
+import SurpriseButton from "@/components/SurpriseButton";
 import { motion, useScroll, useTransform, AnimatePresence } from "framer-motion";
 
 function LeftSidebarContent() {
@@ -255,6 +256,14 @@ function LeftSidebarContent() {
                   </Link>
                 );
               })}
+              {section.title === "Discover" && (
+                <SurpriseButton
+                  showLabel={!isCollapsed}
+                  iconSize={18}
+                  iconClassName="text-neutral-500 group-hover:text-neutral-800 dark:group-hover:text-neutral-200 transition-colors"
+                  className="flex items-center gap-3 px-3 py-2 w-full rounded-xl text-sm font-medium transition-all group text-neutral-600 dark:text-neutral-400 hover:text-neutral-900 dark:hover:text-neutral-100 hover:bg-neutral-50 dark:hover:bg-neutral-900/40"
+                />
+              )}
             </div>
           </div>
         ))}
