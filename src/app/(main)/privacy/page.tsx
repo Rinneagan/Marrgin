@@ -92,7 +92,7 @@ export default function PrivacyPage() {
           <div>
             <h2 className="font-serif text-4xl mb-6">First-Party Visitor Analytics</h2>
             <p className="font-poem text-xl leading-loose text-gray-700 dark:text-gray-300">
-              We do not use third-party analytics trackers, behavioral profiling scripts, or advertising networks. We maintain an aggregate, first-party visit counter and piece reading counts directly in Firestore. We do not track individual user browsing trails across other websites.
+              We do not use third-party analytics trackers, behavioral profiling scripts, or advertising networks. We maintain an aggregate, first-party visit counter and count how many times each piece is read and shared, directly in Firestore. These are totals only: we do not record who read or shared a piece, and the per-piece totals of reads and shares are shown only to the author. We do not track individual user browsing trails across other websites.
             </p>
           </div>
         </section>

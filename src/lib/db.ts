@@ -176,6 +176,17 @@ export const trackPoemRead = async (poemId: string, readTimeSeconds: number, isC
   }
 };
 
+export interface ReaderNumbers {
+  since: number | null; // When counting began, in milliseconds. Null until the first count.
+  pieces: Record<string, { reads?: number; shares?: number }>;
+}
+
+// Totals written by /api/reader-count. Only the administrator may read them.
+export const getReaderNumbers = async (): Promise<ReaderNumbers> => {
+  const data = (await getDoc(doc(db, "adminConfig", "readerNumbers"))).data();
+  return { since: data?.since ?? null, pieces: data?.pieces ?? {} };
+};
+
 // The only way public pages may list pieces. Firestore refuses a query unless the query itself
 // guarantees every result is allowed, so both conditions must stay. They are equality-only
 // (sorted here, not in the query) so no composite index is needed.
