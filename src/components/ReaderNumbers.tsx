@@ -102,8 +102,8 @@ export default function ReaderNumbers({ published }: { published: Piece[] }) {
           <p className="px-3 text-xs leading-relaxed text-neutral-500 font-sans">
             {`Counted since ${new Date(numbers.since).toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric" })}. `}
             {`A read is a visit of ${READ_SECONDS} seconds or more, so one person can add several. `}
-            A share is a use of the Share button; links copied any other way can&rsquo;t be seen. Your own visits
-            don&rsquo;t count while you&rsquo;re signed in.
+            A share is a use of a Share button, for a piece or a quote card. Saved pictures and links copied any
+            other way can&rsquo;t be seen. Your own visits don&rsquo;t count while you&rsquo;re signed in.
             {olderReads > 0 &&
               ` The older count on your Profile page (${olderReads.toLocaleString("en")} reads) misses people who close the page and includes your own visits, so it isn’t added here.`}
           </p>

@@ -4,6 +4,7 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { ArrowLeft, Download, Quote, Share2, X } from "lucide-react";
 import type { Piece } from "@/lib/db";
 import { canQuote, CardShape, CardTone, drawQuoteCard, fitsCard, getPassages, loadCardFonts, Passage } from "@/lib/quoteCard";
+import { countReader } from "@/lib/readerCount";
 
 type Range = { start: number; end: number };
 
@@ -187,6 +188,7 @@ function Preview({ piece, passages, onBack }: { piece: Piece; passages: Passage[
     if (!card) return;
     try {
       await navigator.share({ files: [card.file] });
+      countReader(piece.id, "share");
     } catch (error) {
       // Closing the share menu is not a failure
       if ((error as Error).name !== "AbortError") setMessage("Sharing didn't open. Save the picture instead.");
