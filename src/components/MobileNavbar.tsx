@@ -26,6 +26,7 @@ import { HomeScreenMenuItem } from "@/components/AddToHomeScreen";
 import { useEmptySections } from "@/lib/sections";
 import { auth } from "@/lib/firebase";
 import { signOut } from "firebase/auth";
+import SurpriseButton from "@/components/SurpriseButton";
 
 function MobileNavbarContent() {
   const [isOpen, setIsOpen] = useState(false);
@@ -103,6 +104,7 @@ function MobileNavbarContent() {
           MARRGIN
         </Link>
         <div className="flex items-center gap-1">
+          <SurpriseButton className="flex items-center gap-1.5 px-3 py-1.5 mr-1 rounded-full border border-gray-200 dark:border-gray-800 text-xs font-medium text-neutral-600 dark:text-neutral-300 hover:text-black dark:hover:text-white transition-colors" />
           <Link 
             href="/explore" 
             aria-label="Explore and Search"

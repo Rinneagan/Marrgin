@@ -14,7 +14,17 @@ const isInSection = (piece: Piece, section: OptionalSection) =>
 export const getEmptySections = (pieces: Piece[]): string[] =>
   OPTIONAL_SECTIONS.filter(section => !pieces.some(p => isInSection(p, section)));
 
-// Shared so the menus don't each download the archive.
+// Shared so the menus and the Surprise me button don't each download the archive.
+let publishedPieces: Promise<Piece[]> | null = null;
+
+export const getPublishedOnce = () => {
+  publishedPieces ??= getAllPoems().catch(error => {
+    publishedPieces = null;
+    throw error;
+  });
+  return publishedPieces;
+};
+
 let publishedEmptySections: Promise<string[]> | null = null;
 
 // Everything optional counts as empty until the archive has loaded, so a menu never shows a link and then drops it.
@@ -23,7 +33,7 @@ export const useEmptySections = () => {
 
   useEffect(() => {
     let active = true;
-    publishedEmptySections ??= getAllPoems().then(getEmptySections);
+    publishedEmptySections ??= getPublishedOnce().then(getEmptySections);
     publishedEmptySections
       .then(sections => active && setEmpty(sections))
       .catch(error => {

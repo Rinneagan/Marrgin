@@ -7,6 +7,7 @@ import { useRef, useState, useEffect } from "react";
 import { trackUniqueVisit, createAdminNotification, getHomepageData, HomepageData, Piece } from "@/lib/db";
 import PieceCard from "@/components/PieceCard";
 import EmailSignup from "@/components/EmailSignup";
+import SurpriseButton from "@/components/SurpriseButton";
 import { 
   ArrowRight, 
   MapPin, 
@@ -230,6 +231,7 @@ export default function Home() {
               >
                 Explore Archive
               </Link>
+              <SurpriseButton className="border border-neutral-300 dark:border-neutral-700 text-neutral-700 dark:text-neutral-300 hover:border-neutral-900 dark:hover:border-neutral-100 px-7 py-3 rounded-full transition-colors font-medium flex items-center gap-2" />
             </motion.div>
           </motion.div>
         </section>
