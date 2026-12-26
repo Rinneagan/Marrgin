@@ -132,7 +132,7 @@ export default function PrivacyPage() {
             </p>
             <p className="font-mono text-sm text-neutral-800 dark:text-neutral-200">
               Ebenezer Essel · Founder & Editor-in-Chief<br />
-              Email: <a href="mailto:ebenezer.k.b.essel@gmail.com" className="text-amber-800 dark:text-amber-400 hover:underline">ebenezer.k.b.essel@gmail.com</a> / <a href="mailto:admin@marrgin.com" className="text-amber-800 dark:text-amber-400 hover:underline">admin@marrgin.com</a><br />
+              Email: <a href="mailto:ebenezer.k.b.essel@gmail.com" className="text-amber-800 dark:text-amber-400 hover:underline">ebenezer.k.b.essel@gmail.com</a><br />
               Location: Accra, Ghana
             </p>
           </div>
