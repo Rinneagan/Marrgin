@@ -10,6 +10,7 @@
     "test:rules": "npx -y firebase-tools@14 emulators:exec --only firestore --project demo-marrgin 'node --test tests/firestore-rules.test.mjs'"
   },
   "dependencies": {
+    "@breezystack/lamejs": "^1.2.7",
     "@google/genai": "^2.22.0",
     "@huggingface/inference": "^4.13.28",
     "@studio-freight/lenis": "^1.0.42",

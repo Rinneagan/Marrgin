@@ -49,6 +49,18 @@ test("public pages can list published pieces, by author too", async () => {
   await assertSucceeds(getDoc(doc(guest, "poems/legacy")));
 });
 
+test("stored recordings are admin-only, even for a published piece", async () => {
+  const part = "editorialWorkspaces/live/readings/v1_0";
+  await assertSucceeds(setDoc(doc(admin, part), { version: "v1" }));
+  await assertSucceeds(getDoc(doc(admin, part)));
+  for (const db of [guest, reader]) {
+    await assertFails(getDoc(doc(db, part)));
+    await assertFails(getDocs(collection(db, "editorialWorkspaces/live/readings")));
+    await assertFails(setDoc(doc(db, part), { version: "v2" }));
+    await assertFails(updateDoc(doc(db, "poems/live"), { reading: { version: "v2" } }));
+  }
+});
+
 test("drafts and vaulted pieces are admin-only", async () => {
   for (const db of [guest, reader]) {
     await assertFails(getDoc(doc(db, "poems/draft")));

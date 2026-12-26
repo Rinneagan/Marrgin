@@ -112,6 +112,15 @@ export async function restGetPublicPiece(pieceId: string): Promise<any | null> {
   return parseFirestoreFields(json.fields);
 }
 
+// One stored part of a recording. Only call this for a piece restGetPublicPiece has returned.
+export async function restGetReadingPart(pieceId: string, version: string, index: number): Promise<Buffer> {
+  const token = await getAdminIdToken();
+  const path = `editorialWorkspaces/${encodeURIComponent(pieceId)}/readings/${encodeURIComponent(`${version}_${index}`)}`;
+  const res = await fetch(`${FS_BASE}/${path}`, { headers: { Authorization: `Bearer ${token}` }, cache: "no-store" });
+  if (!res.ok) throw new Error(`Reading part ${index} answered ${res.status}`);
+  return Buffer.from((await res.json()).fields.data.bytesValue, "base64");
+}
+
 // Published vaulted pieces matching a passphrase. The passphrase itself is never returned.
 export async function restGetVaultedPieces(passphrase: string): Promise<any[]> {
   const token = await getAdminIdToken();

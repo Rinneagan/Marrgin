@@ -248,7 +248,17 @@ export interface Poem {
   coverImage?: string;
 }
 
+// The author's own recording of a piece. The audio itself is stored privately, see lib/reading.ts.
+export interface PieceReading {
+  version: string;
+  seconds: number;
+  size: number;
+  partSize: number;
+  parts: number;
+}
+
 export interface Piece extends Poem {
+  reading?: PieceReading;
   subtitle?: string;
   mode?: EditorialMode;
   status?: "draft" | "published" | "archived" | "scheduled";
@@ -381,7 +391,8 @@ export const normalizePiece = (raw: any, id: string): Piece => {
     narrativeContext: raw.narrativeContext || "",
     summary: raw.summary || "",
     chapter: raw.chapter || "",
-    fontSize: raw.fontSize || "medium"
+    fontSize: raw.fontSize || "medium",
+    reading: raw.reading || undefined
   };
 };
 
@@ -444,6 +455,13 @@ export const createPoem = async (
 export const deletePoem = async (poemId: string) => {
   const poemRef = doc(db, "poems", poemId);
   await deleteDoc(poemRef);
+  await deleteReadingParts(poemId).catch((e) => console.error("Recording not cleaned up:", e));
+};
+
+// Deletes every stored recording of a piece except the version given
+export const deleteReadingParts = async (pieceId: string, keepVersion?: string) => {
+  const { docs } = await getDocs(collection(db, "editorialWorkspaces", pieceId, "readings"));
+  await Promise.all(docs.filter((d) => d.data().version !== keepVersion).map((d) => deleteDoc(d.ref)));
 };
 export const getLatestPoems = async (limitCount = 20) => {
   return (await fetchPublicPieces()).slice(0, limitCount);
@@ -1063,6 +1081,7 @@ export const deletePieceWithWorkspace = async (pieceId: string): Promise<void> =
   // Delete public piece document
   const pieceRef = doc(db, "poems", pieceId);
   await deleteDoc(pieceRef);
+  await deleteReadingParts(pieceId).catch((e) => console.error("Recording not cleaned up:", e));
 
   // Delete workspace subcollections: interviews, sources, claims
   const interviewsRef = collection(db, "editorialWorkspaces", pieceId, "interviews");

@@ -4,6 +4,7 @@ import FollowButton from "@/components/FollowButton";
 import BookmarkButton from "@/components/BookmarkButton";
 import LikeButton from "@/components/LikeButton";
 import ShareButton from "@/components/ShareButton";
+import ReadingPlayer from "@/components/ReadingPlayer";
 import { ListPlus, MapPin, Calendar, HelpCircle, Clock } from "lucide-react";
 import { Piece, EditorialMode } from "@/lib/db";
 
@@ -90,6 +91,14 @@ export default function PieceHeader({
           {isPublic && <ShareButton pieceId={piece.id} title={piece.title || "Untitled"} />}
         </div>
       </div>
+
+      {isPublic && piece.reading && (
+        <ReadingPlayer
+          src={`/reading/${piece.id}?v=${piece.reading.version}`}
+          seconds={piece.reading.seconds}
+          label={mode === "poetry" ? "Hear the poet read this" : "Hear the author read this"}
+        />
+      )}
 
       {/* Secondary Metadata Row (Date, Updated, Location, Reading Time, Anthology) */}
       <div className="mt-6 pt-4 border-t border-dashed border-gray-100 dark:border-gray-900 flex flex-wrap items-center justify-between gap-4 font-sans text-xs text-gray-400 uppercase tracking-widest">
