@@ -138,6 +138,8 @@ function WritingDeskContent() {
   const [lastSavedTime, setLastSavedTime] = useState<string>("");
   const autosaveTimeoutRef = useRef<NodeJS.Timeout | null>(null);
   const hasPendingChangesRef = useRef(false);
+  const changeCountRef = useRef(0);
+  const pendingPieceIdRef = useRef<string | null>(null);
 
   // Auth gate
   useEffect(() => {
@@ -278,6 +280,7 @@ function WritingDeskContent() {
   ) => {
     if (!activePieceId || !user) return;
     setSaveStatus("saving");
+    const changesAtStart = changeCountRef.current;
     try {
       const snapshot = getCurrentPieceSnapshot();
       if (customStatus) {
@@ -287,8 +290,14 @@ function WritingDeskContent() {
         snapshot.scheduledAt = customScheduledAt;
       }
       await savePiece(activePieceId, snapshot);
-      hasPendingChangesRef.current = false;
-      setSaveStatus("saved");
+      // Anything written while this was saving still needs its own save
+      if (changeCountRef.current === changesAtStart) {
+        hasPendingChangesRef.current = false;
+        pendingPieceIdRef.current = null;
+        setSaveStatus("saved");
+      } else {
+        setSaveStatus("unsaved");
+      }
       const now = new Date();
       setLastSavedTime(now.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" }));
       if (customStatus) {
@@ -303,17 +312,31 @@ function WritingDeskContent() {
     }
   }, [activePieceId, user, getCurrentPieceSnapshot]);
 
+  // The save to run when the autosave timer ends. It is refreshed on every render so it includes the
+  // latest change, but stays with the piece that was edited if another one is opened meanwhile.
+  const latestSaveRef = useRef(performSave);
+  useEffect(() => {
+    if (!pendingPieceIdRef.current || pendingPieceIdRef.current === activePieceId) {
+      latestSaveRef.current = performSave;
+    }
+  });
+
   // Debounced Autosave Trigger (1500ms)
   const triggerAutosave = useCallback(() => {
-    hasPendingChangesRef.current = true;
-    setSaveStatus("unsaved");
     if (autosaveTimeoutRef.current) {
       clearTimeout(autosaveTimeoutRef.current);
     }
+    if (pendingPieceIdRef.current && pendingPieceIdRef.current !== activePieceId) {
+      latestSaveRef.current();
+    }
+    changeCountRef.current += 1;
+    pendingPieceIdRef.current = activePieceId;
+    hasPendingChangesRef.current = true;
+    setSaveStatus("unsaved");
     autosaveTimeoutRef.current = setTimeout(() => {
-      performSave();
+      latestSaveRef.current();
     }, 1500);
-  }, [performSave]);
+  }, [activePieceId]);
 
   // Handle Block Changes from Studio Canvas
   const handleBlocksChange = (newBlocks: StudioBlock[]) => {
