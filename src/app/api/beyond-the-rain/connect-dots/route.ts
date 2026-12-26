@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { HfInference } from "@huggingface/inference";
-import { collection, getDocs, query, where, orderBy, limit } from "firebase/firestore";
+import { collection, getDocs, query, where } from "firebase/firestore";
 import { db } from "@/lib/firebase";
 import { Piece, normalizePiece } from "@/lib/db";
 
@@ -71,16 +71,15 @@ async function fetchPublishedChapterPieces(): Promise<Piece[]> {
   const poemsRef = collection(db, "poems");
   const q = query(
     poemsRef,
-    where("isVaulted", "!=", true),
-    orderBy("isVaulted"),
-    orderBy("createdAt", "desc"),
-    limit(100)
+    where("status", "==", "published"),
+    where("isVaulted", "==", false)
   );
 
   const snapshot = await getDocs(q);
   const allPieces = snapshot.docs
     .map((doc) => normalizePiece(doc.data(), doc.id))
-    .filter((p) => !p.isVaulted && (p.status === "published" || !p.status));
+    .filter((p) => p.createdAt)
+    .sort((a, b) => b.createdAt.toMillis() - a.createdAt.toMillis());
 
   return allPieces.filter((p) => p.chapter === "beyond-the-rain");
 }

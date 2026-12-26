@@ -74,6 +74,11 @@ function parseFirestoreFields(fields: any): any {
     else if ("booleanValue" in valueObj) obj[key] = valueObj.booleanValue;
     else if ("timestampValue" in valueObj) obj[key] = new Date(valueObj.timestampValue).getTime();
     else if ("nullValue" in valueObj) obj[key] = null;
+    else if ("doubleValue" in valueObj) obj[key] = valueObj.doubleValue;
+    else if ("mapValue" in valueObj) obj[key] = parseFirestoreFields(valueObj.mapValue.fields);
+    else if ("arrayValue" in valueObj) {
+      obj[key] = (valueObj.arrayValue.values || []).map((v: any) => parseFirestoreFields({ v }).v);
+    }
   }
   return obj;
 }
@@ -96,6 +101,42 @@ export async function restGetPiece(pieceId: string): Promise<{ exists: boolean; 
 
   const json = await res.json();
   return { exists: true, data: parseFirestoreFields(json.fields) };
+}
+
+// Published vaulted pieces matching a passphrase. The passphrase itself is never returned.
+export async function restGetVaultedPieces(passphrase: string): Promise<any[]> {
+  const token = await getAdminIdToken();
+  const equals = (fieldPath: string, value: any) => ({
+    fieldFilter: { field: { fieldPath }, op: "EQUAL", value },
+  });
+  const res = await fetch(`${FS_BASE}:runQuery`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json", Authorization: `Bearer ${token}` },
+    body: JSON.stringify({
+      structuredQuery: {
+        from: [{ collectionId: "poems" }],
+        where: {
+          compositeFilter: {
+            op: "AND",
+            filters: [
+              equals("isVaulted", { booleanValue: true }),
+              equals("passphrase", { stringValue: passphrase }),
+            ],
+          },
+        },
+      },
+    }),
+  });
+  if (!res.ok) throw new Error(`Vault query failed: ${res.status}`);
+
+  return (await res.json())
+    .filter((item: any) => item.document)
+    .map((item: any) => {
+      const { passphrase: _secret, ...piece } = parseFirestoreFields(item.document.fields);
+      return { ...piece, id: item.document.name.split("/").pop() };
+    })
+    .filter((p: any) => !p.status || p.status === "published")
+    .sort((a: any, b: any) => (b.createdAt || 0) - (a.createdAt || 0));
 }
 
 export async function restGetRateLimit(visitorHash: string): Promise<{ exists: boolean; countInWindow: number; lastCommentAtMs: number }> {

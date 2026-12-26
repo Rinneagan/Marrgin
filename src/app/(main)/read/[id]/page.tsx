@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState, use } from "react";
-import { getPoemById, Piece, CommentData, getComments, trackPoemRead, getCollectionsForUser, createCollection, addPoemToCollection, Collection, deletePoem, unpublishPiece, EditorialMode } from "@/lib/db";
+import { getPoemById, getVaultedPoems, Piece, CommentData, getComments, trackPoemRead, getCollectionsForUser, createCollection, addPoemToCollection, Collection, deletePoem, unpublishPiece, EditorialMode } from "@/lib/db";
 import Link from "next/link";
 import { motion, useScroll, useSpring, AnimatePresence } from "framer-motion";
 import { useZenMode } from "@/context/ZenContext";
@@ -124,7 +124,13 @@ export default function ReadingPage({ params }: { params: Promise<{ id: string }
   useEffect(() => {
     const fetchPieceData = async () => {
       try {
-        const data = await getPoemById(resolvedParams.id);
+        let data = await getPoemById(resolvedParams.id);
+        const passphrase = data ? null : sessionStorage.getItem("vaultUnlocked");
+        if (passphrase) {
+          // Vaulted pieces only come from the server, for a reader who has unlocked the vault
+          const vaulted = await getVaultedPoems(passphrase);
+          data = vaulted.find(p => p.id === resolvedParams.id) || null;
+        }
         setPiece(data);
         if (data) {
           if (data.mode === "poetry" || !data.mode) {

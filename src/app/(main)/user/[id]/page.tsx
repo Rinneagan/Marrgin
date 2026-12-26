@@ -43,8 +43,8 @@ export default function UserProfilePage() {
         setPoems(poemsData);
 
         // Fetch their public collections
-        const collectionsData = await getCollectionsForUser(uid);
-        setCollections(collectionsData.filter(c => c.isPublic));
+        const collectionsData = await getCollectionsForUser(uid, true);
+        setCollections(collectionsData);
 
         // Check if current user is following this profile
         if (user && !isOwnProfile) {

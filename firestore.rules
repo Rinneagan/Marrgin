@@ -19,6 +19,10 @@ service cloud.firestore {
       return isAuthenticated() && request.auth.uid == '54WZPYBFR8VIPv9qpIDn1FI0bcz1';
     }
 
+    function isShortText(value) {
+      return value is string && value.size() <= 300;
+    }
+
     // A piece is public only if it is published and not vaulted.
     // Legacy documents lacking 'status' or 'isVaulted' are backward-compatible published poems.
     function isPublicPiece() {
@@ -31,7 +35,10 @@ service cloud.firestore {
     // -------------------------------------------------------------
     match /poems/{pieceId} {
       // Rejects drafts, archived pieces, and vaulted pieces for unauthorized readers at database level
-      allow read: if isPublicPiece() || isAdmin();
+      allow get: if isPublicPiece() || isAdmin();
+      // Lists need exact matches: Firestore lets "field is missing" checks pass for a whole list,
+      // which exposed every draft. Public queries must filter on both of these fields.
+      allow list: if isAdmin() || (resource.data.status == 'published' && resource.data.isVaulted == false);
 
       // Only the single administrator can create or delete pieces
       allow create, delete: if isAdmin();
@@ -120,13 +127,36 @@ service cloud.firestore {
     // 8. USER PROFILES & SUBCOLLECTIONS
     // -------------------------------------------------------------
     match /users/{userId} {
-      allow read: if true;
-      allow create: if isAuthenticated() && request.auth.uid == userId;
-      allow update: if isOwner(userId) || isAdmin();
+      // Anyone may open one profile, but only the admin may list them. Older profiles that still
+      // hold an email address stay private until scripts/prepare-database.mjs removes it.
+      allow get: if isOwner(userId) || isAdmin() || !('email' in resource.data);
+      allow list: if isAdmin();
+      allow create: if isOwner(userId) && !('email' in request.resource.data);
+      allow update: if isOwner(userId) || isAdmin() || (
+        // Following someone moves their follower count by exactly one
+        isAuthenticated() &&
+        request.resource.data.diff(resource.data).affectedKeys().hasOnly(['followersCount']) &&
+        (request.resource.data.followersCount - resource.data.followersCount) in [1, -1]
+      );
       allow delete: if isAdmin();
 
-      match /{allUserSubcollections=**} {
+      // {subcollection}/ keeps this from also matching the profile document itself
+      match /{subcollection}/{rest=**} {
         allow read, write: if isOwner(userId) || isAdmin();
+      }
+
+      // A reader adds or removes only their own entry in someone's followers
+      match /followers/{followerId} {
+        allow create, update, delete: if isOwner(followerId);
+      }
+
+      // Reply alerts: signed-in readers may send one, only the recipient can read it
+      match /notifications/{notifId} {
+        allow create: if isAuthenticated() &&
+          request.resource.data.keys().hasOnly(['type', 'details', 'link', 'createdAt', 'isRead']) &&
+          request.resource.data.type == 'reply' &&
+          isShortText(request.resource.data.details) &&
+          request.resource.data.link.matches('/read/[^/]+');
       }
     }
 
@@ -140,24 +170,50 @@ service cloud.firestore {
     // 9. COLLECTIONS / ANTHOLOGIES
     // -------------------------------------------------------------
     match /collections/{collectionId} {
-      allow read: if true;
-      allow create: if isAuthenticated();
+      allow read: if isOwner(resource.data.authorId) || isAdmin() || resource.data.isPublic == true;
+      allow create: if isOwner(request.resource.data.authorId);
       allow update, delete: if isOwner(resource.data.authorId) || isAdmin();
     }
 
     // -------------------------------------------------------------
     // 10. NOTIFICATIONS & STATISTICS
     // -------------------------------------------------------------
+    function addsAtMostOne(field) {
+      let before = resource == null ? 0 : resource.data.get(field, 0);
+      let change = request.resource.data.get(field, 0) - before;
+      return change == 0 || change == 1;
+    }
+
     match /statistics/{statDoc} {
-      allow read, write: if true;
+      allow read, delete: if isAdmin();
+      // Visitors may only add one to a counter
+      allow create, update: if isAdmin() || (
+        statDoc == 'global' &&
+        (resource == null
+          ? request.resource.data.keys().hasOnly(['totalVisits', 'totalComments'])
+          : request.resource.data.diff(resource.data).affectedKeys().hasOnly(['totalVisits', 'totalComments'])) &&
+        addsAtMostOne('totalVisits') && addsAtMostOne('totalComments')
+      );
     }
 
     match /siteNotifications/{notifId} {
-      allow read, write: if true;
+      allow read: if true;
+      allow create: if isAdmin() || (
+        isAuthenticated() &&
+        request.resource.data.keys().hasOnly(['type', 'details', 'link', 'createdAt']) &&
+        request.resource.data.type == 'comment' &&
+        isShortText(request.resource.data.details) &&
+        request.resource.data.link.matches('/read/[^/]+')
+      );
+      allow update, delete: if isAdmin();
     }
 
     match /adminNotifications/{notifId} {
-      allow read, write: if true;
+      allow read, update, delete: if isAdmin();
+      // Written by visitors' browsers (new visit, new sign-up), so only this exact shape is accepted
+      allow create: if request.resource.data.keys().hasOnly(['type', 'details', 'createdAt', 'isRead']) &&
+        request.resource.data.type in ['signup', 'visit'] &&
+        isShortText(request.resource.data.details);
     }
   }
 }

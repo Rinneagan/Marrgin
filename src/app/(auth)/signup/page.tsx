@@ -90,7 +90,7 @@ export default function SignupPage() {
       }
 
       const { user } = await createUserWithEmailAndPassword(auth, email, password);
-      await createUserProfile(user.uid, user.email || "", username);
+      await createUserProfile(user.uid, username);
       router.push("/home");
     } catch (err: any) {
       setError(getAuthErrorMessage(err));
