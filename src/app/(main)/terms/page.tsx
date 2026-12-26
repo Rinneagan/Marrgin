@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { SITE_URL } from "@/lib/site";
 import { BookOpen, ShieldCheck, Feather, AlertCircle, RefreshCw, Scale, Globe } from "lucide-react";
 
 export const metadata: Metadata = {
@@ -10,7 +11,7 @@ export const metadata: Metadata = {
   openGraph: {
     title: "Terms & Conditions | Marrgin",
     description: "The compact between writer, reader, and publication.",
-    url: "https://marrgin.com/terms",
+    url: `${SITE_URL}/terms`,
   },
 };
 

@@ -1,5 +1,8 @@
 /** @type {import('next').NextConfig} */
 const nextConfig = {
+  // Put titles and share previews in the page head for every visitor. By default Next only does
+  // this for the bots it knows, so previews would be missing in other apps.
+  htmlLimitedBots: /.*/,
   async headers() {
     return [
       {

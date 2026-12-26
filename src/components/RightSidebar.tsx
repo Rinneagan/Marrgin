@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useEffect, useState } from "react";
-import { Flame, ChevronLeft, ChevronRight, Hash } from "lucide-react";
+import { ChevronLeft, ChevronRight, Hash } from "lucide-react";
 import { motion, useScroll, useTransform, AnimatePresence } from "framer-motion";
 
 const QUOTES = [
@@ -72,18 +72,6 @@ export default function RightSidebar() {
             exit={{ opacity: 0, x: 20, transition: { duration: 0.2 } }}
             className="w-full flex flex-col"
           >
-            {/* Reading Streak */}
-            <div className="bg-white/40 dark:bg-black/20 backdrop-blur-xl border border-white/40 dark:border-white/10 rounded-2xl p-6 mb-6 shadow-sm flex items-center justify-between whitespace-nowrap">
-              <div>
-                <h3 className="font-serif text-lg text-neutral-900 dark:text-neutral-100">Reading Streak</h3>
-                <p className="text-xs text-secondary mt-0.5">Observing and reflecting</p>
-              </div>
-              <div className="flex flex-col items-center ml-4">
-                <Flame size={24} className="text-amber-500 mb-0.5" />
-                <span className="font-bold text-sm text-gray-800 dark:text-gray-200">5 Days</span>
-              </div>
-            </div>
-
             {/* Trending Topics & Tags */}
             <div className="bg-white/40 dark:bg-black/20 backdrop-blur-xl border border-white/40 dark:border-white/10 rounded-2xl p-6 mb-6 shadow-sm">
               <h3 className="font-serif text-lg text-neutral-900 dark:text-neutral-100 mb-3 flex items-center gap-2">

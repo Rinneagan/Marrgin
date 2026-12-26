@@ -103,6 +103,15 @@ export async function restGetPiece(pieceId: string): Promise<{ exists: boolean; 
   return { exists: true, data: parseFirestoreFields(json.fields) };
 }
 
+// A piece as an anonymous visitor would see it. No admin sign-in, so the database rules
+// themselves keep drafts and vaulted pieces out of share previews.
+export async function restGetPublicPiece(pieceId: string): Promise<any | null> {
+  const res = await fetch(`${FS_BASE}/poems/${encodeURIComponent(pieceId)}?key=${API_KEY}`, { cache: "no-store" });
+  if (!res.ok) return null;
+  const json = await res.json();
+  return parseFirestoreFields(json.fields);
+}
+
 // Published vaulted pieces matching a passphrase. The passphrase itself is never returned.
 export async function restGetVaultedPieces(passphrase: string): Promise<any[]> {
   const token = await getAdminIdToken();

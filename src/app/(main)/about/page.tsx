@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { SITE_URL } from "@/lib/site";
 import { Feather, Wind, Shield, User, ArrowUpRight } from "lucide-react";
 
 export const metadata: Metadata = {
@@ -10,7 +11,7 @@ export const metadata: Metadata = {
   openGraph: {
     title: "The Manifesto & About | Marrgin",
     description: "A quiet corner of the internet for words that matter. Marrgin is an independent publication observing Ghana through writing, reporting, fieldwork, and evidence.",
-    url: "https://marrgin.com/about",
+    url: `${SITE_URL}/about`,
   },
 };
 

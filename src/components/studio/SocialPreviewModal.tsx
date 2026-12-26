@@ -3,6 +3,8 @@
 import React, { useState } from "react";
 import { X, Globe, Share2, MessageCircle } from "lucide-react";
 import { Piece } from "@/lib/db";
+import { getShareSummary } from "@/lib/share";
+import { SITE_HOST } from "@/lib/site";
 
 interface SocialPreviewModalProps {
   isOpen: boolean;
@@ -17,9 +19,8 @@ export function SocialPreviewModal({ isOpen, onClose, piece, coverImage }: Socia
   if (!isOpen) return null;
 
   const title = piece.title || "Untitled Piece";
-  const dek = piece.subtitle || piece.summary || "Read the latest literary observation and reporting from Marrgin.";
-  const slug = piece.slug || piece.id || "preview-id";
-  const url = `marrgin.com/read/${slug}`;
+  const dek = getShareSummary(piece) || "Read the latest literary observation and reporting from Marrgin.";
+  const url = `${SITE_HOST}/read/${piece.id || "preview-id"}`;
   const displayImage = coverImage || piece.coverImage || "/favicon.ico";
 
   return (
@@ -107,7 +108,7 @@ export function SocialPreviewModal({ isOpen, onClose, piece, coverImage }: Socia
                     }}
                   />
                   <div className="absolute bottom-2 left-2 bg-black/75 px-2 py-0.5 rounded text-[11px] font-sans text-neutral-300">
-                    marrgin.com
+                    {SITE_HOST}
                   </div>
                 </div>
               )}
@@ -144,7 +145,7 @@ export function SocialPreviewModal({ isOpen, onClose, piece, coverImage }: Socia
                     {dek}
                   </div>
                   <div className="text-[10px] text-neutral-400 dark:text-neutral-500 mt-1 uppercase tracking-wider font-mono">
-                    marrgin.com
+                    {SITE_HOST}
                   </div>
                 </div>
               </div>
