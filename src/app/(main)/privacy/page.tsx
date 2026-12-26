@@ -105,7 +105,10 @@ export default function PrivacyPage() {
           <div>
             <h2 className="font-serif text-4xl mb-6">Cookies & Local Storage</h2>
             <p className="font-poem text-xl leading-loose text-gray-700 dark:text-gray-300">
-              Marrgin does not deploy third-party tracking or advertising cookies. We rely strictly on standard browser local storage for functional purposes: maintaining your anonymous pseudonym token, reading preferences (such as Zen Mode and theme selection), and session storage for visit counting. In our Secret Vault, verses are encrypted client-side with your chosen passphrase; we never hold or store your vault passphrases on our servers.
+              Marrgin does not deploy third-party tracking or advertising cookies. We rely strictly on standard browser local storage for functional purposes: maintaining your anonymous pseudonym token, reading preferences (such as Zen Mode and theme selection), and session storage for visit counting.
+            </p>
+            <p className="font-poem text-xl leading-loose text-gray-700 dark:text-gray-300 mt-6">
+              Vault pieces are hidden from the public site and open only with a passphrase the editor sets. We do not encrypt them ourselves: each piece and its passphrase are saved as ordinary text in our database, where the editor can read them. When you enter a passphrase, it is sent to our server to be checked, and your browser keeps the correct one until you lock the Vault or close the tab. To slow down guessing, we store a one-way hash of your IP address with a count of your attempts.
             </p>
           </div>
         </section>
