@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { getPiecesFeed, Piece, EditorialGroup } from "@/lib/db";
+import { usePublishedTopics } from "@/lib/topics";
 import Link from "next/link";
 import { useAuth } from "@/context/AuthContext";
 import { useEmptySections } from "@/lib/sections";
@@ -23,6 +24,7 @@ const item: any = {
 
 export default function HomeFeed() {
   const { user } = useAuth();
+  const topics = usePublishedTopics();
   const emptySections = useEmptySections();
   const [pieces, setPieces] = useState<Piece[]>([]);
   const [loading, setLoading] = useState(true);
@@ -192,22 +194,13 @@ export default function HomeFeed() {
       )}
 
       {/* Mobile-only Extras */}
-      <div className="md:hidden mt-14 pt-8 border-t border-gray-200/70 dark:border-gray-800/70 space-y-6">
+      {topics.length > 0 && <div className="md:hidden mt-14 pt-8 border-t border-gray-200/70 dark:border-gray-800/70 space-y-6">
         <div>
           <h3 className="text-xs font-mono tracking-widest uppercase text-neutral-400 mb-3">
             Topics & Desks
           </h3>
           <div className="flex flex-wrap gap-1.5">
-            {[
-              "Accra", 
-              "Odaw Basin", 
-              "Flooding", 
-              "Water Security", 
-              "Jamestown", 
-              "Mining", 
-              "Memory", 
-              "Urban Form"
-            ].map((tag) => (
+            {topics.map((tag) => (
               <Link
                 key={tag}
                 href={`/explore?tag=${encodeURIComponent(tag)}`}
@@ -218,7 +211,7 @@ export default function HomeFeed() {
             ))}
           </div>
         </div>
-      </div>
+      </div>}
     </div>
   );
 }

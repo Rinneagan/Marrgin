@@ -15,6 +15,7 @@ import {
   BarChart3,
   HelpCircle
 } from "lucide-react";
+import { getTopics, pieceMatchesTopic } from "@/lib/topics";
 import { getEmptySections } from "@/lib/sections";
 import PieceCard from "@/components/PieceCard";
 
@@ -36,16 +37,11 @@ function ExploreContent() {
   const [selectedTag, setSelectedTag] = useState<string>(initialTag);
   const [viewMode, setViewMode] = useState<"catalogue" | "constellation">("catalogue");
 
-  // Keep state synchronized with URL query params
+  // Each link sets both filters: one left over from the last page could hide everything the new link points to
   useEffect(() => {
-    const modeParam = searchParams.get("mode");
-    if (modeParam && modeParam !== selectedGroup) {
-      setSelectedGroup(modeParam);
-    }
-    const tagParam = searchParams.get("tag") || searchParams.get("location");
-    if (tagParam && tagParam !== selectedTag) {
-      setSelectedTag(tagParam);
-    }
+    setSelectedGroup(searchParams.get("mode") || "all");
+    setWritingSubfilter("all");
+    setSelectedTag(searchParams.get("tag") || searchParams.get("location") || "");
   }, [searchParams]);
 
   useEffect(() => {
@@ -57,20 +53,6 @@ function ExploreContent() {
       .finally(() => setLoading(false));
   }, []);
 
-  // Curated reporting and literary topic tags
-  const CURATED_TAGS = [
-    "Odaw Basin",
-    "Flooding",
-    "Water Security",
-    "Mining",
-    "Jamestown",
-    "Accra",
-    "Memory",
-    "Urban Form",
-    "Kasoa",
-    "Weija"
-  ];
-
   // Editorial Group Definitions
   const editorialGroups = [
     { id: "all", label: "All Work" },
@@ -81,7 +63,7 @@ function ExploreContent() {
   ].filter(group => !getEmptySections(allPieces).includes(group.id));
 
   // Filtering Pipeline: Group/Mode -> Writing Subfilter -> Tag -> Search Query
-  const filteredPieces = useMemo(() => {
+  const groupPieces = useMemo(() => {
     let result = allPieces;
 
     // 1. Group / Mode Filter
@@ -96,13 +78,22 @@ function ExploreContent() {
       result = result.filter(p => (p.mode || "poetry") === selectedGroup);
     }
 
+    return result;
+  }, [allPieces, selectedGroup, writingSubfilter]);
+
+  // Only topics found in the current group, plus the selected one so it can always be switched off
+  const topics = useMemo(() => {
+    const available = getTopics(groupPieces);
+    const isListed = available.some(t => t.toLowerCase() === selectedTag.toLowerCase());
+    return selectedTag && !isListed ? [...available, selectedTag] : available;
+  }, [groupPieces, selectedTag]);
+
+  const filteredPieces = useMemo(() => {
+    let result = groupPieces;
+
     // 2. Tag Filter
     if (selectedTag) {
-      const targetTag = selectedTag.toLowerCase();
-      result = result.filter(p => 
-        p.tags?.some(t => t.toLowerCase() === targetTag) ||
-        p.location?.toLowerCase().includes(targetTag)
-      );
+      result = result.filter(p => pieceMatchesTopic(p, selectedTag));
     }
 
     // 3. Search Query (Title, subtitle, centralQuestion, observation, author, location, tags, excerpt)
@@ -111,7 +102,7 @@ function ExploreContent() {
     }
 
     return result;
-  }, [allPieces, selectedGroup, writingSubfilter, selectedTag, searchQuery]);
+  }, [groupPieces, selectedTag, searchQuery]);
 
   const activeGroupInfo = editorialGroups.find(g => g.id === selectedGroup);
 
@@ -247,10 +238,10 @@ function ExploreContent() {
             </div>
           )}
 
-          {/* Curated Topic / Tag Chips */}
-          <div className="flex items-center gap-2 flex-wrap text-xs">
+          {/* Topic / Tag Chips */}
+          {topics.length > 0 && <div className="flex items-center gap-2 flex-wrap text-xs">
             <span className="text-neutral-400 font-mono text-[11px] uppercase mr-1">Filter:</span>
-            {CURATED_TAGS.map(tag => {
+            {topics.map(tag => {
               const isSelected = selectedTag.toLowerCase() === tag.toLowerCase();
               return (
                 <button
@@ -274,7 +265,7 @@ function ExploreContent() {
                 Clear tag
               </button>
             )}
-          </div>
+          </div>}
 
           {/* Pieces Grid */}
           <div className="pt-2">
