@@ -18,6 +18,7 @@ import DataStoryMetadata from "@/components/DataStoryMetadata";
 import EchoesPanel from "@/components/EchoesPanel";
 import WeatherOverlay from "@/components/WeatherOverlay";
 import CommentsSection from "@/components/CommentsSection";
+import ReadNext from "@/components/ReadNext";
 import { toPng } from 'html-to-image';
 import { useRef } from "react";
 import { useAuth } from "@/context/AuthContext";
@@ -596,6 +597,8 @@ export default function ReadingPage({ params }: { params: Promise<{ id: string }
           )}
         </motion.div>
       </motion.article>
+
+      {!isZenMode && <ReadNext piece={piece} />}
 
       {/* Global Comments Section (Universal across all modes) */}
       {!isZenMode && (
