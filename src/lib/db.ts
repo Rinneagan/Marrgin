@@ -1,4 +1,6 @@
 import { db } from "./firebase";
+import { bylineName } from "./author";
+import { AUTHOR_NAME } from "./site";
 import { doc, setDoc, getDoc, serverTimestamp, updateDoc, collection, addDoc, getDocs, query, where, orderBy, limit, deleteDoc, increment, writeBatch, QueryConstraint } from "firebase/firestore";
 
 export const createUserProfile = async (uid: string, username: string) => {
@@ -174,6 +176,17 @@ export const trackPoemRead = async (poemId: string, readTimeSeconds: number, isC
   }
 };
 
+export interface ReaderNumbers {
+  since: number | null; // When counting began, in milliseconds. Null until the first count.
+  pieces: Record<string, { reads?: number; shares?: number }>;
+}
+
+// Totals written by /api/reader-count. Only the administrator may read them.
+export const getReaderNumbers = async (): Promise<ReaderNumbers> => {
+  const data = (await getDoc(doc(db, "adminConfig", "readerNumbers"))).data();
+  return { since: data?.since ?? null, pieces: data?.pieces ?? {} };
+};
+
 // The only way public pages may list pieces. Firestore refuses a query unless the query itself
 // guarantees every result is allowed, so both conditions must stay. They are equality-only
 // (sorted here, not in the query) so no composite index is needed.
@@ -344,7 +357,8 @@ export const normalizePiece = (raw: any, id: string): Piece => {
     title: raw.title || "Untitled",
     content: raw.content || "",
     authorId: raw.authorId || "anonymous",
-    authorName: raw.authorName || "Ghost Writer",
+    // "Author" is the placeholder a new draft gets before its first save
+    authorName: raw.authorName === "Author" ? AUTHOR_NAME : bylineName(raw.authorName) || "Ghost Writer",
     createdAt: raw.createdAt || null,
     updatedAt: raw.updatedAt || null,
     likesCount: raw.likesCount || 0,

@@ -449,3 +449,30 @@ export async function restProcessScheduledPublications(): Promise<{
     published,
   };
 }
+
+// Adds one to a published piece's reads or shares. Returns false if readers can't open the piece.
+// The totals live in adminConfig, which the database rules let only the administrator read.
+export async function restCountReader(pieceId: string, event: "read" | "share"): Promise<boolean> {
+  // Asked for without signing in, so the rules refuse drafts and vaulted pieces
+  const piece = await fetch(`${FS_BASE}/poems/${pieceId}?key=${API_KEY}&mask.fieldPaths=status`, { cache: "no-store" });
+  if (!piece.ok) return false;
+
+  const token = await getAdminIdToken();
+  const res = await fetch(`${FS_BASE}:commit`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json", Authorization: `Bearer ${token}` },
+    body: JSON.stringify({
+      writes: [{
+        update: { name: `${FS_BASE.split("/v1/")[1]}/adminConfig/readerNumbers`, fields: {} },
+        updateMask: { fieldPaths: [] },
+        updateTransforms: [
+          // Keeps the time of the very first count, so the Writing Desk can say when counting began
+          { fieldPath: "since", minimum: { integerValue: Date.now().toString() } },
+          { fieldPath: `pieces.\`${pieceId}\`.${event}s`, increment: { integerValue: "1" } },
+        ],
+      }],
+    }),
+  });
+  if (!res.ok) throw new Error(`Reader count failed: ${res.status}`);
+  return true;
+}

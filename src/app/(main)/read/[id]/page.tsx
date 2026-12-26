@@ -22,10 +22,12 @@ import LanguageSwitch, { PoemLanguage } from "@/components/LanguageSwitch";
 import ReadNext from "@/components/ReadNext";
 import EmailSignup from "@/components/EmailSignup";
 import CopyEmailButton from "@/components/CopyEmailButton";
+import QuoteCard from "@/components/QuoteCard";
 import { BUTTONDOWN_USERNAME } from "@/lib/newsletter";
 import { toPng } from 'html-to-image';
 import { useRef } from "react";
 import { useAuth } from "@/context/AuthContext";
+import { countReadAfterStay } from "@/lib/readerCount";
 import { useRouter } from "next/navigation";
 
 export default function ReadingPage({ params }: { params: Promise<{ id: string }> }) {
@@ -163,6 +165,10 @@ export default function ReadingPage({ params }: { params: Promise<{ id: string }
       setAmbientColor(null);
     };
   }, [resolvedParams.id, setZenMode, setAmbientColor]);
+
+  // Reads shown in the Writing Desk
+  const loadedPieceId = piece?.id;
+  useEffect(() => (loadedPieceId ? countReadAfterStay(loadedPieceId) : undefined), [loadedPieceId]);
 
   // Reading Analytics Tracker (Universal across all modes)
   useEffect(() => {
@@ -378,6 +384,8 @@ export default function ReadingPage({ params }: { params: Promise<{ id: string }
             <Download size={15} />
             <span>{isExporting ? "Tearing..." : "Tear Out"}</span>
           </button>
+
+          <QuoteCard piece={piece} />
           
           {/* Author & Publisher Controls */}
           {user && (user.uid === piece.authorId || user.uid === SINGLE_ADMIN_UID) && (
@@ -600,6 +608,11 @@ export default function ReadingPage({ params }: { params: Promise<{ id: string }
             </>
           )}
         </motion.div>
+
+        {/* Again at the end, when a reader has a favourite line in mind */}
+        <div className="flex justify-center mt-14 empty:hidden">
+          <QuoteCard piece={piece} />
+        </div>
       </motion.article>
 
       {!isZenMode && <ReadNext piece={piece} />}
