@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { SITE_URL } from "@/lib/site";
 import { Shield, Lock, Feather, BarChart3, Database, Sparkles, Scale, Mail } from "lucide-react";
 
 export const metadata: Metadata = {
@@ -10,7 +11,7 @@ export const metadata: Metadata = {
   openGraph: {
     title: "Privacy Policy | Marrgin",
     description: "Our approach to data minimization, anonymous visitor pseudonyms, and reader solitude.",
-    url: "https://marrgin.com/privacy",
+    url: `${SITE_URL}/privacy`,
   },
 };
 

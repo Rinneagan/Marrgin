@@ -4,6 +4,7 @@ import "./globals.css";
 import { AuthProvider } from "@/context/AuthContext";
 import { ZenProvider } from "@/context/ZenContext";
 import ParticleRing from "@/components/ParticleRing";
+import { SITE_URL } from "@/lib/site";
 
 const cormorant = Cormorant_Garamond({ 
   weight: ["300", "400", "500", "600", "700"],
@@ -13,7 +14,7 @@ const cormorant = Cormorant_Garamond({
 });
 
 export const metadata: Metadata = {
-  metadataBase: new URL("https://marrgin.com"),
+  metadataBase: new URL(SITE_URL),
   title: {
     default: "Marrgin",
     template: "%s | Marrgin",
@@ -25,7 +26,7 @@ export const metadata: Metadata = {
   openGraph: {
     type: "website",
     locale: "en_GH",
-    url: "https://marrgin.com",
+    url: SITE_URL,
     siteName: "Marrgin",
     title: "Marrgin",
     description: "An independent publication observing Ghana through writing, reporting, fieldwork, and evidence.",
