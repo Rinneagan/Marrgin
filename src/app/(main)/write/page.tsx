@@ -1,6 +1,7 @@
 "use client";
 
 import { useState, useEffect, useRef, useCallback, Suspense } from "react";
+import { AUTHOR_NAME } from "@/lib/site";
 import { useAuth } from "@/context/AuthContext";
 import { useRouter, useSearchParams } from "next/navigation";
 import { 
@@ -66,7 +67,7 @@ function WritingDeskContent() {
 
   // Invariant: ONE ADMIN UID -> ALL EDITORIAL AUTHORITY
   const isAdmin = user?.uid === SINGLE_ADMIN_UID;
-  const userDisplayName = user?.displayName || (user?.email ? user.email.split("@")[0] : "Author");
+  const userDisplayName = isAdmin ? AUTHOR_NAME : user?.displayName || (user?.email ? user.email.split("@")[0] : "Author");
 
   // Admin Account Modal State
   const [isAdminAccountModalOpen, setIsAdminAccountModalOpen] = useState(false);
