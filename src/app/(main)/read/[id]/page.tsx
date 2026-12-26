@@ -19,6 +19,9 @@ import EchoesPanel from "@/components/EchoesPanel";
 import WeatherOverlay from "@/components/WeatherOverlay";
 import CommentsSection from "@/components/CommentsSection";
 import ReadNext from "@/components/ReadNext";
+import EmailSignup from "@/components/EmailSignup";
+import CopyEmailButton from "@/components/CopyEmailButton";
+import { BUTTONDOWN_USERNAME } from "@/lib/newsletter";
 import { toPng } from 'html-to-image';
 import { useRef } from "react";
 import { useAuth } from "@/context/AuthContext";
@@ -381,6 +384,7 @@ export default function ReadingPage({ params }: { params: Promise<{ id: string }
                 <Pencil size={14} />
                 <span>Edit</span>
               </Link>
+              {BUTTONDOWN_USERNAME && piece.status === "published" && !piece.isVaulted && <CopyEmailButton piece={piece} />}
               <button 
                 onClick={handleUnpublish}
                 disabled={isUnpublishing}
@@ -599,6 +603,12 @@ export default function ReadingPage({ params }: { params: Promise<{ id: string }
       </motion.article>
 
       {!isZenMode && <ReadNext piece={piece} />}
+
+      {!isZenMode && (
+        <div className="w-full max-w-[820px] mx-auto mt-12 px-6 sm:px-10">
+          <EmailSignup />
+        </div>
+      )}
 
       {/* Global Comments Section (Universal across all modes) */}
       {!isZenMode && (
