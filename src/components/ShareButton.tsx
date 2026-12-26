@@ -4,6 +4,12 @@ import { useEffect, useRef, useState } from "react";
 import { Check, Share2 } from "lucide-react";
 import { SITE_URL } from "@/lib/site";
 
+// Loads the share image once so the site has it ready when the other app asks for it a moment later
+function warmShareImage() {
+  const image = document.querySelector<HTMLMetaElement>('meta[property="og:image"]')?.content;
+  if (image?.startsWith(`${SITE_URL}/cover/`)) fetch(image, { mode: "no-cors" }).catch(() => {});
+}
+
 // Phones and tablets open their own share menu (WhatsApp, Messages and so on). Computers copy the link.
 export default function ShareButton({ pieceId, title }: { pieceId: string; title: string }) {
   const [copied, setCopied] = useState(false);
@@ -13,6 +19,7 @@ export default function ShareButton({ pieceId, title }: { pieceId: string; title
 
   const share = async () => {
     const url = `${SITE_URL}/read/${pieceId}`;
+    warmShareImage();
 
     if (typeof navigator.share === "function" && window.matchMedia("(pointer: coarse)").matches) {
       try {
