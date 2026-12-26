@@ -6,10 +6,8 @@ import { getAllPoems, Piece, searchPieces, EditorialMode, EditorialGroup, getEdi
 import Link from "next/link";
 import { motion, AnimatePresence } from "framer-motion";
 import { 
-  Compass, 
   Search, 
   X, 
-  MapPin, 
   Sparkles, 
   Layers, 
   Feather, 
@@ -18,6 +16,7 @@ import {
   HelpCircle
 } from "lucide-react";
 import { getTopics, pieceMatchesTopic } from "@/lib/topics";
+import { getEmptySections } from "@/lib/sections";
 import PieceCard from "@/components/PieceCard";
 
 function ExploreContent() {
@@ -36,7 +35,7 @@ function ExploreContent() {
   const [selectedGroup, setSelectedGroup] = useState<string>(initialMode);
   const [writingSubfilter, setWritingSubfilter] = useState<"all" | "poetry" | "essay">("all");
   const [selectedTag, setSelectedTag] = useState<string>(initialTag);
-  const [viewMode, setViewMode] = useState<"catalogue" | "geographic" | "constellation">("catalogue");
+  const [viewMode, setViewMode] = useState<"catalogue" | "constellation">("catalogue");
 
   // Each link sets both filters: one left over from the last page could hide everything the new link points to
   useEffect(() => {
@@ -61,7 +60,7 @@ function ExploreContent() {
     { id: "investigation", label: "Investigations", description: "In-depth investigative reporting, public records, and central questions." },
     { id: "field-note", label: "Field Notes", description: "Firsthand observations, evidence, and inferences recorded on the ground." },
     { id: "data-story", label: "Data Stories", description: "Empirical measurements, environmental records, and analytical narratives." },
-  ];
+  ].filter(group => !getEmptySections(allPieces).includes(group.id));
 
   // Filtering Pipeline: Group/Mode -> Writing Subfilter -> Tag -> Search Query
   const groupPieces = useMemo(() => {
@@ -105,21 +104,6 @@ function ExploreContent() {
     return result;
   }, [groupPieces, selectedTag, searchQuery]);
 
-  // Actual Locations Only (No synthetic "General / Ghana" assignments)
-  const actualLocations = useMemo(() => {
-    const locMap = new Map<string, Piece[]>();
-    filteredPieces.forEach(p => {
-      const loc = p.location?.trim();
-      if (loc) {
-        if (!locMap.has(loc)) {
-          locMap.set(loc, []);
-        }
-        locMap.get(loc)!.push(p);
-      }
-    });
-    return Array.from(locMap.entries()).sort(([a], [b]) => a.localeCompare(b));
-  }, [filteredPieces]);
-
   const activeGroupInfo = editorialGroups.find(g => g.id === selectedGroup);
 
   if (loading) {
@@ -162,7 +146,7 @@ function ExploreContent() {
           )}
         </div>
 
-        {/* View Switcher: Catalogue · Geographic · Constellation */}
+        {/* View Switcher: Catalogue · Constellation */}
         <div className="flex bg-neutral-100/90 dark:bg-neutral-900/90 rounded-full p-1 border border-neutral-200/80 dark:border-neutral-800/80 text-xs font-sans mb-8 shadow-sm">
           <button 
             onClick={() => setViewMode("catalogue")}
@@ -174,17 +158,6 @@ function ExploreContent() {
           >
             <Layers size={13} />
             <span>Catalogue</span>
-          </button>
-          <button 
-            onClick={() => setViewMode("geographic")}
-            className={`px-4 py-1.5 rounded-full transition-all flex items-center gap-1.5 ${
-              viewMode === "geographic" 
-                ? "bg-white dark:bg-neutral-950 text-neutral-900 dark:text-neutral-100 font-medium shadow-sm" 
-                : "text-neutral-500 hover:text-neutral-900 dark:hover:text-neutral-100"
-            }`}
-          >
-            <Compass size={13} />
-            <span>Geographic Index</span>
           </button>
           <button 
             onClick={() => setViewMode("constellation")}
@@ -336,46 +309,6 @@ function ExploreContent() {
               </div>
             )}
           </div>
-        </div>
-      )}
-
-      {/* Geographic Index (Actual Locations Only) */}
-      {viewMode === "geographic" && (
-        <div className="space-y-12">
-          <div className="p-4 rounded-2xl bg-neutral-50/70 dark:bg-neutral-950/40 border border-neutral-200/70 dark:border-neutral-800/70">
-            <p className="text-xs font-mono tracking-widest text-neutral-500 dark:text-neutral-400 uppercase">
-              Actual Field Locations Documented: {actualLocations.length} Regions & Sites
-            </p>
-            <p className="text-xs text-neutral-400 mt-1">
-              Articles and field recordings mapped to specific coordinates, districts, and water basins across Ghana.
-            </p>
-          </div>
-
-          {actualLocations.length === 0 ? (
-            <div className="py-20 text-center text-neutral-500">
-              No pieces with recorded locations match the current filter.
-            </div>
-          ) : (
-            actualLocations.map(([locationName, piecesAtLocation]) => (
-              <section key={locationName} className="space-y-4">
-                <div className="flex items-center gap-2.5 border-b border-gray-200 dark:border-gray-800 pb-2">
-                  <MapPin size={18} className="text-amber-800 dark:text-amber-400" />
-                  <h2 className="font-serif text-2xl text-neutral-900 dark:text-neutral-100">
-                    {locationName}
-                  </h2>
-                  <span className="text-xs font-mono text-neutral-400 ml-auto">
-                    {piecesAtLocation.length} {piecesAtLocation.length === 1 ? "piece" : "pieces"}
-                  </span>
-                </div>
-
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                  {piecesAtLocation.map(piece => (
-                    <PieceCard key={piece.id} piece={piece} />
-                  ))}
-                </div>
-              </section>
-            ))
-          )}
         </div>
       )}
 

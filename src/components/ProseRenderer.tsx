@@ -2,7 +2,6 @@ import React from "react";
 
 interface ProseRendererProps {
   content: string;
-  isReadInDark?: boolean;
   onParagraphClick?: (index: number, text: string) => void;
   echoedParagraphs?: number[];
   mode?: string;
@@ -11,7 +10,6 @@ interface ProseRendererProps {
 
 export default function ProseRenderer({
   content,
-  isReadInDark = false,
   onParagraphClick,
   echoedParagraphs = [],
   mode = "essay",
@@ -22,9 +20,7 @@ export default function ProseRenderer({
 
   return (
     <div
-      className={`prose-container max-w-[720px] mx-auto transition-colors duration-700 ${
-        isReadInDark ? "bg-black p-6 md:p-10 rounded-3xl text-gray-300" : ""
-      }`}
+      className="prose-container max-w-[720px] mx-auto"
     >
       {rawParagraphs.map((para, idx) => {
         const trimmed = para.trim();
@@ -110,11 +106,7 @@ export default function ProseRenderer({
           <p
             key={idx}
             onClick={() => onParagraphClick?.(idx, trimmed)}
-            className={`font-serif ${paragraphSizeClass} tracking-normal mb-8 relative transition-colors duration-300 ${
-              isReadInDark
-                ? "text-gray-300"
-                : "text-gray-800 dark:text-gray-200"
-            }`}
+            className={`font-serif ${paragraphSizeClass} tracking-normal mb-8 relative text-gray-800 dark:text-gray-200`}
           >
             {hasEcho && (
               <span

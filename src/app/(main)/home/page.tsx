@@ -5,6 +5,7 @@ import { getPiecesFeed, Piece, EditorialGroup } from "@/lib/db";
 import { usePublishedTopics } from "@/lib/topics";
 import Link from "next/link";
 import { useAuth } from "@/context/AuthContext";
+import { useEmptySections } from "@/lib/sections";
 import { motion, AnimatePresence } from "framer-motion";
 import PieceCard from "@/components/PieceCard";
 
@@ -24,6 +25,7 @@ const item: any = {
 export default function HomeFeed() {
   const { user } = useAuth();
   const topics = usePublishedTopics();
+  const emptySections = useEmptySections();
   const [pieces, setPieces] = useState<Piece[]>([]);
   const [loading, setLoading] = useState(true);
   const [feedType, setFeedType] = useState<"global" | "following">("global");
@@ -52,13 +54,14 @@ export default function HomeFeed() {
     fetchFeed();
   }, [activeGroup, feedType, user]);
 
-  const filterTabs: { id: EditorialGroup | "all"; label: string }[] = [
+  const filterTabs = ([
     { id: "all", label: "All" },
     { id: "writing", label: "Writing" },
     { id: "investigations", label: "Investigations" },
-    { id: "field-notes", label: "Field Notes" },
-    { id: "data", label: "Data Stories" },
-  ];
+    { id: "field-notes", label: "Field Notes", section: "field-note" },
+    { id: "data", label: "Data Stories", section: "data-story" },
+  ] as { id: EditorialGroup | "all"; label: string; section?: string }[])
+    .filter(tab => !tab.section || !emptySections.includes(tab.section));
 
   return (
     <div className="py-10 px-4 sm:px-8 max-w-[900px] mx-auto min-h-screen">
