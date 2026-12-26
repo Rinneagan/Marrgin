@@ -1,6 +1,5 @@
 import { db } from "./firebase";
-import { bylineName } from "./author";
-import { AUTHOR_NAME } from "./site";
+import { pieceByline } from "./author";
 import { doc, setDoc, getDoc, serverTimestamp, updateDoc, collection, addDoc, getDocs, query, where, orderBy, limit, deleteDoc, increment, writeBatch, QueryConstraint } from "firebase/firestore";
 
 export const createUserProfile = async (uid: string, username: string) => {
@@ -357,8 +356,7 @@ export const normalizePiece = (raw: any, id: string): Piece => {
     title: raw.title || "Untitled",
     content: raw.content || "",
     authorId: raw.authorId || "anonymous",
-    // "Author" is the placeholder a new draft gets before its first save
-    authorName: raw.authorName === "Author" ? AUTHOR_NAME : bylineName(raw.authorName) || "Ghost Writer",
+    authorName: pieceByline(raw.authorName) || "Ghost Writer",
     createdAt: raw.createdAt || null,
     updatedAt: raw.updatedAt || null,
     likesCount: raw.likesCount || 0,
