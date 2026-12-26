@@ -118,7 +118,7 @@ export default function Home() {
       description: "Empirical measurements, precipitation records, and spatial analysis.",
       pieces: homepageData?.modePieces.dataStories || []
     }
-  ];
+  ].filter(desk => desk.pieces.length > 0 || !["field-note", "data-story"].includes(desk.modeKey));
 
   return (
     <>

@@ -308,7 +308,7 @@ export default function PieceSettingsDrawer({
                   className="w-full bg-neutral-50 dark:bg-neutral-900 border border-gray-200 dark:border-gray-800 rounded-xl px-3 py-2 text-neutral-800 dark:text-neutral-200 outline-none focus:border-amber-500"
                 />
                 <p className="text-[11px] text-neutral-400">
-                  Anchors the piece in real Ghanaian geography on the homepage and Explore map.
+                  Anchors the piece in real Ghanaian geography on the homepage and in Explore.
                 </p>
               </div>
 
