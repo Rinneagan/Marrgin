@@ -1,5 +1,6 @@
 import { db } from "./firebase";
-import { AUTHOR_NAME, bylineName } from "./author";
+import { bylineName } from "./author";
+import { AUTHOR_NAME } from "./site";
 import { doc, setDoc, getDoc, serverTimestamp, updateDoc, collection, addDoc, getDocs, query, where, orderBy, limit, deleteDoc, increment, writeBatch, QueryConstraint } from "firebase/firestore";
 
 export const createUserProfile = async (uid: string, username: string) => {

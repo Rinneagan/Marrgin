@@ -1,7 +1,8 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { AUTHOR_NAME, bylineName } from "@/lib/author";
+import { bylineName } from "@/lib/author";
+import { AUTHOR_NAME } from "@/lib/site";
 import { useAuth } from "@/context/AuthContext";
 import { getUserProfile, updateAdminBio, updatePenNames, getAllPoems, Poem } from "@/lib/db";
 import Link from "next/link";

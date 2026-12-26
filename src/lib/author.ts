@@ -1,4 +1,4 @@
-export const AUTHOR_NAME = "Ebenezer Essel";
+import { AUTHOR_NAME } from "./site";
 
 // Older pieces and profiles were saved under sign-in names taken from an email address
 const SIGN_IN_NAMES = ["ebenezer.k.b.essel", "ebenezeressel99"];
