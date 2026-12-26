@@ -25,6 +25,7 @@ import { BUTTONDOWN_USERNAME } from "@/lib/newsletter";
 import { toPng } from 'html-to-image';
 import { useRef } from "react";
 import { useAuth } from "@/context/AuthContext";
+import { countReadAfterStay } from "@/lib/readerCount";
 import { useRouter } from "next/navigation";
 
 export default function ReadingPage({ params }: { params: Promise<{ id: string }> }) {
@@ -157,6 +158,10 @@ export default function ReadingPage({ params }: { params: Promise<{ id: string }
       setAmbientColor(null);
     };
   }, [resolvedParams.id, setZenMode, setAmbientColor]);
+
+  // Reads shown in the Writing Desk
+  const loadedPieceId = piece?.id;
+  useEffect(() => (loadedPieceId ? countReadAfterStay(loadedPieceId) : undefined), [loadedPieceId]);
 
   // Reading Analytics Tracker (Universal across all modes)
   useEffect(() => {

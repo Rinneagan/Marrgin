@@ -18,6 +18,7 @@ import {
   Pencil
 } from "lucide-react";
 import { motion, AnimatePresence } from "framer-motion";
+import ReaderNumbers from "@/components/ReaderNumbers";
 
 interface WritingDeskDashboardProps {
   drafts: Piece[];
@@ -160,6 +161,8 @@ export default function WritingDeskDashboard({
         </div>
       ) : (
         <div className="space-y-16">
+          {published.length > 0 && <ReaderNumbers published={published} />}
+
           {/* SECTION 1: DRAFTS */}
           <section className="space-y-4">
             <div className="flex items-center justify-between border-b border-gray-200/60 dark:border-gray-800/60 pb-2">
