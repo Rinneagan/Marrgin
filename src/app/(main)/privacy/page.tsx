@@ -25,7 +25,7 @@ export default function PrivacyPage() {
           &ldquo;Documenting transparently. Respecting solitude.&rdquo;
         </p>
         <p className="text-sm text-neutral-600 font-mono mt-4 uppercase tracking-widest">
-          Effective Date: September 2026 · Accra, Ghana
+          Effective Date: September 2026 · Kumasi, Ghana
         </p>
       </div>
 
@@ -134,7 +134,7 @@ export default function PrivacyPage() {
           <div>
             <h2 className="font-serif text-4xl mb-6">Data Protection Rights (Act 843)</h2>
             <p className="font-poem text-xl leading-loose text-gray-700 dark:text-gray-300">
-              Marrgin operates from Accra, Ghana, and complies with the Republic of Ghana Data Protection Act, 2012 (Act 843) and international data minimization standards. You have the right to request access to any personal information associated with your account, correct inaccurate data, or request permanent deletion of your account and writing.
+              Marrgin operates from Kumasi, Ghana, and complies with the Republic of Ghana Data Protection Act, 2012 (Act 843) and international data minimization standards. You have the right to request access to any personal information associated with your account, correct inaccurate data, or request permanent deletion of your account and writing.
             </p>
           </div>
         </section>
@@ -152,7 +152,7 @@ export default function PrivacyPage() {
             <p className="font-mono text-sm text-neutral-800 dark:text-neutral-200">
               Ebenezer Essel · Founder & Editor-in-Chief<br />
               Email: <a href="mailto:ebenezer.k.b.essel@gmail.com" className="text-amber-800 dark:text-amber-400 hover:underline">ebenezer.k.b.essel@gmail.com</a><br />
-              Location: Accra, Ghana
+              Location: Kumasi, Ghana
             </p>
           </div>
         </section>
