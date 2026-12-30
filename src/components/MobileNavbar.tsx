@@ -9,6 +9,7 @@ import {
   Compass, 
   Plus, 
   Bell, 
+  Bookmark, 
   User, 
   LogOut, 
   Menu, 
@@ -80,6 +81,7 @@ function MobileNavbarContent() {
         { name: FAVORITES_TITLE, href: FAVORITES_PATH, icon: Quote },
         { name: "About", href: "/about", icon: Info },
         ...(user ? [
+          { name: "Saved", href: "/saved", icon: Bookmark },
           { name: "Notifications", href: "/notifications", icon: Bell, badge: true },
         ] : []),
         ...(isAdmin ? [{ name: "Profile", href: "/profile", icon: User }] : []),

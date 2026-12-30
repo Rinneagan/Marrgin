@@ -41,9 +41,6 @@ import {
   Shield,
   RotateCw,
   RotateCcw,
-  Maximize2,
-  Minimize2,
-  Share2,
   Feather
 } from "lucide-react";
 import WritingDeskDashboard from "@/components/WritingDeskDashboard";
@@ -104,9 +101,6 @@ function WritingDeskContent() {
   const [coverAlt, setCoverAlt] = useState("");
   const [isFeatured, setIsFeatured] = useState(false);
   const [chapter, setChapter] = useState("");
-
-  // Zen Mode (Distraction-free)
-  const [isZenMode, setIsZenMode] = useState(false);
 
   // Mode Specific Fields
   const [epigraph, setEpigraph] = useState("");
@@ -412,24 +406,11 @@ function WritingDeskContent() {
         setIsPreviewModalOpen((prev) => !prev);
         return;
       }
-
-      // Cmd/Ctrl + Shift + F: Toggle Zen Mode
-      if ((e.metaKey || e.ctrlKey) && e.shiftKey && e.key.toLowerCase() === "f") {
-        e.preventDefault();
-        setIsZenMode((prev) => !prev);
-        return;
-      }
-
-      // Escape: Exit Zen mode if active
-      if (e.key === "Escape" && isZenMode) {
-        setIsZenMode(false);
-        return;
-      }
     };
 
     window.addEventListener("keydown", handleGlobalKeyDown);
     return () => window.removeEventListener("keydown", handleGlobalKeyDown);
-  }, [isZenMode, performSave]);
+  }, [performSave]);
 
   // Escape Path: Navigating back to Writing Desk safely
   const handleReturnToDesk = async () => {
@@ -443,7 +424,6 @@ function WritingDeskContent() {
       pendingPieceIdRef.current = null;
     }
     setActivePieceId(null);
-    setIsZenMode(false);
     window.history.pushState(null, "", "/write");
     refreshDeskData();
   };
@@ -622,193 +602,135 @@ function WritingDeskContent() {
   const savedPiece = loadedPiece?.id === activePieceId ? loadedPiece : null;
 
   return (
-    <div className={`min-h-screen flex flex-col bg-background text-neutral-900 dark:text-neutral-100 transition-colors ${
-      isZenMode ? "fixed inset-0 z-50 overflow-y-auto bg-white dark:bg-neutral-950" : ""
-    }`}>
-      {/* Top Action Bar (Hidden or floating in Zen Mode) */}
-      {!isZenMode ? (
-        <header className="sticky top-0 z-30 bg-background/80 backdrop-blur-md border-b border-gray-200/80 dark:border-gray-800/80 px-6 sm:px-10 py-3 flex items-center justify-between">
-          {/* Left: Escape Path back to Desk */}
-          <div className="flex items-center gap-3">
-            <button
-              onClick={handleReturnToDesk}
-              className="inline-flex items-center gap-2 text-xs font-sans text-neutral-500 hover:text-neutral-900 dark:hover:text-neutral-100 transition-colors"
-            >
-              <ArrowLeft size={14} />
-              <span>Writing Desk</span>
-            </button>
-
-            {/* Status indicator badge */}
-            <span className={`text-[10px] font-mono uppercase px-2 py-0.5 rounded border ${
-              status === "published"
-                ? "bg-emerald-500/10 text-emerald-700 dark:text-emerald-400 border-emerald-500/20"
-                : status === "scheduled"
-                ? "bg-blue-500/10 text-blue-700 dark:text-blue-400 border-blue-500/20"
-                : "bg-neutral-100 dark:bg-neutral-800 text-neutral-500 border-neutral-200 dark:border-neutral-700"
-            }`}>
-              {status}
-            </span>
-          </div>
-
-          {/* Center: Save State Indicator */}
-          <div className="flex items-center gap-1.5 text-xs font-sans text-neutral-400">
-            {saveStatus === "saving" && (
-              <span className="flex items-center gap-1 text-amber-700 dark:text-amber-400">
-                <RotateCw size={11} className="animate-spin" /> Saving...
-              </span>
-            )}
-            {saveStatus === "saved" && (
-              <button
-                type="button"
-                onClick={() => performSave()}
-                title="Click to force save (Ctrl+S)"
-                className="flex items-center gap-1 text-neutral-400 hover:text-neutral-700 dark:hover:text-neutral-200 transition-colors"
-              >
-                <Check size={12} className="text-emerald-500" />
-                <span>{lastSavedTime ? `Saved at ${lastSavedTime}` : "Saved just now"}</span>
-              </button>
-            )}
-            {saveStatus === "unsaved" && (
-              <span className="flex items-center gap-1 text-neutral-400">
-                <Clock size={11} /> Unsaved changes...
-              </span>
-            )}
-            {saveStatus === "error" && (
-              <button
-                onClick={() => performSave()}
-                className="flex items-center gap-1 text-rose-500 hover:underline"
-              >
-                <AlertCircle size={11} /> Failed to save · Click to retry
-              </button>
-            )}
-          </div>
-
-          {/* Right: Actions (Font Size, Zen, Social Preview, Settings, Preview, Publish) */}
-          <div className="flex items-center gap-2">
-            {/* Reading Font Size Toggle */}
-            <div className="hidden sm:flex items-center rounded-full border border-gray-200 dark:border-gray-800 p-0.5 text-xs font-sans">
-              {(["small", "medium", "large"] as const).map((size) => (
-                <button
-                  key={size}
-                  type="button"
-                  onClick={() => {
-                    setFontSize(size);
-                    triggerAutosave();
-                  }}
-                  className={`px-2 py-0.5 rounded-full capitalize text-[11px] font-medium transition-colors ${
-                    fontSize === size
-                      ? "bg-neutral-900 text-white dark:bg-neutral-100 dark:text-neutral-900 shadow-xs"
-                      : "text-neutral-500 hover:text-neutral-900 dark:hover:text-neutral-100"
-                  }`}
-                  title={`Reading Font Size: ${size}`}
-                >
-                  {size === "small" ? "Small" : size === "medium" ? "Medium" : "Large"}
-                </button>
-              ))}
-            </div>
-
-            <button
-              onClick={() => setIsZenMode(true)}
-              className="p-1.5 sm:px-2.5 sm:py-1.5 rounded-full border border-gray-200 dark:border-gray-800 text-neutral-600 dark:text-neutral-400 hover:text-neutral-900 dark:hover:text-neutral-100 text-xs font-sans font-medium transition-colors flex items-center gap-1"
-              title="Zen Mode (Ctrl+Shift+F)"
-            >
-              <Maximize2 size={13} />
-              <span className="hidden sm:inline">Zen</span>
-            </button>
-
-            <button
-              onClick={() => setIsSocialPreviewOpen(true)}
-              className="p-1.5 sm:px-2.5 sm:py-1.5 rounded-full border border-gray-200 dark:border-gray-800 text-neutral-600 dark:text-neutral-400 hover:text-neutral-900 dark:hover:text-neutral-100 text-xs font-sans font-medium transition-colors flex items-center gap-1"
-              title="Preview Social & OpenGraph Cards"
-            >
-              <Share2 size={13} />
-              <span className="hidden sm:inline">Social</span>
-            </button>
-
-            {mode === "investigation" && (
-              <button
-                onClick={() => setIsWorkspaceDrawerOpen(true)}
-                className="hidden sm:inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-amber-500/10 border border-amber-500/20 text-amber-800 dark:text-amber-400 text-xs font-sans font-medium hover:bg-amber-500/20 transition-colors"
-              >
-                <Shield size={13} />
-                <span>Workspace</span>
-              </button>
-            )}
-
-            <button
-              onClick={() => setIsSettingsDrawerOpen(true)}
-              className="p-1.5 sm:px-3 sm:py-1.5 rounded-full border border-gray-200 dark:border-gray-800 text-neutral-600 dark:text-neutral-400 hover:text-neutral-900 dark:hover:text-neutral-100 text-xs font-sans font-medium transition-colors flex items-center gap-1.5"
-              title="Piece Settings"
-            >
-              <Settings size={14} />
-              <span className="hidden sm:inline">Settings</span>
-            </button>
-
-            <button
-              onClick={() => setIsPreviewModalOpen(true)}
-              className="p-1.5 sm:px-3 sm:py-1.5 rounded-full border border-gray-200 dark:border-gray-800 text-neutral-600 dark:text-neutral-400 hover:text-neutral-900 dark:hover:text-neutral-100 text-xs font-sans font-medium transition-colors flex items-center gap-1.5"
-              title="Preview reading layout (Ctrl+P)"
-            >
-              <Eye size={14} />
-              <span className="hidden sm:inline">Preview</span>
-            </button>
-
-            {status === "published" && activePieceId && (
-              <button
-                type="button"
-                onClick={() => handleUnpublishPiece(activePieceId)}
-                className="px-3 py-1.5 rounded-full border border-amber-500/30 text-amber-700 dark:text-amber-400 hover:bg-amber-500/10 text-xs font-sans font-medium transition-colors flex items-center gap-1.5"
-                title="Unpublish this piece back to draft"
-              >
-                <RotateCcw size={12} />
-                <span>Unpublish</span>
-              </button>
-            )}
-
-            <button
-              onClick={() => {
-                if (status === "published") {
-                  performSave("published");
-                } else {
-                  setIsPublishModalOpen(true);
-                }
-              }}
-              className="px-4 py-1.5 rounded-full bg-neutral-900 text-white dark:bg-neutral-100 dark:text-neutral-900 hover:bg-neutral-800 dark:hover:bg-neutral-200 text-xs font-sans font-medium transition-colors flex items-center gap-1.5 shadow-sm"
-            >
-              {status === "published" ? (
-                <>
-                  <Check size={12} />
-                  <span>Save Changes</span>
-                </>
-              ) : status === "scheduled" ? (
-                <>
-                  <Clock size={12} />
-                  <span>Scheduled</span>
-                </>
-              ) : (
-                <>
-                  <Send size={12} />
-                  <span>Publish</span>
-                </>
-              )}
-            </button>
-          </div>
-        </header>
-      ) : (
-        /* Floating Zen Mode exit bar */
-        <div className="fixed top-4 right-6 z-40 flex items-center gap-2 bg-neutral-900/80 text-white dark:bg-neutral-100/90 dark:text-neutral-900 backdrop-blur-md px-3 py-1.5 rounded-full text-xs font-sans shadow-lg transition-all opacity-40 hover:opacity-100">
-          <span>Zen Mode</span>
-          <span className="text-[10px] opacity-60">(Esc)</span>
+    <div className="min-h-screen flex flex-col bg-background text-neutral-900 dark:text-neutral-100 transition-colors">
+      {/* Top Action Bar */}
+      <header className="sticky top-0 z-30 bg-background/80 backdrop-blur-md border-b border-gray-200/80 dark:border-gray-800/80 px-4 sm:px-10 py-3 flex flex-wrap items-center justify-between gap-x-4 gap-y-2 whitespace-nowrap">
+        {/* Left: Escape Path back to Desk */}
+        <div className="flex items-center gap-3">
           <button
-            type="button"
-            onClick={() => setIsZenMode(false)}
-            className="p-1 hover:opacity-80 transition-opacity"
-            title="Exit Zen Mode (Esc)"
+            onClick={handleReturnToDesk}
+            className="inline-flex items-center gap-2 text-xs font-sans text-neutral-500 hover:text-neutral-900 dark:hover:text-neutral-100 transition-colors"
           >
-            <Minimize2 size={13} />
+            <ArrowLeft size={14} />
+            <span>Writing Desk</span>
+          </button>
+
+          {/* Status indicator badge */}
+          <span className={`text-[10px] font-mono uppercase px-2 py-0.5 rounded border ${
+            status === "published"
+              ? "bg-emerald-500/10 text-emerald-700 dark:text-emerald-400 border-emerald-500/20"
+              : status === "scheduled"
+              ? "bg-blue-500/10 text-blue-700 dark:text-blue-400 border-blue-500/20"
+              : "bg-neutral-100 dark:bg-neutral-800 text-neutral-500 border-neutral-200 dark:border-neutral-700"
+          }`}>
+            {status}
+          </span>
+        </div>
+
+        {/* Center: Save State Indicator */}
+        <div className="flex items-center gap-1.5 text-xs font-sans text-neutral-400">
+          {saveStatus === "saving" && (
+            <span className="flex items-center gap-1 text-amber-700 dark:text-amber-400">
+              <RotateCw size={11} className="animate-spin" /> Saving...
+            </span>
+          )}
+          {saveStatus === "saved" && (
+            <button
+              type="button"
+              onClick={() => performSave()}
+              title="Click to force save (Ctrl+S)"
+              className="flex items-center gap-1 text-neutral-400 hover:text-neutral-700 dark:hover:text-neutral-200 transition-colors"
+            >
+              <Check size={12} className="text-emerald-500" />
+              <span>{lastSavedTime ? `Saved at ${lastSavedTime}` : "Saved just now"}</span>
+            </button>
+          )}
+          {saveStatus === "unsaved" && (
+            <span className="flex items-center gap-1 text-neutral-400">
+              <Clock size={11} /> Unsaved changes...
+            </span>
+          )}
+          {saveStatus === "error" && (
+            <button
+              onClick={() => performSave()}
+              className="flex items-center gap-1 text-rose-500 hover:underline"
+            >
+              <AlertCircle size={11} /> Failed to save · Click to retry
+            </button>
+          )}
+        </div>
+
+        {/* Right: Actions (Workspace, Settings, Preview, Publish) */}
+        <div className="flex items-center gap-2">
+          {mode === "investigation" && (
+            <button
+              onClick={() => setIsWorkspaceDrawerOpen(true)}
+              className="hidden sm:inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-amber-500/10 border border-amber-500/20 text-amber-800 dark:text-amber-400 text-xs font-sans font-medium hover:bg-amber-500/20 transition-colors"
+            >
+              <Shield size={13} />
+              <span>Workspace</span>
+            </button>
+          )}
+
+          <button
+            onClick={() => setIsSettingsDrawerOpen(true)}
+            className="p-1.5 sm:px-3 sm:py-1.5 rounded-full border border-gray-200 dark:border-gray-800 text-neutral-600 dark:text-neutral-400 hover:text-neutral-900 dark:hover:text-neutral-100 text-xs font-sans font-medium transition-colors flex items-center gap-1.5"
+            title="Piece Settings"
+          >
+            <Settings size={14} />
+            <span className="hidden sm:inline">Settings</span>
+          </button>
+
+          <button
+            onClick={() => setIsPreviewModalOpen(true)}
+            className="p-1.5 sm:px-3 sm:py-1.5 rounded-full border border-gray-200 dark:border-gray-800 text-neutral-600 dark:text-neutral-400 hover:text-neutral-900 dark:hover:text-neutral-100 text-xs font-sans font-medium transition-colors flex items-center gap-1.5"
+            title="Preview reading layout (Ctrl+P)"
+          >
+            <Eye size={14} />
+            <span className="hidden sm:inline">Preview</span>
+          </button>
+
+          {status === "published" && activePieceId && (
+            <button
+              type="button"
+              onClick={() => handleUnpublishPiece(activePieceId)}
+              className="px-3 py-1.5 rounded-full border border-amber-500/30 text-amber-700 dark:text-amber-400 hover:bg-amber-500/10 text-xs font-sans font-medium transition-colors flex items-center gap-1.5"
+              title="Unpublish this piece back to draft"
+            >
+              <RotateCcw size={12} />
+              <span>Unpublish</span>
+            </button>
+          )}
+
+          <button
+            onClick={() => {
+              if (status === "published") {
+                performSave("published");
+              } else {
+                setIsPublishModalOpen(true);
+              }
+            }}
+            className="px-4 py-1.5 rounded-full bg-neutral-900 text-white dark:bg-neutral-100 dark:text-neutral-900 hover:bg-neutral-800 dark:hover:bg-neutral-200 text-xs font-sans font-medium transition-colors flex items-center gap-1.5 shadow-sm"
+          >
+            {status === "published" ? (
+              <>
+                <Check size={12} />
+                <span>Save Changes</span>
+              </>
+            ) : status === "scheduled" ? (
+              <>
+                <Clock size={12} />
+                <span>Scheduled</span>
+              </>
+            ) : (
+              <>
+                <Send size={12} />
+                <span>Publish</span>
+              </>
+            )}
           </button>
         </div>
-      )}
+      </header>
 
       {/* Main Distraction-Free Authoring Studio Canvas */}
       <main className="flex-1 max-w-3xl w-full mx-auto px-6 sm:px-8 py-14 flex flex-col">
