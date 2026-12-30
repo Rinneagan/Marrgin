@@ -71,3 +71,20 @@ test("prose turned into a poem loses the protecting backslash", () => {
   assert.equal(unprotectParagraphs(save({ type: "paragraph", content: "- a dash" }), "essay"), "- a dash");
   assert.equal(unprotectParagraphs("\\- kept in a poem", "poetry"), "\\- kept in a poem");
 });
+
+const photo = { type: "image", content: "https://example.com/a.jpg" };
+const photoMeta = { url: "https://example.com/a.jpg", caption: "Accra, 2024. Photo: [Ama](https://example.com/ama)" };
+
+test("a picture keeps its description apart from its caption", () => {
+  for (const alt of ["A van in brown water", 'A sign saying "Stop" (bent)', "See [the map](https://example.com)"]) {
+    const [saved] = saveAndReload({ ...photo, meta: { ...photoMeta, alt } });
+    assert.deepEqual(saved, { ...photo, meta: { ...photoMeta, alt: alt.replace("](", "] (") } });
+    assert.deepEqual(saveAndReload(saved), [saved]);
+  }
+});
+
+test("a picture without a description is saved as before", () => {
+  const old = "![Accra, 2024](https://example.com/a_(1).jpg)";
+  assert.equal(save(...reload(old)), old);
+  assert.equal(reload(old)[0].meta.alt, "");
+});
