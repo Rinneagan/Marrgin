@@ -88,11 +88,12 @@ function readMarkedSection(trimmed: string): BlockContent | null {
     return { type: "divider", content: "---" };
   }
 
-  // ![caption](url), where the caption may itself hold a link to the photographer
-  const imgMatch = trimmed.match(/^!\[(.*)\]\((.*?)\)$/);
+  // ![caption](url "description"), where the caption may itself hold a link to the photographer
+  // and the description, for screen readers, is there only when the author wrote one
+  const imgMatch = trimmed.match(/^!\[(.*)\]\((.*?)(?:\s+"(.*)")?\)$/);
   if (imgMatch) {
-    const [, caption, url] = imgMatch;
-    return { type: "image", content: url, meta: { caption, url, alt: caption || "Article image" } };
+    const [, caption, url, alt = ""] = imgMatch;
+    return { type: "image", content: url, meta: { caption, url, alt } };
   }
 
   if (trimmed.startsWith("- ") || trimmed.startsWith("* ")) {
@@ -253,7 +254,9 @@ export function serializeBlocksToContent(blocks: StudioBlock[], mode: EditorialM
         const imgUrl = block.meta?.url || block.content.trim();
         if (imgUrl) {
           const caption = block.meta?.caption || "";
-          sections.push(`![${caption}](${imgUrl})`);
+          // "](" inside a description would read as the end of the caption
+          const alt = (block.meta?.alt || "").replace(/\s+/g, " ").replace(/\]\(/g, "] (").trim();
+          sections.push(`![${caption}](${imgUrl}${alt ? ` "${alt}"` : ""})`);
         }
         break;
 

@@ -91,7 +91,8 @@ export default function ProseRenderer({
                   {/* eslint-disable-next-line @next/next/no-img-element */}
                   <img
                     src={meta?.url}
-                    alt={stripInline(meta?.caption || "") || "Article photograph"}
+                    // The caption is read out by itself, so it must not be repeated here
+                    alt={stripInline(meta?.alt || "") || (meta?.caption ? "" : "Article photograph")}
                     className="w-full h-auto object-cover max-h-[550px]"
                   />
                 </div>

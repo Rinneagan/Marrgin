@@ -312,55 +312,68 @@ export default function Home() {
 
           {leadPiece ? (
             <Link href={`/read/${leadPiece.id}`} className="group block">
-              <article className="rounded-3xl border border-gray-200/80 dark:border-gray-800/80 bg-white/60 dark:bg-neutral-950/40 backdrop-blur-xl p-8 sm:p-12 lg:p-16 hover:border-amber-500/40 dark:hover:border-amber-500/30 transition-all shadow-[0_8px_30px_rgba(0,0,0,0.03)] hover:shadow-xl">
-                {/* Eyebrow / Meta */}
-                <div className="flex flex-wrap items-center gap-3 text-sm font-mono uppercase tracking-widest text-neutral-600 mb-6">
-                  <span className="text-amber-900 dark:text-amber-400 bg-amber-500/10 px-2.5 py-0.5 rounded border border-amber-500/20 font-medium">
-                    {leadPiece.mode || "Investigation"}
-                  </span>
-                  {leadPiece.location && (
-                    <span className="inline-flex items-center gap-1 text-neutral-600 dark:text-neutral-400">
-                      <MapPin size={12} className="text-amber-700 dark:text-amber-400" />
-                      {leadPiece.location}
+              <article className="rounded-3xl border border-gray-200/80 dark:border-gray-800/80 overflow-hidden bg-white/60 dark:bg-neutral-950/40 backdrop-blur-xl hover:border-amber-500/40 dark:hover:border-amber-500/30 transition-all shadow-[0_8px_30px_rgba(0,0,0,0.03)] hover:shadow-xl">
+                {leadPiece.coverImage && (
+                  // eslint-disable-next-line @next/next/no-img-element
+                  <img
+                    src={leadPiece.coverImage}
+                    alt={leadPiece.coverAlt || ""}
+                    loading="lazy"
+                    decoding="async"
+                    onError={(e) => { e.currentTarget.style.display = "none"; }}
+                    className="block w-full aspect-[3/2] sm:aspect-[2/1] object-cover bg-neutral-100 dark:bg-neutral-900"
+                  />
+                )}
+                <div className="p-8 sm:p-12 lg:p-16">
+                  {/* Eyebrow / Meta */}
+                  <div className="flex flex-wrap items-center gap-3 text-sm font-mono uppercase tracking-widest text-neutral-600 mb-6">
+                    <span className="text-amber-900 dark:text-amber-400 bg-amber-500/10 px-2.5 py-0.5 rounded border border-amber-500/20 font-medium">
+                      {leadPiece.mode || "Investigation"}
                     </span>
-                  )}
-                  <span>·</span>
-                  <span>{getLeadReadingTime(leadPiece)}</span>
-                </div>
-
-                {/* Headline */}
-                <h2 className="font-serif text-3xl sm:text-5xl lg:text-6xl text-neutral-900 dark:text-neutral-100 group-hover:text-amber-900 dark:group-hover:text-amber-400 transition-colors leading-[1.1] mb-6 tracking-tight">
-                  {leadPiece.title}
-                </h2>
-
-                {/* Dek / Subtitle */}
-                {leadPiece.subtitle && (
-                  <p className="text-base sm:text-xl text-neutral-600 dark:text-neutral-300 leading-relaxed mb-8 max-w-3xl font-light">
-                    {leadPiece.subtitle}
-                  </p>
-                )}
-
-                {/* Central Question Callout Box */}
-                {leadPiece.centralQuestion && (
-                  <div className="p-6 rounded-2xl bg-amber-50/60 dark:bg-amber-950/20 border border-amber-200/60 dark:border-amber-900/40 mb-8 max-w-2xl">
-                    <div className="flex items-center gap-2 text-sm font-mono tracking-widest text-amber-900 dark:text-amber-400 uppercase mb-2">
-                      <HelpCircle size={13} />
-                      <span>The Question</span>
-                    </div>
-                    <p className="font-serif italic text-lg sm:text-xl text-neutral-900 dark:text-neutral-100 leading-snug">
-                      &ldquo;{leadPiece.centralQuestion}&rdquo;
-                    </p>
+                    {leadPiece.location && (
+                      <span className="inline-flex items-center gap-1 text-neutral-600 dark:text-neutral-400">
+                        <MapPin size={12} className="text-amber-700 dark:text-amber-400" />
+                        {leadPiece.location}
+                      </span>
+                    )}
+                    <span>·</span>
+                    <span>{getLeadReadingTime(leadPiece)}</span>
                   </div>
-                )}
 
-                {/* Footer Byline */}
-                <div className="flex items-center justify-between pt-6 border-t border-gray-200/70 dark:border-gray-800/70 text-sm text-neutral-600">
-                  <span className="font-medium text-neutral-800 dark:text-neutral-200 text-sm">
-                    By {leadPiece.authorName || (leadPiece as any).author || "Marrgin"}
-                  </span>
-                  <span className="inline-flex items-center gap-1.5 text-amber-900 dark:text-amber-400 font-mono tracking-wider uppercase group-hover:translate-x-1 transition-transform">
-                    Read Story <ArrowRight size={13} />
-                  </span>
+                  {/* Headline */}
+                  <h2 className="font-serif text-3xl sm:text-5xl lg:text-6xl text-neutral-900 dark:text-neutral-100 group-hover:text-amber-900 dark:group-hover:text-amber-400 transition-colors leading-[1.1] mb-6 tracking-tight">
+                    {leadPiece.title}
+                  </h2>
+
+                  {/* Dek / Subtitle */}
+                  {leadPiece.subtitle && (
+                    <p className="text-base sm:text-xl text-neutral-600 dark:text-neutral-300 leading-relaxed mb-8 max-w-3xl font-light">
+                      {leadPiece.subtitle}
+                    </p>
+                  )}
+
+                  {/* Central Question Callout Box */}
+                  {leadPiece.centralQuestion && (
+                    <div className="p-6 rounded-2xl bg-amber-50/60 dark:bg-amber-950/20 border border-amber-200/60 dark:border-amber-900/40 mb-8 max-w-2xl">
+                      <div className="flex items-center gap-2 text-sm font-mono tracking-widest text-amber-900 dark:text-amber-400 uppercase mb-2">
+                        <HelpCircle size={13} />
+                        <span>The Question</span>
+                      </div>
+                      <p className="font-serif italic text-lg sm:text-xl text-neutral-900 dark:text-neutral-100 leading-snug">
+                        &ldquo;{leadPiece.centralQuestion}&rdquo;
+                      </p>
+                    </div>
+                  )}
+
+                  {/* Footer Byline */}
+                  <div className="flex items-center justify-between pt-6 border-t border-gray-200/70 dark:border-gray-800/70 text-sm text-neutral-600">
+                    <span className="font-medium text-neutral-800 dark:text-neutral-200 text-sm">
+                      By {leadPiece.authorName || (leadPiece as any).author || "Marrgin"}
+                    </span>
+                    <span className="inline-flex items-center gap-1.5 text-amber-900 dark:text-amber-400 font-mono tracking-wider uppercase group-hover:translate-x-1 transition-transform">
+                      Read Story <ArrowRight size={13} />
+                    </span>
+                  </div>
                 </div>
               </article>
             </Link>

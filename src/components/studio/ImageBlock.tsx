@@ -26,7 +26,7 @@ export function ImageBlock({ block, onChange, onDelete }: ImageBlockProps) {
       meta: {
         url: inputUrl.trim(),
         caption: inputCaption.trim(),
-        alt: inputAlt.trim() || inputCaption.trim() || "Editorial image",
+        alt: inputAlt.trim(),
       },
     });
     setIsEditing(false);
@@ -73,7 +73,7 @@ export function ImageBlock({ block, onChange, onDelete }: ImageBlockProps) {
               </label>
               <input
                 type="text"
-                placeholder="Describe image for screen readers"
+                placeholder="What the picture shows, in different words from the caption"
                 value={inputAlt}
                 onChange={(e) => setInputAlt(e.target.value)}
                 className="w-full text-xs font-sans px-3 py-1.5 rounded border border-neutral-200 dark:border-neutral-700 bg-white dark:bg-neutral-900 text-neutral-800 dark:text-neutral-200 focus:outline-none focus:ring-1 focus:ring-neutral-400 dark:focus:ring-neutral-500"
@@ -122,7 +122,7 @@ export function ImageBlock({ block, onChange, onDelete }: ImageBlockProps) {
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img
           src={url}
-          alt={alt || caption || "Marrgin editorial image"}
+          alt={alt || (caption ? "" : "Marrgin editorial image")}
           className="max-h-[500px] w-auto object-contain mx-auto transition-transform duration-300"
           onError={(e) => {
             // Provide a graceful fallback indicator if image URL is invalid

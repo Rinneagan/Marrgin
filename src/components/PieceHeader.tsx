@@ -59,7 +59,7 @@ export default function PieceHeader({
         <figure className="mb-10">
           <div className="w-full h-[35vh] md:h-[48vh] relative rounded-2xl overflow-hidden shadow-2xl border border-gray-100 dark:border-gray-900">
             {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src={piece.coverImage} alt={piece.coverAlt || piece.title || "Cover"} className="w-full h-full object-cover" />
+            <img src={piece.coverImage} alt={piece.coverAlt || ""} className="w-full h-full object-cover" />
             <CoverFog mode={mode} />
           </div>
           {piece.coverCaption && (

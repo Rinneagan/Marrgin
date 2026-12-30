@@ -39,7 +39,7 @@ export default function PieceCard({ piece, children, className = "" }: PieceCard
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img 
               src={piece.coverImage} 
-              alt={piece.coverAlt || (piece.title ? `${piece.title} cover image` : "Editorial cover photograph")} 
+              alt={piece.coverAlt || ""} 
               loading="lazy"
               decoding="async"
               className="w-full h-auto bg-neutral-100 dark:bg-neutral-900" 
