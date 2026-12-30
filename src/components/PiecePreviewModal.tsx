@@ -5,13 +5,8 @@ import { Piece, EditorialMode } from "@/lib/db";
 import { X, Eye } from "lucide-react";
 import { motion, AnimatePresence } from "framer-motion";
 import PieceHeader from "@/components/PieceHeader";
-import PoemRenderer from "@/components/PoemRenderer";
-import ProseRenderer from "@/components/ProseRenderer";
-import FieldNoteBlocks from "@/components/FieldNoteBlocks";
-import MethodologyDisclosure from "@/components/MethodologyDisclosure";
-import LimitationsDisclosure from "@/components/LimitationsDisclosure";
-import PublicSources from "@/components/PublicSources";
-import DataStoryMetadata from "@/components/DataStoryMetadata";
+import PieceBody from "@/components/PieceBody";
+import { getReadingTime } from "@/lib/readingTime";
 
 interface PiecePreviewModalProps {
   isOpen: boolean;
@@ -27,14 +22,6 @@ export default function PiecePreviewModal({
   if (!isOpen) return null;
 
   const mode: EditorialMode = piece.mode || "poetry";
-
-  const calculateReadingTime = () => {
-    if (piece.readingTimeMinutes && piece.readingTimeMinutes > 0) {
-      return `${piece.readingTimeMinutes} min read`;
-    }
-    const words = (piece.content || "").trim().split(/\s+/).filter(Boolean).length;
-    return `${Math.max(1, Math.ceil(words / 200))} min read`;
-  };
 
   return (
     <AnimatePresence>
@@ -59,75 +46,22 @@ export default function PiecePreviewModal({
             </button>
           </div>
 
+          {mode === "poetry" && piece.dedication && (
+            <p className="px-6 pt-6 text-center text-sm text-neutral-600 dark:text-neutral-400">
+              Readers first see your dedication on its own for a few seconds: <em>{piece.dedication}</em>
+            </p>
+          )}
+
           {/* Reader Article Canvas */}
-          <div className="p-6 sm:p-12 lg:p-16 max-w-[820px] mx-auto">
+          <div className="py-12 px-6 sm:px-10 max-w-[820px] mx-auto">
             {/* Header */}
             <PieceHeader
               piece={piece}
-              readingTimeText={calculateReadingTime()}
+              readingTimeText={getReadingTime(piece)}
             />
 
-            {/* Content Body */}
-            <div className="mt-8 space-y-8">
-              {/* Epigraph (if essay or poetry) */}
-              {piece.epigraph && (
-                <div className="mb-10 italic text-sm text-gray-500 dark:text-gray-400 text-right max-w-sm ml-auto border-r-2 border-gray-200 dark:border-gray-800 pr-4 font-serif">
-                  {piece.epigraph}
-                </div>
-              )}
-
-              {/* Mode-Specific Renderers */}
-              {mode === "poetry" ? (
-                <PoemRenderer content={piece.content || ""} />
-              ) : mode === "field-note" ? (
-                <div className="space-y-8">
-                  <FieldNoteBlocks 
-                    observation={piece.observation} 
-                    finding={piece.finding} 
-                    inference={piece.inference} 
-                    rawContent={piece.content} 
-                  />
-                  {piece.content && <ProseRenderer content={piece.content} mode={mode} />}
-                </div>
-              ) : (
-                <ProseRenderer content={piece.content || ""} mode={mode} />
-              )}
-
-              {/* Data Story Metadata */}
-              {mode === "data-story" && (
-                <DataStoryMetadata 
-                  datasetName={piece.datasetName}
-                  dataSource={piece.dataSource}
-                  dataUnits={piece.dataUnits}
-                  dataTimeframe={piece.dataTimeframe}
-                  dataConfig={piece.dataConfig}
-                />
-              )}
-
-              {/* Public Investigative Disclosures */}
-              {mode === "investigation" && (
-                <div className="pt-8 space-y-6">
-                  {piece.methodology && <MethodologyDisclosure methodology={piece.methodology} />}
-                  {piece.limitations && <LimitationsDisclosure limitations={piece.limitations} />}
-                  {piece.publicSources && piece.publicSources.length > 0 && (
-                    <PublicSources sources={piece.publicSources} />
-                  )}
-                </div>
-              )}
-
-              {/* Footnote (if any) */}
-              {piece.footnote && (
-                <div className="pt-8 border-t border-gray-200 dark:border-gray-800 text-xs font-serif text-neutral-500 italic">
-                  Note: {piece.footnote}
-                </div>
-              )}
-
-              {/* Dedication / Afterword */}
-              {piece.dedication && (
-                <div className="pt-4 text-xs font-serif text-neutral-400 text-center italic">
-                  Dedicated: {piece.dedication}
-                </div>
-              )}
+            <div className="max-w-[760px] mx-auto">
+              <PieceBody piece={piece} />
             </div>
           </div>
         </motion.div>

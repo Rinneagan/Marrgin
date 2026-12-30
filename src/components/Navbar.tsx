@@ -16,7 +16,7 @@ export default function Navbar() {
         </Link>
 
         {/* Editorial Navigation Links */}
-        <div className="hidden md:flex items-center gap-7 text-xs font-sans tracking-wide text-neutral-600 dark:text-neutral-300">
+        <div className="hidden md:flex items-center gap-7 text-sm font-sans tracking-wide text-neutral-600 dark:text-neutral-300">
           <Link href="/explore?mode=writing" className="hover:text-neutral-900 dark:hover:text-white transition-colors">
             Writing
           </Link>
@@ -49,7 +49,7 @@ export default function Navbar() {
             user ? (
               <Link 
                 href="/home" 
-                className="text-xs font-medium bg-neutral-900 text-white dark:bg-neutral-100 dark:text-neutral-900 px-4 py-2 rounded-full hover:bg-neutral-800 dark:hover:bg-neutral-200 transition-all shadow-sm"
+                className="text-sm font-medium bg-neutral-900 text-white dark:bg-neutral-100 dark:text-neutral-900 px-4 py-2 rounded-full hover:bg-neutral-800 dark:hover:bg-neutral-200 transition-all shadow-sm"
               >
                 Go to Feed
               </Link>
@@ -57,13 +57,13 @@ export default function Navbar() {
               <div className="flex items-center gap-3">
                 <Link 
                   href="/login" 
-                  className="text-xs font-medium text-neutral-600 dark:text-neutral-400 hover:text-black dark:hover:text-white transition-colors"
+                  className="text-sm font-medium text-neutral-600 dark:text-neutral-400 hover:text-black dark:hover:text-white transition-colors"
                 >
                   Sign In
                 </Link>
                 <Link 
                   href="/home" 
-                  className="text-xs font-medium bg-neutral-900 text-white dark:bg-neutral-100 dark:text-neutral-900 px-4 py-2 rounded-full hover:bg-neutral-800 dark:hover:bg-neutral-200 transition-all shadow-sm"
+                  className="text-sm font-medium bg-neutral-900 text-white dark:bg-neutral-100 dark:text-neutral-900 px-4 py-2 rounded-full hover:bg-neutral-800 dark:hover:bg-neutral-200 transition-all shadow-sm"
                 >
                   Enter
                 </Link>

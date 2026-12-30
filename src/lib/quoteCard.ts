@@ -1,4 +1,5 @@
 import type { Piece } from "@/lib/db";
+import { getProseSections } from "@/lib/plainText";
 import { AUTHOR_NAME, SITE_HOST } from "@/lib/site";
 
 // A line of a poem, or a sentence of prose. `newBlock` marks the start of a stanza or paragraph.
@@ -34,22 +35,22 @@ export function getPassages(piece: Piece): Passage[] {
     source = [piece.observation, piece.finding, piece.inference].filter(Boolean).join("\n\n") || source;
   }
 
-  return source
-    .replace(/\r\n/g, "\n")
-    .replace(/<\/?fold>/g, "")
-    .split(/\n\s*\n/)
-    .map((block) => block.trim())
-    .filter((block) => block && !/^!\[.*\]\(.*\)$/.test(block) && !/^-{3,}$/.test(block))
-    .flatMap((block) => {
-      if (isPoem) return [block.split("\n")];
-      // Headings label the text around them, so they are not quotable on their own
-      const prose = block
-        .split("\n")
-        .filter((line) => !/^\s*#{1,6}\s/.test(line))
-        .map((line) => line.replace(/^\s*>\s?/, ""))
-        .join(" ");
-      return [splitSentences(prose.replace(/\*\*|__/g, "").replace(/\s+/g, " "))];
-    })
+  const text = source.replace(/<\/?fold>/g, "");
+  const blocks = isPoem
+    ? text
+        .replace(/\r\n/g, "\n")
+        .split(/\n\s*\n/)
+        .map((block) => block.trim().split("\n"))
+    : getProseSections(text)
+        // Headings label the text around them, and a table's cells mean little on their own
+        .filter(({ type }) => type !== "heading2" && type !== "heading3" && type !== "table")
+        .map(({ type, text }) =>
+          type === "bullet-list" || type === "numbered-list"
+            ? text.split("\n")
+            : splitSentences(text.replace(/\s+/g, " ").trim())
+        );
+
+  return blocks
     .flatMap((texts) =>
       texts
         .map((text) => text.trim())

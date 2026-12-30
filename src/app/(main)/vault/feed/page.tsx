@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { getVaultedPoems, Poem } from "@/lib/db";
+import { getPlainText } from "@/lib/plainText";
 import Link from "next/link";
 import { Heart, LockOpen } from "lucide-react";
 import { motion, AnimatePresence } from "framer-motion";
@@ -101,7 +102,7 @@ export default function VaultFeedPage() {
                     <p className="text-xs uppercase tracking-widest text-white/40 mb-6">by {poem.authorName}</p>
                     
                     <p className="font-poem text-xl text-white/70 line-clamp-4 mb-6 leading-loose italic">
-                      {poem.content}
+                      {getPlainText(poem)}
                     </p>
                     
                     <div className="flex items-center justify-between text-xs font-medium text-white/30 uppercase tracking-widest mt-auto">

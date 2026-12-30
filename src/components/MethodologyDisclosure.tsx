@@ -11,7 +11,7 @@ export default function MethodologyDisclosure({ methodology }: MethodologyDisclo
   return (
     <section className="my-14 pt-8 border-t border-gray-200 dark:border-gray-800 font-sans">
       <div className="bg-white/[0.02] dark:bg-white/[0.01] border border-gray-200/80 dark:border-gray-800/80 rounded-2xl p-6 md:p-8">
-        <div className="flex items-center gap-2.5 text-xs font-mono uppercase tracking-widest text-accent mb-3">
+        <div className="flex items-center gap-2.5 text-sm font-mono uppercase tracking-widest text-accent mb-3">
           <ShieldCheck size={16} className="text-accent" />
           <span>How We Reported This</span>
         </div>

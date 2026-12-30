@@ -71,20 +71,20 @@ export default function HomeFeed() {
           <h1 className="font-serif text-3xl sm:text-4xl text-neutral-900 dark:text-neutral-100">
             Your Feed
           </h1>
-          <p className="text-xs text-neutral-500 dark:text-neutral-400 mt-1 font-serif italic">
+          <p className="text-sm text-neutral-600 dark:text-neutral-400 mt-1 font-serif italic">
             Reading, reporting, and observation.
           </p>
         </div>
 
         {/* Explore · Following Switcher (Subtle dot indicator) */}
         {user && (
-          <div className="flex items-center gap-2 text-xs font-sans">
+          <div className="flex items-center gap-2 text-sm font-sans">
             <button 
               onClick={() => setFeedType("global")}
               className={`transition-colors relative py-1 ${
                 feedType === "global" 
                   ? "text-neutral-900 dark:text-neutral-100 font-semibold" 
-                  : "text-neutral-400 hover:text-neutral-700 dark:hover:text-neutral-300"
+                  : "text-neutral-600 hover:text-neutral-700 dark:hover:text-neutral-300"
               }`}
             >
               Explore
@@ -101,7 +101,7 @@ export default function HomeFeed() {
               className={`transition-colors relative py-1 ${
                 feedType === "following" 
                   ? "text-neutral-900 dark:text-neutral-100 font-semibold" 
-                  : "text-neutral-400 hover:text-neutral-700 dark:hover:text-neutral-300"
+                  : "text-neutral-600 hover:text-neutral-700 dark:hover:text-neutral-300"
               }`}
             >
               Following
@@ -117,7 +117,7 @@ export default function HomeFeed() {
       </div>
 
       {/* Understated Mode Filter Bar (Small typography, hairline indicator) */}
-      <nav className="flex items-center gap-6 sm:gap-8 overflow-x-auto pb-3 mb-8 text-xs sm:text-sm font-sans no-scrollbar">
+      <nav className="flex items-center gap-6 sm:gap-8 overflow-x-auto pb-3 mb-8 text-sm font-sans no-scrollbar">
         {filterTabs.map(tab => {
           const isActive = activeGroup === tab.id;
           return (
@@ -127,7 +127,7 @@ export default function HomeFeed() {
               className={`relative py-1.5 whitespace-nowrap transition-colors tracking-wide ${
                 isActive 
                   ? "text-neutral-900 dark:text-neutral-100 font-medium" 
-                  : "text-neutral-400 hover:text-neutral-700 dark:hover:text-neutral-300"
+                  : "text-neutral-600 hover:text-neutral-700 dark:hover:text-neutral-300"
               }`}
             >
               <span>{tab.label}</span>
@@ -147,7 +147,7 @@ export default function HomeFeed() {
       {loading ? (
         <div className="flex flex-col justify-center items-center h-48 gap-3">
           <div className="w-5 h-5 border-2 border-neutral-300 dark:border-neutral-700 border-t-neutral-900 dark:border-t-neutral-100 rounded-full animate-spin"></div>
-          <span className="text-xs text-neutral-400 tracking-wider font-mono uppercase">Retrieving Feed</span>
+          <span className="text-sm text-neutral-600 tracking-wider font-mono uppercase">Retrieving Feed</span>
         </div>
       ) : pieces.length === 0 ? (
         <div className="flex flex-col items-center justify-center py-20 px-6 text-center border border-dashed border-gray-200 dark:border-gray-800 rounded-2xl bg-neutral-50/40 dark:bg-neutral-950/20">
@@ -156,7 +156,7 @@ export default function HomeFeed() {
               ? "You aren't following anyone who has published in this section yet." 
               : `No ${activeGroup === "all" ? "pieces" : activeGroup} published yet.`}
           </p>
-          <p className="text-xs text-neutral-400 max-w-sm mb-6">
+          <p className="text-sm text-neutral-600 max-w-sm mb-6">
             {feedType === "following" 
               ? "Switch to the global feed to discover new reporting and writing." 
               : "Check back as new field notes, investigations, and essays are published."}
@@ -164,7 +164,7 @@ export default function HomeFeed() {
           {feedType === "following" && (
             <button 
               onClick={() => setFeedType("global")} 
-              className="text-xs font-mono uppercase tracking-widest text-amber-900 dark:text-amber-400 hover:underline"
+              className="text-sm font-mono uppercase tracking-widest text-amber-900 dark:text-amber-400 hover:underline"
             >
               Explore Global Feed
             </button>
@@ -172,7 +172,7 @@ export default function HomeFeed() {
           {isAdmin && feedType === "global" && (
             <Link 
               href="/write" 
-              className="mt-2 text-xs font-medium bg-neutral-900 text-white dark:bg-neutral-100 dark:text-neutral-900 px-5 py-2 rounded-full hover:opacity-90 transition-opacity"
+              className="mt-2 text-sm font-medium bg-neutral-900 text-white dark:bg-neutral-100 dark:text-neutral-900 px-5 py-2 rounded-full hover:opacity-90 transition-opacity"
             >
               Publish a new piece
             </Link>
@@ -196,7 +196,7 @@ export default function HomeFeed() {
       {/* Mobile-only Extras */}
       {topics.length > 0 && <div className="md:hidden mt-14 pt-8 border-t border-gray-200/70 dark:border-gray-800/70 space-y-6">
         <div>
-          <h3 className="text-xs font-mono tracking-widest uppercase text-neutral-400 mb-3">
+          <h3 className="text-sm font-mono tracking-widest uppercase text-neutral-600 mb-3">
             Topics & Desks
           </h3>
           <div className="flex flex-wrap gap-1.5">
@@ -204,7 +204,7 @@ export default function HomeFeed() {
               <Link
                 key={tag}
                 href={`/explore?tag=${encodeURIComponent(tag)}`}
-                className="text-xs bg-neutral-100 dark:bg-neutral-900 border border-transparent hover:border-amber-500/30 px-3 py-1 rounded-full text-neutral-700 dark:text-neutral-300 hover:text-amber-900 dark:hover:text-amber-400 transition-colors"
+                className="text-sm bg-neutral-100 dark:bg-neutral-900 border border-transparent hover:border-amber-500/30 px-3 py-1 rounded-full text-neutral-700 dark:text-neutral-300 hover:text-amber-900 dark:hover:text-amber-400 transition-colors"
               >
                 {tag}
               </Link>

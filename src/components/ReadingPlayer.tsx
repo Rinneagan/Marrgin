@@ -89,7 +89,7 @@ export default function ReadingPlayer({ src, seconds, label }: ReadingPlayerProp
           <span className="font-serif text-base text-gray-900 dark:text-gray-100" aria-live="polite">
             {hasFailed ? "The reading didn't load. Tap play to try again." : label}
           </span>
-          <span className="font-sans text-xs text-gray-500 tabular-nums shrink-0">
+          <span className="font-sans text-sm text-gray-600 tabular-nums shrink-0">
             {position > 0 ? `${formatTime(position)} / ` : ""}
             {formatTime(seconds)}
           </span>

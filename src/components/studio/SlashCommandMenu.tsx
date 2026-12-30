@@ -11,7 +11,8 @@ import {
   ListOrdered, 
   Minus, 
   Image as ImageIcon, 
-  FileText 
+  FileText,
+  Table
 } from "lucide-react";
 
 export interface SlashCommandOption {
@@ -91,6 +92,12 @@ export const SLASH_COMMANDS: SlashCommandOption[] = [
     description: "Editorial photography, charts, or maps",
     icon: ImageIcon,
     shortcut: "![]",
+  },
+  {
+    type: "table",
+    label: "Table",
+    description: "Rows and columns of figures or facts",
+    icon: Table,
   },
 ];
 

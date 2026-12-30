@@ -1,9 +1,11 @@
 import React from "react";
 import Link from "next/link";
+import CoverFog from "@/components/CoverFog";
 import FollowButton from "@/components/FollowButton";
 import BookmarkButton from "@/components/BookmarkButton";
 import LikeButton from "@/components/LikeButton";
 import ShareButton from "@/components/ShareButton";
+import InlineText from "@/components/InlineText";
 import ReadingPlayer from "@/components/ReadingPlayer";
 import { ListPlus, MapPin, Calendar, HelpCircle, Clock } from "lucide-react";
 import { Piece, EditorialMode } from "@/lib/db";
@@ -23,17 +25,18 @@ export default function PieceHeader({
 }: PieceHeaderProps) {
   const mode: EditorialMode = piece.mode || "poetry";
 
-  const formattedCreatedDate = piece.createdAt?.toDate
-    ? piece.createdAt.toDate().toLocaleDateString("en-US", { year: "numeric", month: "long", day: "numeric" })
-    : piece.createdAt
-    ? new Date(piece.createdAt).toLocaleDateString("en-US", { year: "numeric", month: "long", day: "numeric" })
-    : null;
+  const formatDate = (value: any): string | null => {
+    if (!value) return null;
+    // A date typed as a day only, such as 2026-09-11, must not shift with the reader's time zone
+    const timeZone = typeof value === "string" && /^\d{4}-\d{2}-\d{2}$/.test(value) ? "UTC" : undefined;
+    const date = value.toDate ? value.toDate() : new Date(value);
+    return date.toLocaleDateString("en-US", { year: "numeric", month: "long", day: "numeric", timeZone });
+  };
 
-  const formattedUpdatedDate = piece.updatedAt?.toDate
-    ? piece.updatedAt.toDate().toLocaleDateString("en-US", { year: "numeric", month: "long", day: "numeric" })
-    : piece.updatedAt
-    ? new Date(piece.updatedAt).toLocaleDateString("en-US", { year: "numeric", month: "long", day: "numeric" })
-    : null;
+  const formattedCreatedDate = formatDate(piece.createdAt);
+  const formattedUpdatedDate = formatDate(piece.updatedAt);
+  // Every piece is stamped with an observation date, but only a field note is about one
+  const shownDate = (mode === "field-note" && formatDate(piece.dateObserved)) || formattedCreatedDate;
 
   const showUpdated = formattedUpdatedDate && formattedCreatedDate && formattedUpdatedDate !== formattedCreatedDate;
 
@@ -45,7 +48,7 @@ export default function PieceHeader({
       {/* Optional Editorial Mode Tag */}
       {mode !== "poetry" && (
         <div className="mb-4">
-          <span className="text-[11px] font-mono uppercase tracking-widest px-3 py-1 rounded-full bg-white/[0.04] border border-gray-200 dark:border-gray-800 text-gray-500 dark:text-gray-400">
+          <span className="text-[13px] font-mono uppercase tracking-widest px-3 py-1 rounded-full bg-white/[0.04] border border-gray-200 dark:border-gray-800 text-gray-600 dark:text-gray-400">
             {mode.replace("-", " ")}
           </span>
         </div>
@@ -53,11 +56,18 @@ export default function PieceHeader({
 
       {/* Cover Image if present */}
       {piece.coverImage && (
-        <div className="w-full h-[35vh] md:h-[48vh] relative mb-10 rounded-2xl overflow-hidden shadow-2xl border border-gray-100 dark:border-gray-900">
-          {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src={piece.coverImage} alt={piece.title || "Cover"} className="w-full h-full object-cover" />
-          <div className="absolute inset-0 bg-gradient-to-t from-[#fdfbf7] dark:from-[#0a0a0a] via-transparent to-transparent" />
-        </div>
+        <figure className="mb-10">
+          <div className="w-full h-[35vh] md:h-[48vh] relative rounded-2xl overflow-hidden shadow-2xl border border-gray-100 dark:border-gray-900">
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img src={piece.coverImage} alt={piece.coverAlt || piece.title || "Cover"} className="w-full h-full object-cover" />
+            <CoverFog mode={mode} />
+          </div>
+          {piece.coverCaption && (
+            <figcaption className="text-center font-sans text-sm text-gray-600 dark:text-gray-400 mt-2.5 italic">
+              <InlineText text={piece.coverCaption} />
+            </figcaption>
+          )}
+        </figure>
       )}
 
       {/* Title */}
@@ -101,30 +111,30 @@ export default function PieceHeader({
       )}
 
       {/* Secondary Metadata Row (Date, Updated, Location, Reading Time, Anthology) */}
-      <div className="mt-6 pt-4 border-t border-dashed border-gray-100 dark:border-gray-900 flex flex-wrap items-center justify-between gap-4 font-sans text-xs text-gray-400 uppercase tracking-widest">
+      <div className="mt-6 pt-4 border-t border-dashed border-gray-100 dark:border-gray-900 flex flex-wrap items-center justify-between gap-4 font-sans text-sm text-gray-600 uppercase tracking-widest">
         <div className="flex flex-wrap items-center gap-4">
-          {formattedCreatedDate && (
+          {shownDate && (
             <span className="flex items-center gap-1.5">
-              <Calendar size={13} className="text-gray-400" />
-              {formattedCreatedDate}
+              <Calendar size={13} className="text-gray-600" />
+              {shownDate}
             </span>
           )}
 
           {showUpdated && (
-            <span className="text-gray-500 font-normal lowercase">
+            <span className="text-gray-600 font-normal lowercase">
               (updated {formattedUpdatedDate})
             </span>
           )}
 
-          {(piece.location || piece.dateObserved) && (
-            <span className="flex items-center gap-1.5 text-gray-400">
+          {piece.location?.trim() && (
+            <span className="flex items-center gap-1.5 text-gray-600">
               <MapPin size={13} className="text-accent" />
-              {[piece.location, piece.dateObserved].filter(Boolean).join(" • ")}
+              {piece.location.trim()}
             </span>
           )}
 
           {readingTimeText && (
-            <span className="flex items-center gap-1.5 text-gray-400">
+            <span className="flex items-center gap-1.5 text-gray-600">
               <Clock size={13} />
               {readingTimeText}
             </span>
@@ -133,17 +143,17 @@ export default function PieceHeader({
 
         <button
           onClick={onSaveToPlaylist}
-          className="flex items-center gap-1.5 px-3 py-1.5 rounded-full transition-all bg-white/40 dark:bg-black/20 border border-gray-200 dark:border-gray-800 text-gray-500 hover:text-black dark:hover:text-white hover:border-accent"
+          className="flex items-center gap-1.5 px-3 py-1.5 rounded-full transition-all bg-white/40 dark:bg-black/20 border border-gray-200 dark:border-gray-800 text-gray-600 hover:text-black dark:hover:text-white hover:border-accent"
         >
           <ListPlus size={14} />
-          <span className="text-[11px] font-medium font-sans">Save to Anthology</span>
+          <span className="text-[13px] font-medium font-sans">Save to Anthology</span>
         </button>
       </div>
 
       {/* Prominently Featured: THE QUESTION (Investigation Mode or Data Story Mode) */}
       {(mode === "investigation" || mode === "data-story") && piece.centralQuestion && (
         <div className="mt-8 p-6 md:p-8 rounded-2xl bg-white/[0.03] dark:bg-white/[0.02] border border-accent/40 dark:border-accent/30 shadow-sm relative overflow-hidden">
-          <div className="flex items-center gap-2 text-xs font-mono uppercase tracking-widest text-accent font-semibold mb-2">
+          <div className="flex items-center gap-2 text-sm font-mono uppercase tracking-widest text-accent font-semibold mb-2">
             <HelpCircle size={15} />
             <span>The Reporting Question</span>
           </div>

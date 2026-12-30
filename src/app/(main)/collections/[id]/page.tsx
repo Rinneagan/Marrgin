@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import { useParams, useRouter } from "next/navigation";
 import { getCollectionById, getPoemById, Collection, Poem } from "@/lib/db";
 import { useAuth } from "@/context/AuthContext";
+import { getPlainText } from "@/lib/plainText";
 import Link from "next/link";
 import { ArrowLeft, Share, Lock, Heart } from "lucide-react";
 import { motion } from "framer-motion";
@@ -82,11 +83,11 @@ export default function CollectionDetailPage() {
               <div>
                 <div className="flex items-center gap-3 mb-4">
                   {!collection.isPublic && (
-                    <span className="flex items-center gap-1 text-xs font-medium bg-black/50 backdrop-blur-md text-white px-3 py-1 rounded-full uppercase tracking-wider">
+                    <span className="flex items-center gap-1 text-sm font-medium bg-black/50 backdrop-blur-md text-white px-3 py-1 rounded-full uppercase tracking-wider">
                       <Lock size={12} /> Private
                     </span>
                   )}
-                  <span className="text-xs font-medium bg-white/20 backdrop-blur-md text-white px-3 py-1 rounded-full uppercase tracking-wider">
+                  <span className="text-sm font-medium bg-white/20 backdrop-blur-md text-white px-3 py-1 rounded-full uppercase tracking-wider">
                     {poems.length} {poems.length === 1 ? "Piece" : "Pieces"}
                   </span>
                 </div>
@@ -139,21 +140,21 @@ export default function CollectionDetailPage() {
                     </div>
                     <div className="flex-1">
                       <div className="flex items-center gap-2 mb-2">
-                        <span className="text-[10px] font-mono uppercase tracking-widest text-amber-900 dark:text-amber-400 bg-amber-500/10 px-2 py-0.5 rounded border border-amber-500/20">
+                        <span className="text-[13px] font-mono uppercase tracking-widest text-amber-900 dark:text-amber-400 bg-amber-500/10 px-2 py-0.5 rounded border border-amber-500/20">
                           {piece.mode || "Poetry"}
                         </span>
                         {piece.location && (
-                          <span className="text-[11px] text-neutral-400">· {piece.location}</span>
+                          <span className="text-[13px] text-neutral-600">· {piece.location}</span>
                         )}
                       </div>
                       <h3 className="font-serif text-2xl mb-1 text-neutral-900 dark:text-neutral-100 group-hover:text-amber-900 dark:group-hover:text-amber-400 transition-colors">
                         {piece.title}
                       </h3>
-                      <p className="text-xs text-neutral-500 uppercase tracking-widest mb-2">
+                      <p className="text-sm text-neutral-600 uppercase tracking-widest mb-2">
                         By {piece.authorName || "Marrgin"}
                       </p>
                       <p className="text-sm text-neutral-600 dark:text-neutral-400 line-clamp-2 leading-relaxed">
-                        {piece.subtitle || piece.centralQuestion || piece.content?.replace(/<[^>]+>/g, '').substring(0, 150) + "..."}
+                        {piece.subtitle || piece.centralQuestion || getPlainText(piece).replace(/<[^>]+>/g, '').substring(0, 150) + "..."}
                       </p>
                     </div>
                   </div>

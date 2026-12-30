@@ -1,3 +1,5 @@
+import { getProseSections } from "./plainText";
+
 type Shareable = {
   title?: string;
   subtitle?: string;
@@ -14,8 +16,13 @@ export function getShareSummary(piece: Shareable): string {
   const written = piece.summary?.trim() || piece.subtitle?.trim();
   if (written) return written;
 
+  // Poems keep their line breaks as slashes
+  const isPoem = !piece.mode || piece.mode === "poetry";
+  const content = piece.content || "";
+  const source = isPoem ? content : getProseSections(content).map(({ text }) => text).join("\n");
+
   const title = piece.title?.trim().toLowerCase();
-  const lines = (piece.content || "")
+  const lines = source
     .replace(/!\[[^\]]*\]\([^)]*\)/g, "")
     .replace(/\[([^\]]+)\]\([^)]*\)/g, "$1")
     .replace(/<[^>]+>/g, "")
@@ -24,8 +31,6 @@ export function getShareSummary(piece: Shareable): string {
     .filter(Boolean);
   if (lines[0]?.toLowerCase() === title) lines.shift();
 
-  // Poems keep their line breaks as slashes
-  const isPoem = !piece.mode || piece.mode === "poetry";
   const text = lines.join(isPoem ? " / " : " ").replace(/\s+/g, " ");
   if (text.length <= MAX_SUMMARY) return text;
   return text.slice(0, text.lastIndexOf(" ", MAX_SUMMARY)).replace(/[\s/,;:.]+$/, "") + "…";
