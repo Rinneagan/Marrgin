@@ -713,16 +713,14 @@ export const checkIsBookmarked = async (userId: string, poemId: string) => {
   return snapshot.exists();
 };
 
-export const getBookmarkedPoems = async (userId: string) => {
+// Newest saved first. Pieces taken down since they were saved are left out.
+export const getBookmarkedPieces = async (userId: string): Promise<Piece[]> => {
   const bookmarksRef = collection(db, "users", userId, "bookmarks");
-  const snapshot = await getDocs(bookmarksRef);
-  const poemIds = snapshot.docs.map(doc => doc.id);
-  
-  if (poemIds.length === 0) return [];
-  
-  // Since we can't do an 'in' query with more than 10 items easily, or we might want to just fetch them individually for simplicity in a small app
-  const poems = await Promise.all(poemIds.map(id => getPoemById(id)));
-  return poems.filter(p => p !== null) as Poem[];
+  const snapshot = await getDocs(query(bookmarksRef, orderBy("createdAt", "desc")));
+  const pieces = await Promise.all(snapshot.docs.map(bookmark => getPoemById(bookmark.id)));
+  return pieces.filter((piece): piece is Piece =>
+    piece !== null && !piece.isVaulted && (!piece.status || piece.status === "published")
+  );
 };
 
 // Removed duplicate follow logic

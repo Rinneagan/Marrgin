@@ -21,7 +21,7 @@ export default function BookmarkButton({ poemId }: { poemId: string }) {
     e.stopPropagation();
     
     if (!user) {
-      alert("Please log in to save poems to your collection.");
+      alert("Please sign in to save this piece. You'll find it on your Saved page.");
       return;
     }
 
@@ -45,7 +45,7 @@ export default function BookmarkButton({ poemId }: { poemId: string }) {
           ? "bg-accent/10 text-accent" 
           : "text-gray-600 hover:bg-gray-100 hover:text-gray-600"
       } ${isAnimating ? "scale-110" : "scale-100"}`}
-      title={isBookmarked ? "Remove from Collections" : "Save to Collection"}
+      title={isBookmarked ? "Remove from Saved" : "Save for later"}
     >
       {isBookmarked ? (
         <BookmarkCheck size={22} strokeWidth={1.5} className="fill-accent/20" />
