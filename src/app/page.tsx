@@ -55,7 +55,7 @@ function NewestPiece({ piece }: { piece: Piece }) {
         />
       )}
       <div className="min-w-0 flex-1 md:self-center">
-        <p className="text-sm text-neutral-600 dark:text-neutral-400">
+        <p className="text-sm md:mb-1.5 text-neutral-600 dark:text-neutral-400">
           Newest {isPoem ? "poem" : "piece"}
         </p>
         <h3 className="font-serif text-2xl sm:text-3xl md:text-5xl text-neutral-900 dark:text-neutral-100 group-hover:text-amber-900 dark:group-hover:text-amber-400 transition-colors leading-tight mb-2 md:mb-4">
@@ -493,22 +493,12 @@ export default function Home() {
         </section>
 
         {/* ------------------------------------------------------------- */}
-        {/* 6. EDITORIAL STATEMENT — WHY MARRGIN?                         */}
+        {/* 6. CLOSING LINE AND ARCHIVE LINK                              */}
         {/* ------------------------------------------------------------- */}
         <section className="max-w-4xl mx-auto px-6 sm:px-8 py-20 relative z-10 text-center">
-          <div className="w-10 h-0.5 bg-amber-800/40 dark:bg-amber-400/40 mx-auto mb-10 rounded-full" />
-          
-          <h2 className="font-serif text-3xl sm:text-5xl text-neutral-900 dark:text-neutral-100 mb-8 leading-tight max-w-3xl mx-auto">
-            We observe. We question. We document.
+          <h2 className="font-serif text-3xl sm:text-5xl text-neutral-900 dark:text-neutral-100 mb-10 leading-tight [text-wrap:balance]">
+            I had to write it somewhere.
           </h2>
-
-          <p className="font-serif italic text-lg sm:text-2xl text-neutral-700 dark:text-neutral-300 mb-8 max-w-2xl mx-auto leading-relaxed">
-            &ldquo;Marrgin is not a corporate media brand or an NGO portal. It is one coherent publication with multiple modes of thinking, grounded in Ghanaian reality.&rdquo;
-          </p>
-
-          <p className="text-sm text-neutral-600 dark:text-neutral-400 max-w-xl mx-auto mb-12 leading-relaxed font-sans">
-            Built around primary reporting, credible documents, lyrical literature, and transparent data. Beautiful writing, but precise claims.
-          </p>
 
           <Link
             href="/explore"
@@ -527,7 +517,7 @@ export default function Home() {
         {/* 7. FOOTER                                                     */}
         {/* ------------------------------------------------------------- */}
         <footer className="border-t border-gray-200/70 dark:border-gray-800/70 py-12 px-6 sm:px-8 text-center text-sm text-neutral-600 font-mono tracking-widest relative z-10">
-          <p>© {new Date().getFullYear()} MARRGIN · ACCRA, GHANA</p>
+          <p>© {new Date().getFullYear()} MARRGIN · KUMASI, GHANA</p>
           <div className="flex items-center justify-center gap-4 mt-3 text-[13px] font-mono tracking-wider">
             <Link href="/privacy" className="hover:text-neutral-800 dark:hover:text-neutral-200 transition-colors">
               Privacy Policy

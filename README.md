@@ -49,4 +49,4 @@ Open [http://localhost:3000](http://localhost:3000) with your browser to see the
 
 ## Design Philosophy
 
-Marrgin believes that the container of the poem should be as beautiful as the words within it. We avoid generic, flat layouts in favor of curated typography (Cormorant Garamond), subtle micro-animations, and layouts that feel alive and responsive to the reader's presence.
+Marrgin believes that the container of the poem should be as beautiful as the words within it. We avoid generic, flat layouts in favor of curated typography (Flamenco), subtle micro-animations, and layouts that feel alive and responsive to the reader's presence.

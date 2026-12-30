@@ -398,7 +398,7 @@ export function BlockCanvas({ blocks, mode, onChange, readOnly = false, fontSize
           blockStyles += "font-serif text-lg leading-relaxed text-neutral-800 dark:text-neutral-200 pl-4";
           placeholder = "List items (one per line)...";
         } else if (mode === "poetry" || block.type === "poetry-stanza") {
-          // Poetry stanza: Cormorant Garamond, generous line-height, quiet elegance
+          // Poetry stanza: Flamenco, generous line-height, quiet elegance
           const poetrySizeClass = 
             fontSize === "small" ? "text-lg md:text-xl leading-[1.85]" :
             fontSize === "large" ? "text-2xl md:text-3xl leading-[2.3]" :

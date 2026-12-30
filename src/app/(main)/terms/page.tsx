@@ -24,7 +24,7 @@ export default function TermsPage() {
           &ldquo;The compact between writer, reader, and publication.&rdquo;
         </p>
         <p className="text-sm text-neutral-600 font-mono mt-4 uppercase tracking-widest">
-          Effective Date: September 2026 · Accra, Ghana
+          Effective Date: September 2026 · Kumasi, Ghana
         </p>
       </div>
 

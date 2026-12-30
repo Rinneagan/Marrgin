@@ -43,7 +43,7 @@ export default function NotFound() {
 
       <div className="mt-20 pt-8 border-t border-gray-200/50 dark:border-gray-800/50 max-w-xs mx-auto">
         <p className="text-[13px] text-neutral-600 font-mono tracking-widest">
-          MARRGIN · ACCRA, GHANA
+          MARRGIN · KUMASI, GHANA
         </p>
       </div>
     </div>

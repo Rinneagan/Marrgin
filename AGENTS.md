@@ -52,7 +52,7 @@ Marrgin IS:
 ## Authorship & AI Boundaries
 - Never invent experiences ("I visited...", "I interviewed...").
 - Never fabricate quotes, sources, statistics, or documents.
-- Keep the UI/UX aesthetic, dark/editorial palette, and Cormorant Garamond typography ("font locked in").
+- Keep the UI/UX aesthetic, dark/editorial palette, and Flamenco typography ("font locked in").
 
 ---
 

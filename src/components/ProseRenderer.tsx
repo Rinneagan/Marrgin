@@ -42,7 +42,7 @@ export default function ProseRenderer({
             return (
               <h3
                 key={idx}
-                className="font-serif text-xl md:text-2xl font-semibold text-gray-900 dark:text-gray-100 mt-10 mb-4 tracking-tight"
+                className="font-serif text-xl md:text-2xl font-semibold text-gray-900 dark:text-gray-100 mt-10 mb-4"
               >
                 <InlineText text={text} />
               </h3>
@@ -52,7 +52,7 @@ export default function ProseRenderer({
             return (
               <h2
                 key={idx}
-                className="font-serif text-2xl md:text-3xl font-semibold text-gray-900 dark:text-gray-100 mt-14 mb-5 tracking-tight border-b border-gray-100 dark:border-gray-900 pb-2"
+                className="font-serif text-2xl md:text-3xl font-semibold text-gray-900 dark:text-gray-100 mt-14 mb-5 border-b border-gray-100 dark:border-gray-900 pb-2"
               >
                 <InlineText text={text} />
               </h2>
