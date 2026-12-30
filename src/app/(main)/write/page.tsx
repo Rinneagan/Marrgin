@@ -90,6 +90,8 @@ function WritingDeskContent() {
   const [scheduledAt, setScheduledAt] = useState<string | null>(null);
   const [publishedAt, setPublishedAt] = useState<any>(null);
   const [loadedPiece, setLoadedPiece] = useState<Piece | null>(null);
+  const [hasLoadFailed, setHasLoadFailed] = useState(false);
+  const [loadAttempt, setLoadAttempt] = useState(0);
   const [title, setTitle] = useState("");
   const [subtitle, setSubtitle] = useState("");
   const [content, setContent] = useState("");
@@ -192,8 +194,14 @@ function WritingDeskContent() {
     if (!activePieceId) return;
 
     let isMounted = true;
+    setLoadedPiece(null);
+    setHasLoadFailed(false);
     getPoemById(activePieceId, true).then((piece) => {
-      if (!isMounted || !piece) return;
+      if (!isMounted) return;
+      if (!piece) {
+        setHasLoadFailed(true);
+        return;
+      }
       const pieceMode = piece.mode || "poetry";
       const rawContent = piece.content || "";
 
@@ -231,12 +239,15 @@ function WritingDeskContent() {
       setFontSize((piece as any).fontSize || "medium");
       setSaveStatus("saved");
       hasPendingChangesRef.current = false;
+    }).catch((err) => {
+      console.error("Failed to load the piece:", err);
+      if (isMounted) setHasLoadFailed(true);
     });
 
     return () => {
       isMounted = false;
     };
-  }, [activePieceId]);
+  }, [activePieceId, loadAttempt]);
 
   // Construct current Piece object snapshot
   const getCurrentPieceSnapshot = useCallback((): Partial<Piece> => {
@@ -283,15 +294,20 @@ function WritingDeskContent() {
     datasetName, dataSource, dataUnits, dataTimeframe, user, userDisplayName, isFeatured, chapter, fontSize
   ]);
 
-  // Core Persistent Save Implementation
+  // The fields on screen belong to the last piece that loaded, which may not be the one being opened
+  const isPieceLoaded = Boolean(activePieceId) && loadedPiece?.id === activePieceId;
+
+  // Core Persistent Save Implementation. Resolves to whether the piece was saved.
   const performSave = useCallback(async (
     customStatus?: "draft" | "published" | "archived" | "scheduled",
     customScheduledAt?: string
-  ) => {
-    if (!activePieceId || !user) return;
+  ): Promise<boolean> => {
+    if (!activePieceId || !user || !isPieceLoaded) return false;
     setSaveStatus("saving");
     const changesAtStart = changeCountRef.current;
     try {
+      // Without a connection a save waits forever instead of failing
+      if (!navigator.onLine) throw new Error("No internet connection");
       const snapshot = getCurrentPieceSnapshot();
       if (customStatus) {
         snapshot.status = customStatus;
@@ -316,17 +332,19 @@ function WritingDeskContent() {
       if (customScheduledAt !== undefined) {
         setScheduledAt(customScheduledAt);
       }
+      return true;
     } catch (err) {
       console.error("Autosave failed:", err);
       setSaveStatus("error");
+      return false;
     }
-  }, [activePieceId, user, getCurrentPieceSnapshot]);
+  }, [activePieceId, user, isPieceLoaded, getCurrentPieceSnapshot]);
 
   // The save to run when the autosave timer ends. It is refreshed on every render so it includes the
   // latest change, but stays with the piece that was edited if another one is opened meanwhile.
   const latestSaveRef = useRef(performSave);
   useEffect(() => {
-    if (!pendingPieceIdRef.current || pendingPieceIdRef.current === activePieceId) {
+    if (isPieceLoaded && (!pendingPieceIdRef.current || pendingPieceIdRef.current === activePieceId)) {
       latestSaveRef.current = performSave;
     }
   });
@@ -366,6 +384,15 @@ function WritingDeskContent() {
     };
     window.addEventListener("beforeunload", handleBeforeUnload);
     return () => window.removeEventListener("beforeunload", handleBeforeUnload);
+  }, []);
+
+  // Save what was written offline as soon as the connection is back
+  useEffect(() => {
+    const handleOnline = () => {
+      if (hasPendingChangesRef.current) latestSaveRef.current();
+    };
+    window.addEventListener("online", handleOnline);
+    return () => window.removeEventListener("online", handleOnline);
   }, []);
 
   // Global Keyboard Shortcuts
@@ -410,8 +437,10 @@ function WritingDeskContent() {
       clearTimeout(autosaveTimeoutRef.current);
     }
     if (hasPendingChangesRef.current) {
-      setSaveStatus("saving");
-      await performSave();
+      const isSaved = await performSave();
+      if (!isSaved && !confirm("Your last changes could not be saved. Leave anyway and lose them?")) return;
+      hasPendingChangesRef.current = false;
+      pendingPieceIdRef.current = null;
     }
     setActivePieceId(null);
     setIsZenMode(false);
@@ -488,8 +517,20 @@ function WritingDeskContent() {
       return;
     }
 
+    const isSaved = options?.scheduledAt
+      ? await performSave("scheduled", options.scheduledAt)
+      : await performSave("published");
+    if (!isSaved) {
+      setIsPublishModalOpen(false);
+      showToast(
+        "The piece could not be saved, so nothing was published. Your writing is still on this page. Check your connection and try again.",
+        "error",
+        "Not Published"
+      );
+      return;
+    }
+
     if (options?.scheduledAt) {
-      await performSave("scheduled", options.scheduledAt);
       setIsPublishModalOpen(false);
       refreshDeskData();
       showToast(
@@ -498,7 +539,6 @@ function WritingDeskContent() {
         "Piece Scheduled"
       );
     } else {
-      await performSave("published");
       setIsPublishModalOpen(false);
       refreshDeskData();
       fireCelebratoryConfetti();
@@ -549,6 +589,29 @@ function WritingDeskContent() {
           <PiecePreviewModal isOpen onClose={() => setDeskPreviewPiece(null)} piece={deskPreviewPiece} />
         )}
       </>
+    );
+  }
+
+  // Nothing can be typed until the piece is here, so an empty page is never saved over it
+  if (!isPieceLoaded) {
+    return (
+      <div className="min-h-screen flex flex-col items-center justify-center gap-5 px-6 text-center font-serif text-lg text-neutral-600 dark:text-neutral-400">
+        {hasLoadFailed ? (
+          <>
+            <p role="alert">This piece could not be opened. Nothing in it has been changed.</p>
+            <div className="flex gap-6 text-base">
+              <button type="button" onClick={() => setLoadAttempt((n) => n + 1)} className="underline underline-offset-4">
+                Try again
+              </button>
+              <button type="button" onClick={handleReturnToDesk} className="underline underline-offset-4">
+                Back to the Writing Desk
+              </button>
+            </div>
+          </>
+        ) : (
+          <p role="status">Opening your piece...</p>
+        )}
+      </div>
     );
   }
 

@@ -3,7 +3,7 @@ import { test, before, after, beforeEach } from "node:test";
 import { readFileSync } from "node:fs";
 import { initializeTestEnvironment, assertFails, assertSucceeds } from "@firebase/rules-unit-testing";
 import {
-  addDoc, collection, deleteDoc, doc, getDoc, getDocs, increment, query, setDoc, updateDoc, where, writeBatch,
+  addDoc, collection, deleteDoc, doc, getDoc, getDocs, increment, query, serverTimestamp, setDoc, updateDoc, where, writeBatch,
 } from "firebase/firestore";
 
 const ADMIN = "54WZPYBFR8VIPv9qpIDn1FI0bcz1";
@@ -35,6 +35,9 @@ beforeEach(async () => {
     await put("adminNotifications/n", { type: "signup", details: "x" });
     await put("siteNotifications/n", { type: "poem", details: "x", link: "/read/live" });
     await put("statistics/global", { totalVisits: 5 });
+    await put("usernames/quiet_verse", { uid: "reader" });
+    await put("usernames/other_name", { uid: "clean" });
+    await put("poems/live/comments/old", { authorId: "clean", authorName: "other_name", content: "x" });
   });
 });
 
@@ -137,22 +140,76 @@ test("visitors can report a visit but not read or tamper with admin data", async
 });
 
 test("site and reply notifications cannot be forged into other links", async () => {
-  const note = { type: "comment", details: "New comment", link: "/read/live" };
+  const note = { type: "comment", details: "New comment by quiet_verse", link: "/read/live" };
   await assertSucceeds(getDocs(collection(guest, "siteNotifications")));
   await assertSucceeds(addDoc(collection(reader, "siteNotifications"), note));
   await assertFails(addDoc(collection(guest, "siteNotifications"), note));
   await assertFails(addDoc(collection(reader, "siteNotifications"), { ...note, link: "https://bad.example" }));
   await assertFails(deleteDoc(doc(reader, "siteNotifications/n")));
   await assertSucceeds(addDoc(collection(admin, "siteNotifications"), { ...note, type: "poem" }));
-  await assertSucceeds(addDoc(collection(reader, "users/clean/notifications"), { ...note, type: "reply", isRead: false }));
+  await assertSucceeds(addDoc(collection(reader, "users/clean/notifications"), { ...note, type: "reply", details: "quiet_verse replied to your comment", isRead: false }));
+  await assertFails(addDoc(collection(reader, "users/clean/notifications"), { ...note, type: "reply", details: "Ebenezer Essel replied to your comment", isRead: false }));
+  await assertFails(addDoc(collection(reader, "siteNotifications"), { ...note, details: "New comment by Ebenezer Essel" }));
+  await assertFails(addDoc(collection(reader, "siteNotifications"), { ...note, details: "Buy followers here" }));
   await assertFails(getDocs(collection(reader, "users/clean/notifications")));
 });
 
-test("likes and read counters still work for readers", async () => {
-  const like = writeBatch(reader);
-  like.set(doc(reader, "poems/live/likes/reader"), {});
-  like.update(doc(reader, "poems/live"), { likesCount: increment(1) });
-  await assertSucceeds(like.commit());
-  await assertSucceeds(updateDoc(doc(guest, "poems/live"), { readsCount: increment(1) }));
+test("a reader can only sign an echo as themselves", async () => {
+  const echo = {
+    authorId: "reader", authorName: "quiet_verse", content: "Lovely line", createdAt: serverTimestamp(),
+    lineIndex: 2, parentId: null, isPinned: false,
+  };
+  const post = (db, changes) => addDoc(collection(db, "poems/live/comments"), { ...echo, ...changes });
+  await assertSucceeds(post(reader, {}));
+  await assertSucceeds(post(reader, { authorName: "Reader" }));
+  await assertSucceeds(post(admin, { authorId: ADMIN, authorName: "Ebenezer Essel" }));
+  await assertFails(post(guest, {}));
+  await assertFails(post(reader, { authorId: ADMIN }));
+  await assertFails(post(reader, { authorName: "Ebenezer Essel" }));
+  await assertFails(post(reader, { authorName: "other_name" }));
+  await assertFails(post(reader, { authorName: "never_registered" }));
+  await assertFails(post(reader, { isPinned: true }));
+  await assertFails(post(reader, { content: "x".repeat(2001) }));
+});
+
+test("only the author can change an echo, and remove any of them", async () => {
+  await assertFails(updateDoc(doc(reader, "poems/live/comments/old"), { content: "changed" }));
+  await assertFails(deleteDoc(doc(reader, "poems/live/comments/old")));
+  const writer = env.authenticatedContext("clean").firestore();
+  await assertFails(updateDoc(doc(writer, "poems/live/comments/old"), { authorName: "Ebenezer Essel" }));
+  await assertSucceeds(deleteDoc(doc(admin, "poems/live/comments/old")));
+});
+
+test("usernames are claimed for yourself, and the author's name is kept back", async () => {
+  const claim = (name, uid = "reader") => setDoc(doc(reader, "usernames", name), { uid });
+  await assertSucceeds(claim("silent_echo"));
+  await assertFails(claim("golden_ode", "someone_else"));
+  await assertFails(claim("ebenezer_essel"));
+  await assertFails(claim("Ebenezer Essel"));
+  await assertFails(claim("other_name"));
+});
+
+test("likes and read counters still work for readers, one at a time", async () => {
+  const like = (add, by, own = true) => {
+    const batch = writeBatch(reader);
+    const ref = doc(reader, "poems/live/likes/reader");
+    if (own) add ? batch.set(ref, {}) : batch.delete(ref);
+    batch.update(doc(reader, "poems/live"), { likesCount: increment(by) });
+    return batch.commit();
+  };
+  await assertFails(like(true, 500));
+  await assertFails(like(true, 1, false));
+  await assertSucceeds(like(true, 1));
+  await assertFails(like(true, 1));
+  await assertFails(like(false, -5));
+  await assertSucceeds(like(false, -1));
+
+  const read = (changes) => updateDoc(doc(guest, "poems/live"), changes);
+  await assertSucceeds(read({ readsCount: increment(1), totalReadTime: increment(40) }));
+  await assertSucceeds(read({ readsCount: increment(1), totalReadTime: increment(40), completionsCount: increment(1) }));
+  await assertFails(read({ readsCount: increment(100) }));
+  await assertFails(read({ readsCount: 0 }));
+  await assertFails(read({ readsCount: "many" }));
+  await assertFails(read({ readsCount: increment(1), totalReadTime: increment(999999) }));
   await assertFails(updateDoc(doc(reader, "poems/live"), { title: "hacked" }));
 });

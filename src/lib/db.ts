@@ -1,5 +1,6 @@
 import { db } from "./firebase";
-import { pieceByline } from "./author";
+import { AUTHOR_UID, pieceByline } from "./author";
+import { AUTHOR_NAME } from "./site";
 import type { FavoritePoem } from "./favorites";
 import { STARTER_FAVORITES } from "./starterFavorites";
 import { doc, setDoc, getDoc, serverTimestamp, updateDoc, collection, addDoc, getDocs, query, where, orderBy, limit, deleteDoc, increment, writeBatch, QueryConstraint } from "firebase/firestore";
@@ -164,12 +165,15 @@ export const getCollectionById = async (id: string) => {
 };
 
 // Track Poem Read Analytics
+// A page left open overnight is not a day of reading. The database rules refuse more than this.
+const MAX_READ_SECONDS = 3600;
+
 export const trackPoemRead = async (poemId: string, readTimeSeconds: number, isCompleted: boolean) => {
   const poemRef = doc(db, "poems", poemId);
   try {
     await updateDoc(poemRef, {
       readsCount: increment(1),
-      totalReadTime: increment(readTimeSeconds),
+      totalReadTime: increment(Math.min(readTimeSeconds, MAX_READ_SECONDS)),
       ...(isCompleted ? { completionsCount: increment(1) } : {})
     });
   } catch (error) {
@@ -697,7 +701,18 @@ export interface CommentData {
   isPinned?: boolean;
 }
 
-export const addComment = async (poemId: string, authorId: string, authorName: string, content: string, lineIndex: number | null = null, parentId: string | null = null) => {
+// The name an echo is signed with: the username the reader registered, never anything from their
+// email address. The database rules only accept a username that belongs to the person writing.
+const getEchoName = async (userId: string): Promise<string> => {
+  if (userId === AUTHOR_UID) return AUTHOR_NAME;
+  const name = (await getDoc(doc(db, "users", userId))).data()?.displayName;
+  if (typeof name !== "string" || !/^[a-z0-9_]+$/i.test(name)) return "Reader";
+  const claim = await getDoc(doc(db, "usernames", name.toLowerCase()));
+  return claim.data()?.uid === userId ? name : "Reader";
+};
+
+export const addComment = async (poemId: string, authorId: string, content: string, lineIndex: number | null = null, parentId: string | null = null) => {
+  const authorName = await getEchoName(authorId);
   const commentsRef = collection(db, "poems", poemId, "comments");
   const docRef = await addDoc(commentsRef, {
     authorId,
@@ -733,6 +748,16 @@ export const getComments = async (poemId: string) => {
   const q = query(commentsRef, orderBy("createdAt", "asc"));
   const snapshot = await getDocs(q);
   return snapshot.docs.map(doc => ({ id: doc.id, ...doc.data() } as CommentData));
+};
+
+// Removes an echo and the replies under it. Only the author's account may do this.
+export const deleteComment = async (poemId: string, commentId: string) => {
+  const commentsRef = collection(db, "poems", poemId, "comments");
+  const replies = await getDocs(query(commentsRef, where("parentId", "==", commentId)));
+  const batch = writeBatch(db);
+  replies.docs.forEach(reply => batch.delete(reply.ref));
+  batch.delete(doc(commentsRef, commentId));
+  await batch.commit();
 };
 
 export const pinComment = async (poemId: string, commentId: string, isPinned: boolean) => {
@@ -892,7 +917,12 @@ export const getUserNotifications = async (userId: string) => {
   return snap.docs.map(doc => ({ id: doc.id, ...doc.data() }));
 };
 
+// Same limits as the database rules, which keep names that read as the author's from being taken
+const USERNAME_PATTERN = /^[a-z0-9_]{3,40}$/;
+const RESERVED_USERNAME = /ebenezer|essel|marrgin|admin/;
+
 export const checkUsernameAvailability = async (username: string) => {
+  if (!USERNAME_PATTERN.test(username.toLowerCase()) || RESERVED_USERNAME.test(username.toLowerCase())) return false;
   const usernameRef = doc(db, "usernames", username.toLowerCase());
   const snap = await getDoc(usernameRef);
   return !snap.exists();

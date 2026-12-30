@@ -1,5 +1,8 @@
 import { AUTHOR_NAME } from "./site";
 
+// The author's account, the only one that can edit the site
+export const AUTHOR_UID = "54WZPYBFR8VIPv9qpIDn1FI0bcz1";
+
 // Older pieces and profiles were saved under sign-in names taken from an email address
 const SIGN_IN_NAMES = ["ebenezer.k.b.essel", "ebenezeressel99"];
 
