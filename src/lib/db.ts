@@ -631,7 +631,8 @@ export const getHomepageData = async (): Promise<HomepageData> => {
     .slice(0, 8);
 
   return {
-    newestPiece: pieces[0] || null,
+    // The page opens with a poem or essay. Investigations have the lead story and their own section.
+    newestPiece: pieces.find(p => !p.mode || p.mode === "poetry") || pieces.find(p => p.mode === "essay") || null,
     leadPiece,
     modePieces,
     featuredLocations
