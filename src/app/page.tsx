@@ -493,9 +493,13 @@ export default function Home() {
         </section>
 
         {/* ------------------------------------------------------------- */}
-        {/* 6. ARCHIVE LINK                                               */}
+        {/* 6. CLOSING LINE AND ARCHIVE LINK                              */}
         {/* ------------------------------------------------------------- */}
         <section className="max-w-4xl mx-auto px-6 sm:px-8 py-20 relative z-10 text-center">
+          <h2 className="font-serif text-3xl sm:text-5xl text-neutral-900 dark:text-neutral-100 mb-10 leading-tight [text-wrap:balance]">
+            I had to write it somewhere.
+          </h2>
+
           <Link
             href="/explore"
             className="inline-flex items-center gap-2.5 px-8 py-3.5 rounded-full bg-neutral-900 text-white dark:bg-neutral-100 dark:text-neutral-900 hover:bg-neutral-800 dark:hover:bg-neutral-200 transition-all text-sm font-medium tracking-wide shadow-sm"
