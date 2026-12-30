@@ -178,7 +178,7 @@ export default function BeyondTheRainPage() {
           </div>
 
           {isLoadingPieces ? (
-            <div className="py-12 text-center font-serif italic text-neutral-400">
+            <div className="py-12 text-center font-serif italic text-neutral-600 dark:text-neutral-400">
               Loading dispatches...
             </div>
           ) : pieces.length === 0 ? (
@@ -222,7 +222,7 @@ export default function BeyondTheRainPage() {
 
                   {piece.centralQuestion && (
                     <p className="font-serif text-sm text-neutral-700 dark:text-neutral-300">
-                      <span className="font-mono uppercase text-[10px] tracking-wider text-neutral-400 block mb-1">
+                      <span className="font-mono uppercase text-[10px] tracking-wider text-neutral-600 dark:text-neutral-400 block mb-1">
                         Central Question
                       </span>
                       {piece.centralQuestion}

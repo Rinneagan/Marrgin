@@ -23,7 +23,7 @@ export default function LanguageSwitch({ language, onChange }: LanguageSwitchPro
             className={`min-w-24 px-5 py-2 rounded-full text-base font-medium transition-colors ${
               language === code
                 ? "bg-accent text-white dark:bg-neutral-100 dark:text-neutral-900"
-                : "text-gray-500 hover:text-black dark:hover:text-white"
+                : "text-gray-600 dark:text-gray-400 hover:text-black dark:hover:text-white"
             }`}
           >
             {name}

@@ -95,7 +95,7 @@ export default function EchoesPanel({ poemId, lineIndex, lineText, comments, onC
               <h3 className="font-serif text-xl mb-2 flex items-center gap-2">
                 <MessageCircle size={18} className="text-accent"/> Echoes
               </h3>
-              <p className="text-sm text-gray-500 italic line-clamp-2 border-l-2 border-accent pl-3">"{lineText}"</p>
+              <p className="text-sm text-gray-600 dark:text-gray-400 italic line-clamp-2 border-l-2 border-accent pl-3">"{lineText}"</p>
             </div>
             <button onClick={onClose} className="p-2 hover:bg-gray-100 dark:hover:bg-gray-900 rounded-full transition-colors">
               <X size={20} />
@@ -110,7 +110,7 @@ export default function EchoesPanel({ poemId, lineIndex, lineText, comments, onC
               topLevelComments.map((comment) => (
                 <div key={comment.id} className={`space-y-4 ${comment.isPinned ? 'p-4 bg-accent/5 dark:bg-accent/10 rounded-xl border border-accent/20' : ''}`}>
                   <div className="flex gap-3 group">
-                    <div className="w-8 h-8 rounded-full bg-gray-100 dark:bg-gray-800 flex-shrink-0 flex items-center justify-center text-gray-500 text-sm font-medium">
+                    <div className="w-8 h-8 rounded-full bg-gray-100 dark:bg-gray-800 flex-shrink-0 flex items-center justify-center text-gray-600 dark:text-gray-400 text-sm font-medium">
                       {comment.authorName.charAt(0).toUpperCase()}
                     </div>
                     <div className="flex-1">
@@ -128,7 +128,7 @@ export default function EchoesPanel({ poemId, lineIndex, lineText, comments, onC
                       <p className="text-sm text-gray-700 dark:text-gray-300 mb-2 leading-relaxed">{comment.content}</p>
                       <button 
                         onClick={() => setReplyToId(comment.id)}
-                        className="text-xs text-gray-400 hover:text-black dark:hover:text-white transition-colors"
+                        className="text-xs text-gray-600 dark:text-gray-400 hover:text-black dark:hover:text-white transition-colors"
                       >
                         Reply
                       </button>
@@ -140,7 +140,7 @@ export default function EchoesPanel({ poemId, lineIndex, lineText, comments, onC
                     <div className="pl-11 space-y-4 border-l border-gray-100 dark:border-gray-800 ml-4">
                       {replies.filter(r => r.parentId === comment.id).map(reply => (
                         <div key={reply.id} className="flex gap-3">
-                           <div className="w-6 h-6 rounded-full bg-gray-100 dark:bg-gray-800 flex-shrink-0 flex items-center justify-center text-gray-500 text-xs font-medium">
+                           <div className="w-6 h-6 rounded-full bg-gray-100 dark:bg-gray-800 flex-shrink-0 flex items-center justify-center text-gray-600 dark:text-gray-400 text-xs font-medium">
                             {reply.authorName.charAt(0).toUpperCase()}
                           </div>
                           <div className="flex-1">

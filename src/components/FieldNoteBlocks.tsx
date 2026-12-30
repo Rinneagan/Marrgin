@@ -1,4 +1,6 @@
 import React from "react";
+import InlineText from "@/components/InlineText";
+import ProseRenderer from "@/components/ProseRenderer";
 import { Eye, Search, Sparkles } from "lucide-react";
 
 interface FieldNoteBlocksProps {
@@ -6,6 +8,7 @@ interface FieldNoteBlocksProps {
   finding?: string;
   inference?: string;
   rawContent?: string;
+  fontSize?: "small" | "medium" | "large";
 }
 
 export default function FieldNoteBlocks({
@@ -13,6 +16,7 @@ export default function FieldNoteBlocks({
   finding,
   inference,
   rawContent,
+  fontSize,
 }: FieldNoteBlocksProps) {
   // If dedicated fields aren't present, check if rawContent contains ### OBSERVATION, ### FINDING, ### INFERENCE
   let obsText = observation || "";
@@ -32,12 +36,7 @@ export default function FieldNoteBlocks({
   const hasStructured = Boolean(obsText || findText || infText);
 
   if (!hasStructured) {
-    // If no structured blocks, render raw content with elegant notebook prose
-    return (
-      <div className="font-serif text-xl md:text-2xl text-gray-800 dark:text-gray-200 leading-[2.2] tracking-wide whitespace-pre-wrap">
-        {rawContent}
-      </div>
-    );
+    return <ProseRenderer content={rawContent || ""} mode="field-note" fontSize={fontSize} />;
   }
 
   return (
@@ -49,10 +48,10 @@ export default function FieldNoteBlocks({
             <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-mono uppercase tracking-wider font-semibold bg-blue-500/10 text-blue-600 dark:text-blue-400 border border-blue-500/20">
               <Eye size={12} /> Observation
             </span>
-            <span className="text-xs text-gray-400 font-mono">Empirical record</span>
+            <span className="text-xs text-gray-600 dark:text-gray-400 font-mono">Empirical record</span>
           </div>
           <div className="font-serif text-lg md:text-xl text-gray-900 dark:text-gray-100 leading-relaxed whitespace-pre-wrap">
-            {obsText}
+            <InlineText text={obsText} />
           </div>
         </div>
       )}
@@ -64,10 +63,10 @@ export default function FieldNoteBlocks({
             <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-mono uppercase tracking-wider font-semibold bg-amber-500/10 text-amber-600 dark:text-amber-400 border border-amber-500/20">
               <Search size={12} /> Finding
             </span>
-            <span className="text-xs text-gray-400 font-mono">Evidentiary conclusion</span>
+            <span className="text-xs text-gray-600 dark:text-gray-400 font-mono">Evidentiary conclusion</span>
           </div>
           <div className="font-serif text-lg md:text-xl text-gray-900 dark:text-gray-100 leading-relaxed whitespace-pre-wrap">
-            {findText}
+            <InlineText text={findText} />
           </div>
         </div>
       )}
@@ -79,10 +78,10 @@ export default function FieldNoteBlocks({
             <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-mono uppercase tracking-wider font-semibold bg-purple-500/10 text-purple-600 dark:text-purple-400 border border-purple-500/20">
               <Sparkles size={12} /> Inference
             </span>
-            <span className="text-xs text-gray-400 font-mono">Analytical interpretation</span>
+            <span className="text-xs text-gray-600 dark:text-gray-400 font-mono">Analytical interpretation</span>
           </div>
           <div className="font-serif text-lg md:text-xl text-gray-800 dark:text-gray-200 leading-relaxed italic whitespace-pre-wrap">
-            {infText}
+            <InlineText text={infText} />
           </div>
         </div>
       )}

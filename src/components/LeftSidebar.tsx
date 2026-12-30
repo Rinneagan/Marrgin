@@ -184,7 +184,7 @@ function LeftSidebarContent() {
                         onClick={() => setIsNewPieceOpen(false)}
                         className="flex items-center gap-2.5 px-3 py-2 rounded-lg text-neutral-700 dark:text-neutral-300 hover:text-black dark:hover:text-white hover:bg-gray-100 dark:hover:bg-neutral-900 transition-colors"
                       >
-                        <item.icon size={13} className="text-neutral-400" />
+                        <item.icon size={13} className="text-neutral-600 dark:text-neutral-400" />
                         <span>{item.label}</span>
                       </Link>
                     ))}
@@ -209,7 +209,7 @@ function LeftSidebarContent() {
         {navSections.map((section) => (
           <div key={section.title} className="space-y-1">
             {!isCollapsed ? (
-              <h3 className="text-[10px] font-mono tracking-widest text-neutral-400/90 uppercase px-3 mb-2 font-medium">
+              <h3 className="text-[10px] font-mono tracking-widest text-neutral-600 dark:text-neutral-400 uppercase px-3 mb-2 font-medium">
                 {section.title}
               </h3>
             ) : (
@@ -236,7 +236,7 @@ function LeftSidebarContent() {
                       <Icon 
                         strokeWidth={active ? 2 : 1.6} 
                         size={18} 
-                        className={active ? "text-amber-900 dark:text-amber-400" : "text-neutral-500 group-hover:text-neutral-800 dark:group-hover:text-neutral-200 transition-colors"}
+                        className={active ? "text-amber-900 dark:text-amber-400" : "text-neutral-600 dark:text-neutral-400 group-hover:text-neutral-800 dark:group-hover:text-neutral-200 transition-colors"}
                       />
                       {(item as any).badge && (
                         <span className="absolute -top-0.5 -right-0.5 w-2 h-2 bg-red-500 rounded-full"></span>
@@ -263,7 +263,7 @@ function LeftSidebarContent() {
                 <SurpriseButton
                   showLabel={!isCollapsed}
                   iconSize={18}
-                  iconClassName="text-neutral-500 group-hover:text-neutral-800 dark:group-hover:text-neutral-200 transition-colors"
+                  iconClassName="text-neutral-600 dark:text-neutral-400 group-hover:text-neutral-800 dark:group-hover:text-neutral-200 transition-colors"
                   className="flex items-center gap-3 px-3 py-2 w-full rounded-xl text-sm font-medium transition-all group text-neutral-600 dark:text-neutral-400 hover:text-neutral-900 dark:hover:text-neutral-100 hover:bg-neutral-50 dark:hover:bg-neutral-900/40"
                 />
               )}
@@ -290,6 +290,9 @@ function LeftSidebarContent() {
             >
               {isCollapsed ? <User size={15} /> : "Join Waitlist"}
             </Link>
+            {!isCollapsed && (
+              <p className="text-center text-sm text-neutral-600 dark:text-neutral-400">Reading is free. No account needed.</p>
+            )}
           </div>
         ) : (
           <button

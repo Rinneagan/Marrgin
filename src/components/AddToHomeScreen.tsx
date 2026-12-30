@@ -66,7 +66,7 @@ export function HomeScreenCard() {
           type="button"
           onClick={hideSuggestion}
           aria-label="Don't show this again"
-          className="shrink-0 p-2 -mr-2 text-neutral-500 hover:text-neutral-900 dark:hover:text-neutral-100"
+          className="shrink-0 p-2 -mr-2 text-neutral-600 dark:text-neutral-400 hover:text-neutral-900 dark:hover:text-neutral-100"
         >
           <X size={18} />
         </button>
@@ -93,7 +93,7 @@ export function HomeScreenMenuItem() {
         aria-expanded={showSteps}
         className="flex items-center gap-3 px-3 py-2 w-full text-left text-sm rounded-xl text-neutral-600 dark:text-neutral-400 hover:text-neutral-900 dark:hover:text-neutral-100 transition-colors"
       >
-        <Smartphone size={17} strokeWidth={1.6} className="text-neutral-500" />
+        <Smartphone size={17} strokeWidth={1.6} className="text-neutral-600 dark:text-neutral-400" />
         <span>Add to home screen</span>
       </button>
       {showSteps && (

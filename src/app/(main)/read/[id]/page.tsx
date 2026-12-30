@@ -6,15 +6,9 @@ import Link from "next/link";
 import { motion, useScroll, useSpring, AnimatePresence } from "framer-motion";
 import { useZenMode } from "@/context/ZenContext";
 import { Wind, Download, Trash2, Pencil, RotateCcw } from "lucide-react";
-import PoemRenderer from "@/components/PoemRenderer";
 import PieceHeader from "@/components/PieceHeader";
-import ProseRenderer from "@/components/ProseRenderer";
-import MethodologyDisclosure from "@/components/MethodologyDisclosure";
-import LimitationsDisclosure from "@/components/LimitationsDisclosure";
-import PublicSources from "@/components/PublicSources";
-import CorrectionsNotice from "@/components/CorrectionsNotice";
-import FieldNoteBlocks from "@/components/FieldNoteBlocks";
-import DataStoryMetadata from "@/components/DataStoryMetadata";
+import PieceBody from "@/components/PieceBody";
+import { getReadingTime } from "@/lib/readingTime";
 import EchoesPanel from "@/components/EchoesPanel";
 import WeatherOverlay from "@/components/WeatherOverlay";
 import CommentsSection from "@/components/CommentsSection";
@@ -212,24 +206,6 @@ export default function ReadingPage({ params }: { params: Promise<{ id: string }
     );
   }
 
-  // Calculate Mode-Appropriate Reading Time
-  const calculateReadingTime = (): string | null => {
-    if (!piece.content) return null;
-    const wordCount = piece.content.trim().split(/\s+/).filter(Boolean).length;
-    if (mode === "poetry") {
-      return `${Math.max(1, Math.ceil(piece.content.length / 500))} min read`;
-    }
-    if (mode === "field-note") {
-      if (wordCount < 60) return "Quick read";
-      return `${Math.max(1, Math.ceil(wordCount / 250))} min read`;
-    }
-    if (mode === "investigation" || mode === "data-story") {
-      return `${Math.max(1, Math.ceil(wordCount / 200))} min read`;
-    }
-    // Essay
-    return `${Math.max(1, Math.ceil(wordCount / 225))} min read`;
-  };
-
   // Line-Level Echoes (Poetry)
   const handleLineClick = (index: number) => {
     if (!piece) return;
@@ -378,7 +354,7 @@ export default function ReadingPage({ params }: { params: Promise<{ id: string }
             className={`flex items-center gap-1.5 px-3.5 py-1.5 rounded-full transition-all text-xs font-medium ${
               isZenMode 
                 ? "bg-accent text-white shadow-[0_0_15px_rgba(var(--accent),0.3)]" 
-                : "bg-white/40 dark:bg-black/20 border border-gray-200 dark:border-gray-800 text-gray-500 hover:text-black dark:hover:text-white"
+                : "bg-white/40 dark:bg-black/20 border border-gray-200 dark:border-gray-800 text-gray-600 dark:text-gray-400 hover:text-black dark:hover:text-white"
             }`}
           >
             <Wind size={15} />
@@ -389,7 +365,7 @@ export default function ReadingPage({ params }: { params: Promise<{ id: string }
           <button 
             onClick={handleExport}
             disabled={isExporting}
-            className="flex items-center gap-1.5 px-3.5 py-1.5 rounded-full transition-all bg-white/40 dark:bg-black/20 border border-gray-200 dark:border-gray-800 text-gray-500 hover:text-black dark:hover:text-white disabled:opacity-50 text-xs font-medium"
+            className="flex items-center gap-1.5 px-3.5 py-1.5 rounded-full transition-all bg-white/40 dark:bg-black/20 border border-gray-200 dark:border-gray-800 text-gray-600 dark:text-gray-400 hover:text-black dark:hover:text-white disabled:opacity-50 text-xs font-medium"
           >
             <Download size={15} />
             <span>{isExporting ? "Tearing..." : "Tear Out"}</span>
@@ -402,7 +378,7 @@ export default function ReadingPage({ params }: { params: Promise<{ id: string }
             <div className="flex items-center gap-2">
               <Link 
                 href={`/write?id=${piece.id}`}
-                className="flex items-center gap-1.5 px-3.5 py-1.5 rounded-full transition-all bg-white/40 dark:bg-black/20 border border-gray-200 dark:border-gray-800 text-gray-500 hover:text-black dark:hover:text-white hover:border-accent text-xs font-medium"
+                className="flex items-center gap-1.5 px-3.5 py-1.5 rounded-full transition-all bg-white/40 dark:bg-black/20 border border-gray-200 dark:border-gray-800 text-gray-600 dark:text-gray-400 hover:text-black dark:hover:text-white hover:border-accent text-xs font-medium"
                 title="Edit this piece in Writing Desk"
               >
                 <Pencil size={14} />
@@ -433,7 +409,7 @@ export default function ReadingPage({ params }: { params: Promise<{ id: string }
         {/* Mode-Aware Piece Header */}
         <PieceHeader 
           piece={shownPiece || piece}
-          readingTimeText={calculateReadingTime()}
+          readingTimeText={getReadingTime(piece)}
           onSaveToPlaylist={handleSaveToPlaylist}
           isZenMode={isZenMode}
         />
@@ -448,175 +424,14 @@ export default function ReadingPage({ params }: { params: Promise<{ id: string }
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 1.2, delay: 0.2, ease: "easeOut" }}
         >
-          {/* 1. POETRY MODE: 100% untouched and preserved */}
-          {mode === "poetry" && (
-            <>
-              {piece.epigraph && (
-                <div className="mb-14 italic text-sm text-gray-500 dark:text-gray-400 text-right max-w-sm ml-auto border-r-2 border-gray-200 dark:border-gray-800 pr-4 font-serif">
-                  {piece.epigraph}
-                </div>
-              )}
-
-              {isTwi && twiContent ? (
-                // Echoes belong to the English lines, so Twi lines can't be tapped
-                <div lang="tw">
-                  <PoemRenderer content={twiContent} aesthetic={piece.aesthetic} fontSize={piece.fontSize || "medium"} />
-                </div>
-              ) : piece.isScrapbook ? (
-                <div className="relative w-full min-h-[600px] border border-gray-100 dark:border-gray-800 rounded-xl bg-white/5 overflow-hidden">
-                  {piece.scrapbookElements?.map((el, i) => (
-                    <div 
-                      key={i} 
-                      style={{ position: 'absolute', left: el.x, top: el.y }}
-                      className="font-poem text-xl text-gray-800 dark:text-gray-200 whitespace-pre-wrap max-w-sm"
-                    >
-                      {el.text}
-                    </div>
-                  ))}
-                </div>
-              ) : (
-                <PoemRenderer 
-                  content={piece.content}
-                  aesthetic={piece.aesthetic}
-                  echoedLines={comments.map(c => c.lineIndex).filter(i => i !== null) as number[]}
-                  onLineClick={handleLineClick}
-                  fontSize={piece.fontSize || "medium"}
-                />
-              )}
-
-              {piece.footnote && (
-                <div className="mt-14 pt-8 border-t border-gray-100 dark:border-gray-800 text-sm text-gray-500 dark:text-gray-400 font-serif">
-                  * {piece.footnote}
-                </div>
-              )}
-
-              {/* Earned Afterword Timer */}
-              <AnimatePresence>
-                {piece.afterword && afterwordUnlocked && (
-                  <motion.div 
-                    initial={{ opacity: 0, height: 0 }}
-                    animate={{ opacity: 1, height: "auto" }}
-                    transition={{ duration: 2 }}
-                    className="mt-16 pt-16 border-t-2 border-gray-100 dark:border-gray-800"
-                  >
-                    <h3 className="font-serif text-2xl mb-4 text-accent">Author's Afterword</h3>
-                    <p className="font-poem text-lg leading-relaxed text-gray-600 dark:text-gray-300">
-                      {piece.afterword}
-                    </p>
-                  </motion.div>
-                )}
-              </AnimatePresence>
-
-            </>
-          )}
-
-          {/* 2. ESSAY MODE: Literary long-form prose */}
-          {mode === "essay" && (
-            <>
-              {piece.epigraph && (
-                <div className="mb-12 italic text-base text-gray-600 dark:text-gray-400 text-right max-w-md ml-auto border-r-2 border-accent/40 pr-4 font-serif">
-                  {piece.epigraph}
-                </div>
-              )}
-
-              <ProseRenderer 
-                content={piece.content}
-                onParagraphClick={handleParagraphClick}
-                echoedParagraphs={comments.map(c => c.lineIndex).filter(i => i !== null) as number[]}
-                mode="essay"
-                fontSize={piece.fontSize || "medium"}
-              />
-
-              {piece.footnote && (
-                <div className="mt-14 pt-6 border-t border-gray-200 dark:border-gray-800 text-sm text-gray-500 dark:text-gray-400 font-serif">
-                  * {piece.footnote}
-                </div>
-              )}
-
-              {piece.afterword && (
-                <div className="mt-14 pt-8 border-t border-gray-200 dark:border-gray-800">
-                  <h3 className="font-serif text-xl mb-3 text-accent font-medium">Author's Note</h3>
-                  <p className="font-serif text-base leading-relaxed text-gray-700 dark:text-gray-300 italic">
-                    {piece.afterword}
-                  </p>
-                </div>
-              )}
-            </>
-          )}
-
-          {/* 3. INVESTIGATION MODE: Rigorous reporting centerpiece */}
-          {mode === "investigation" && (
-            <>
-              <ProseRenderer 
-                content={piece.content}
-                onParagraphClick={handleParagraphClick}
-                echoedParagraphs={comments.map(c => c.lineIndex).filter(i => i !== null) as number[]}
-                mode="investigation"
-                fontSize={piece.fontSize || "medium"}
-              />
-
-              {/* How we reported this (Methodology Disclosure) */}
-              <MethodologyDisclosure methodology={piece.methodology} />
-
-              {/* What we could not establish (Limitations Disclosure) */}
-              <LimitationsDisclosure limitations={piece.limitations} />
-
-              {/* Public Sources (Strictly public citations, never editorialWorkspaces) */}
-              <PublicSources sources={piece.publicSources || (piece.dataSources as any)} />
-
-              {/* Subdued Corrections Notice (if present) */}
-              <CorrectionsNotice corrections={piece.corrections} />
-
-              {piece.footnote && (
-                <div className="mt-10 pt-6 border-t border-gray-100 dark:border-gray-900 text-xs text-gray-500 font-sans">
-                  * {piece.footnote}
-                </div>
-              )}
-            </>
-          )}
-
-          {/* 4. FIELD NOTE MODE: Notebook with Observation / Finding / Inference */}
-          {mode === "field-note" && (
-            <>
-              <FieldNoteBlocks 
-                observation={piece.observation}
-                finding={piece.finding}
-                inference={piece.inference}
-                rawContent={piece.content}
-              />
-
-              {piece.footnote && (
-                <div className="mt-10 pt-6 border-t border-gray-100 dark:border-gray-900 text-xs text-gray-500 font-sans">
-                  * {piece.footnote}
-                </div>
-              )}
-            </>
-          )}
-
-          {/* 5. DATA STORY MODE: Analytical disclosure & visualization slot */}
-          {mode === "data-story" && (
-            <>
-              <DataStoryMetadata 
-                datasetName={piece.datasetName}
-                dataSource={piece.dataSource}
-                dataTimeframe={piece.dataTimeframe}
-                dataUnits={piece.dataUnits}
-                dataConfig={piece.dataConfig}
-              />
-
-              <ProseRenderer 
-                content={piece.content}
-                onParagraphClick={handleParagraphClick}
-                echoedParagraphs={comments.map(c => c.lineIndex).filter(i => i !== null) as number[]}
-                mode="data-story"
-                fontSize={piece.fontSize || "medium"}
-              />
-
-              <MethodologyDisclosure methodology={piece.methodology} />
-              <LimitationsDisclosure limitations={piece.limitations} />
-              <PublicSources sources={piece.publicSources || (piece.dataSources as any)} />
-            </>
-          )}
+          <PieceBody
+            piece={piece}
+            twiContent={isTwi ? twiContent : undefined}
+            echoedIndexes={comments.map(c => c.lineIndex).filter(i => i !== null) as number[]}
+            onLineClick={handleLineClick}
+            onParagraphClick={handleParagraphClick}
+            isAfterwordUnlocked={afterwordUnlocked}
+          />
         </motion.div>
 
         {/* Again at the end, when a reader has a favourite line in mind */}

@@ -12,7 +12,7 @@ export default function NotFound() {
     <div className="min-h-screen flex flex-col items-center justify-center px-6 py-24 text-center select-none">
       <div className="w-10 h-0.5 bg-amber-800/40 dark:bg-amber-400/40 mx-auto mb-8 rounded-full" />
       
-      <p className="font-mono text-xs uppercase tracking-widest text-neutral-400 mb-3">
+      <p className="font-mono text-xs uppercase tracking-widest text-neutral-600 dark:text-neutral-400 mb-3">
         404 · Page Not Found
       </p>
 
@@ -42,7 +42,7 @@ export default function NotFound() {
       </div>
 
       <div className="mt-20 pt-8 border-t border-gray-200/50 dark:border-gray-800/50 max-w-xs mx-auto">
-        <p className="text-[10px] text-neutral-400 font-mono tracking-widest">
+        <p className="text-[10px] text-neutral-600 dark:text-neutral-400 font-mono tracking-widest">
           MARRGIN · ACCRA, GHANA
         </p>
       </div>

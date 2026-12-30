@@ -35,7 +35,7 @@ export default function PublicSources({ sources }: PublicSourcesProps) {
                   {src.title}
                 </h4>
                 {(src.publisherOrOrg || src.date) && (
-                  <p className="text-xs text-gray-500 font-sans mt-0.5">
+                  <p className="text-xs text-gray-600 dark:text-gray-400 font-sans mt-0.5">
                     {[src.publisherOrOrg, src.date].filter(Boolean).join(" • ")}
                   </p>
                 )}
@@ -51,7 +51,7 @@ export default function PublicSources({ sources }: PublicSourcesProps) {
                   href={src.url}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="p-1.5 rounded-lg text-gray-400 hover:text-black dark:hover:text-white hover:bg-white/5 transition-colors shrink-0"
+                  className="p-1.5 rounded-lg text-gray-600 dark:text-gray-400 hover:text-black dark:hover:text-white hover:bg-white/5 transition-colors shrink-0"
                   title="Open source document"
                 >
                   <ExternalLink size={16} />

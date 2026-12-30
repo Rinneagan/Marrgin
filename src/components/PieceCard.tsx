@@ -1,6 +1,7 @@
 "use client";
 
 import React, { createContext, useContext } from "react";
+import { getPlainText } from "@/lib/plainText";
 import Link from "next/link";
 import { Piece, EditorialMode } from "@/lib/db";
 import FollowButton from "@/components/FollowButton";
@@ -37,7 +38,7 @@ export default function PieceCard({ piece, children, className = "" }: PieceCard
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img 
               src={piece.coverImage} 
-              alt={piece.title ? `${piece.title} cover image` : "Editorial cover photograph"} 
+              alt={piece.coverAlt || (piece.title ? `${piece.title} cover image` : "Editorial cover photograph")} 
               loading="lazy"
               decoding="async"
               className="w-full h-full object-cover" 
@@ -92,7 +93,7 @@ PieceCard.Eyebrow = function PieceCardEyebrow({ className = "" }: { className?: 
         {modeConfig.label}
       </span>
       {piece.aesthetic && piece.aesthetic !== "default" && piece.aesthetic !== "poetry" && (
-        <span className="text-[11px] uppercase tracking-wider text-neutral-400 font-sans">
+        <span className="text-[11px] uppercase tracking-wider text-neutral-600 dark:text-neutral-400 font-sans">
           · {piece.aesthetic}
         </span>
       )}
@@ -213,7 +214,7 @@ function DataStoryContext() {
 
 function WritingContext() {
   const { piece } = usePieceCard();
-  const rawText = (piece.content || "")
+  const rawText = getPlainText(piece)
     .replace(/<fold>/g, "")
     .replace(/<\/fold>/g, "")
     .replace(/<[^>]+>/g, "")

@@ -38,6 +38,10 @@ interface PieceSettingsDrawerProps {
   onTagsInputChange: (val: string) => void;
   coverImage: string;
   onCoverImageChange: (val: string) => void;
+  coverCaption: string;
+  onCoverCaptionChange: (val: string) => void;
+  coverAlt: string;
+  onCoverAltChange: (val: string) => void;
   coverImagePrompt?: string;
   onCoverImagePromptChange?: (val: string) => void;
   pieceId?: string;
@@ -109,6 +113,10 @@ export default function PieceSettingsDrawer({
   onTagsInputChange,
   coverImage,
   onCoverImageChange,
+  coverCaption,
+  onCoverCaptionChange,
+  coverAlt,
+  onCoverAltChange,
   isFeatured,
   onIsFeaturedChange,
   epigraph,
@@ -420,6 +428,31 @@ export default function PieceSettingsDrawer({
                       <X size={12} />
                     </button>
                   </div>
+                )}
+
+                {coverImage && (
+                  <>
+                    <label className="block space-y-1">
+                      <span className="text-neutral-600 dark:text-neutral-400">Cover caption / credit (optional)</span>
+                      <input
+                        type="text"
+                        placeholder="e.g. The Odaw at Avenor. Photo: Ama Mensah"
+                        value={coverCaption}
+                        onChange={(e) => onCoverCaptionChange(e.target.value)}
+                        className="w-full bg-neutral-50 dark:bg-neutral-900 border border-gray-200 dark:border-gray-800 rounded-xl px-3 py-2 text-neutral-800 dark:text-neutral-200 outline-none focus:border-amber-500"
+                      />
+                    </label>
+                    <label className="block space-y-1">
+                      <span className="text-neutral-600 dark:text-neutral-400">Cover alt text (optional)</span>
+                      <input
+                        type="text"
+                        placeholder="Describe the picture for readers who can't see it"
+                        value={coverAlt}
+                        onChange={(e) => onCoverAltChange(e.target.value)}
+                        className="w-full bg-neutral-50 dark:bg-neutral-900 border border-gray-200 dark:border-gray-800 rounded-xl px-3 py-2 text-neutral-800 dark:text-neutral-200 outline-none focus:border-amber-500"
+                      />
+                    </label>
+                  </>
                 )}
               </div>
 

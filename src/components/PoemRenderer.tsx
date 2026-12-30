@@ -111,7 +111,7 @@ const FoldedBlock = ({ text }: { text: string }) => {
       <div className="absolute -left-[5px] top-1/2 -translate-y-1/2 w-2 h-8 bg-gray-300 dark:bg-gray-700 rounded-full group-hover:bg-accent transition-colors duration-500" />
       
       {!isOpen ? (
-        <div className="text-gray-400 dark:text-gray-500 italic flex items-center gap-4">
+        <div className="text-gray-600 dark:text-gray-400 italic flex items-center gap-4">
           <span className="opacity-0 group-hover:opacity-100 transition-opacity duration-300 text-accent">Click to unfold</span>
           <span className="h-px bg-gray-200 dark:bg-gray-800 flex-1"></span>
         </div>

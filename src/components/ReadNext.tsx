@@ -77,7 +77,7 @@ export default function ReadNext({ piece }: { piece: Piece }) {
                 </span>
               )}
             </span>
-            <ArrowRight size={20} className="hidden sm:block shrink-0 text-neutral-400 group-hover:translate-x-1 transition-transform" />
+            <ArrowRight size={20} className="hidden sm:block shrink-0 text-neutral-600 dark:text-neutral-400 group-hover:translate-x-1 transition-transform" />
           </Link>
         </nav>
       )}

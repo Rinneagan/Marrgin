@@ -37,7 +37,7 @@ export default function QuoteCard({ piece }: { piece: Piece }) {
       <button
         type="button"
         onClick={() => setIsOpen(true)}
-        className="flex items-center gap-1.5 px-3.5 py-1.5 rounded-full transition-all bg-white/40 dark:bg-black/20 border border-gray-200 dark:border-gray-800 text-gray-500 hover:text-black dark:hover:text-white text-xs font-medium"
+        className="flex items-center gap-1.5 px-3.5 py-1.5 rounded-full transition-all bg-white/40 dark:bg-black/20 border border-gray-200 dark:border-gray-800 text-gray-600 dark:text-gray-400 hover:text-black dark:hover:text-white text-xs font-medium"
       >
         <Quote size={15} />
         <span>Quote card</span>
@@ -207,7 +207,7 @@ function Preview({ piece, passages, onBack }: { piece: Piece; passages: Passage[
               className="max-w-full max-h-full rounded-lg border border-gray-200 dark:border-gray-800"
             />
           ) : (
-            !message && <p className="font-serif text-lg text-gray-500 animate-pulse">Setting your lines...</p>
+            !message && <p className="font-serif text-lg text-gray-600 dark:text-gray-400 animate-pulse">Setting your lines...</p>
           )}
         </div>
         <p role="status" className="mt-3 text-center text-base text-gray-600 dark:text-gray-400 empty:hidden">

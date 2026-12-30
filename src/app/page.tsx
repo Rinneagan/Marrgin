@@ -49,6 +49,17 @@ export default function Home() {
 
   // Database-driven homepage data
   const [homepageData, setHomepageData] = useState<HomepageData | null>(null);
+  const [hasLoadFailed, setHasLoadFailed] = useState(false);
+
+  const loadHomepage = () => {
+    setHasLoadFailed(false);
+    getHomepageData()
+      .then(setHomepageData)
+      .catch(error => {
+        console.error("Failed to load the front page:", error);
+        setHasLoadFailed(true);
+      });
+  };
 
   useEffect(() => {
     // Unique visitor tracking
@@ -67,9 +78,7 @@ export default function Home() {
     }, 3500);
 
     // Fetch live published homepage data from Firestore
-    getHomepageData()
-      .then(data => setHomepageData(data))
-      .catch(console.error);
+    loadHomepage();
     
     return () => clearTimeout(timer);
   }, []);
@@ -119,7 +128,11 @@ export default function Home() {
       description: "Empirical measurements, precipitation records, and spatial analysis.",
       pieces: homepageData?.modePieces.dataStories || []
     }
-  ].filter(desk => desk.pieces.length > 0 || !["field-note", "data-story"].includes(desk.modeKey));
+  ].filter(desk =>
+    // While loading, the two main desks hold their place. Afterwards a desk with nothing to add
+    // is left out: its only piece may be the lead story above.
+    homepageData ? desk.pieces.length > 0 : ["investigation", "writing"].includes(desk.modeKey)
+  );
 
   return (
     <>
@@ -254,7 +267,7 @@ export default function Home() {
             <Link href={`/read/${leadPiece.id}`} className="group block">
               <article className="rounded-3xl border border-gray-200/80 dark:border-gray-800/80 bg-white/60 dark:bg-neutral-950/40 backdrop-blur-xl p-8 sm:p-12 lg:p-16 hover:border-amber-500/40 dark:hover:border-amber-500/30 transition-all shadow-[0_8px_30px_rgba(0,0,0,0.03)] hover:shadow-xl">
                 {/* Eyebrow / Meta */}
-                <div className="flex flex-wrap items-center gap-3 text-xs font-mono uppercase tracking-widest text-neutral-500 mb-6">
+                <div className="flex flex-wrap items-center gap-3 text-xs font-mono uppercase tracking-widest text-neutral-600 dark:text-neutral-400 mb-6">
                   <span className="text-amber-900 dark:text-amber-400 bg-amber-500/10 px-2.5 py-0.5 rounded border border-amber-500/20 font-medium">
                     {leadPiece.mode || "Investigation"}
                   </span>
@@ -294,7 +307,7 @@ export default function Home() {
                 )}
 
                 {/* Footer Byline */}
-                <div className="flex items-center justify-between pt-6 border-t border-gray-200/70 dark:border-gray-800/70 text-xs text-neutral-500">
+                <div className="flex items-center justify-between pt-6 border-t border-gray-200/70 dark:border-gray-800/70 text-xs text-neutral-600 dark:text-neutral-400">
                   <span className="font-medium text-neutral-800 dark:text-neutral-200 text-sm">
                     By {leadPiece.authorName || (leadPiece as any).author || "Marrgin"}
                   </span>
@@ -305,8 +318,17 @@ export default function Home() {
               </article>
             </Link>
           ) : (
-            <div className="p-12 text-center border border-dashed border-gray-200 dark:border-gray-800 rounded-3xl">
-              <p className="font-serif text-xl text-neutral-500">Loading lead story...</p>
+            <div className="p-12 text-center border border-dashed border-gray-200 dark:border-gray-800 rounded-3xl font-serif text-xl text-neutral-600 dark:text-neutral-400">
+              {hasLoadFailed ? (
+                <div role="alert" className="space-y-4">
+                  <p>The pieces could not be loaded. Please check your connection.</p>
+                  <button type="button" onClick={loadHomepage} className="text-base underline underline-offset-4 hover:text-black dark:hover:text-white">
+                    Try again
+                  </button>
+                </div>
+              ) : (
+                <p>{homepageData ? "Nothing has been published yet." : "Loading lead story..."}</p>
+              )}
             </div>
           )}
         </section>
@@ -314,6 +336,7 @@ export default function Home() {
         {/* ------------------------------------------------------------- */}
         {/* 4. FOUR EDITORIAL DESKS (QUIET STACKED BLOCKS)                */}
         {/* ------------------------------------------------------------- */}
+        {!hasLoadFailed && editorialDesks.length > 0 && (
         <section className="max-w-5xl mx-auto px-6 sm:px-8 py-16 relative z-10 space-y-20">
           {editorialDesks.map(desk => (
             <div key={desk.id} className="space-y-6">
@@ -336,9 +359,12 @@ export default function Home() {
               </div>
 
               {/* Desk Pieces Showcase */}
-              {desk.pieces.length === 0 ? (
-                <div className="py-10 text-center text-neutral-400 font-serif text-sm border border-dashed border-gray-200/60 dark:border-gray-800/60 rounded-2xl">
-                  No published pieces in this desk yet.
+              {!homepageData ? (
+                <div role="status" className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                  <span className="sr-only">Loading {desk.title}</span>
+                  {[0, 1].map(i => (
+                    <div key={i} className="h-56 rounded-2xl bg-neutral-100 dark:bg-neutral-900 motion-safe:animate-pulse" />
+                  ))}
                 </div>
               ) : (
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
@@ -350,6 +376,7 @@ export default function Home() {
             </div>
           ))}
         </section>
+        )}
 
         {/* ------------------------------------------------------------- */}
         {/* 5. PLACES & GROUNDED REALITIES (GENUINELY DATA-DRIVEN)        */}
@@ -379,7 +406,7 @@ export default function Home() {
                   >
                     <MapPin size={13} className="text-amber-800 dark:text-amber-400 group-hover:scale-110 transition-transform" />
                     <span className="font-medium text-neutral-800 dark:text-neutral-200">{loc.name}</span>
-                    <span className="text-[10px] font-mono text-neutral-400">({loc.count})</span>
+                    <span className="text-[10px] font-mono text-neutral-600 dark:text-neutral-400">({loc.count})</span>
                   </Link>
                 ))}
                 <Link
@@ -390,8 +417,17 @@ export default function Home() {
                   <ArrowRight size={12} />
                 </Link>
               </div>
+            ) : homepageData ? (
+              <p className="text-sm text-neutral-600 dark:text-neutral-400 italic">No geographic locations logged in the archive yet.</p>
             ) : (
-              <p className="text-xs text-neutral-400 italic">No geographic locations logged in the archive yet.</p>
+              !hasLoadFailed && (
+                <div role="status" className="flex flex-wrap gap-2.5">
+                  <span className="sr-only">Loading places</span>
+                  {[0, 1, 2].map(i => (
+                    <div key={i} className="h-9 w-32 rounded-full bg-neutral-100 dark:bg-neutral-900 motion-safe:animate-pulse" />
+                  ))}
+                </div>
+              )
             )}
           </div>
         </section>
@@ -430,7 +466,7 @@ export default function Home() {
         {/* ------------------------------------------------------------- */}
         {/* 7. FOOTER                                                     */}
         {/* ------------------------------------------------------------- */}
-        <footer className="border-t border-gray-200/70 dark:border-gray-800/70 py-12 px-6 sm:px-8 text-center text-xs text-neutral-400 font-mono tracking-widest relative z-10">
+        <footer className="border-t border-gray-200/70 dark:border-gray-800/70 py-12 px-6 sm:px-8 text-center text-xs text-neutral-600 dark:text-neutral-400 font-mono tracking-widest relative z-10">
           <p>© {new Date().getFullYear()} MARRGIN · ACCRA, GHANA</p>
           <div className="flex items-center justify-center gap-4 mt-3 text-[11px] font-mono tracking-wider">
             <Link href="/privacy" className="hover:text-neutral-800 dark:hover:text-neutral-200 transition-colors">
@@ -441,7 +477,7 @@ export default function Home() {
               Terms & Conditions
             </Link>
           </div>
-          <p className="text-[10px] text-neutral-500 mt-2 font-sans">Different modes. One Marrgin.</p>
+          <p className="text-[10px] text-neutral-600 dark:text-neutral-400 mt-2 font-sans">Different modes. One Marrgin.</p>
         </footer>
       </div>
     </>

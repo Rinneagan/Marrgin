@@ -184,7 +184,7 @@ function MobileNavbarContent() {
               <nav className="flex flex-col gap-6 flex-1">
                 {navSections.map((section) => (
                   <div key={section.title} className="space-y-1">
-                    <h3 className="text-[10px] font-mono tracking-widest text-neutral-400/90 uppercase px-2 mb-1.5 font-medium">
+                    <h3 className="text-[10px] font-mono tracking-widest text-neutral-600 dark:text-neutral-400 uppercase px-2 mb-1.5 font-medium">
                       {section.title}
                     </h3>
                     <div className="space-y-0.5">
@@ -206,7 +206,7 @@ function MobileNavbarContent() {
                             <Icon 
                               size={17} 
                               strokeWidth={active ? 2 : 1.6} 
-                              className={active ? "text-amber-800 dark:text-amber-400" : "text-neutral-500"} 
+                              className={active ? "text-amber-800 dark:text-amber-400" : "text-neutral-600 dark:text-neutral-400"} 
                             />
                             <span>{item.name}</span>
                             {(item as any).badge && (
@@ -239,6 +239,7 @@ function MobileNavbarContent() {
                     >
                       Join Waitlist
                     </Link>
+                    <p className="text-center text-sm text-neutral-600 dark:text-neutral-400">Reading is free. No account needed.</p>
                   </div>
                 ) : (
                   <button

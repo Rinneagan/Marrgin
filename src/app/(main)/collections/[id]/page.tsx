@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import { useParams, useRouter } from "next/navigation";
 import { getCollectionById, getPoemById, Collection, Poem } from "@/lib/db";
 import { useAuth } from "@/context/AuthContext";
+import { getPlainText } from "@/lib/plainText";
 import Link from "next/link";
 import { ArrowLeft, Share, Lock, Heart } from "lucide-react";
 import { motion } from "framer-motion";
@@ -143,17 +144,17 @@ export default function CollectionDetailPage() {
                           {piece.mode || "Poetry"}
                         </span>
                         {piece.location && (
-                          <span className="text-[11px] text-neutral-400">· {piece.location}</span>
+                          <span className="text-[11px] text-neutral-600 dark:text-neutral-400">· {piece.location}</span>
                         )}
                       </div>
                       <h3 className="font-serif text-2xl mb-1 text-neutral-900 dark:text-neutral-100 group-hover:text-amber-900 dark:group-hover:text-amber-400 transition-colors">
                         {piece.title}
                       </h3>
-                      <p className="text-xs text-neutral-500 uppercase tracking-widest mb-2">
+                      <p className="text-xs text-neutral-600 dark:text-neutral-400 uppercase tracking-widest mb-2">
                         By {piece.authorName || "Marrgin"}
                       </p>
                       <p className="text-sm text-neutral-600 dark:text-neutral-400 line-clamp-2 leading-relaxed">
-                        {piece.subtitle || piece.centralQuestion || piece.content?.replace(/<[^>]+>/g, '').substring(0, 150) + "..."}
+                        {piece.subtitle || piece.centralQuestion || getPlainText(piece).replace(/<[^>]+>/g, '').substring(0, 150) + "..."}
                       </p>
                     </div>
                   </div>

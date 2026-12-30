@@ -110,7 +110,7 @@ function ExploreContent() {
     return (
       <div className="min-h-screen flex flex-col items-center justify-center gap-3">
         <div className="w-5 h-5 border-2 border-neutral-300 dark:border-neutral-700 border-t-neutral-900 dark:border-t-neutral-100 rounded-full animate-spin"></div>
-        <span className="text-xs font-mono uppercase tracking-widest text-neutral-400">Loading Archive</span>
+        <span className="text-xs font-mono uppercase tracking-widest text-neutral-600 dark:text-neutral-400">Loading Archive</span>
       </div>
     );
   }
@@ -128,7 +128,7 @@ function ExploreContent() {
 
         {/* Universal Search Input */}
         <div className="w-full max-w-xl relative mb-8">
-          <Search size={17} className="absolute left-4 top-1/2 -translate-y-1/2 text-neutral-400" />
+          <Search size={17} className="absolute left-4 top-1/2 -translate-y-1/2 text-neutral-600 dark:text-neutral-400" />
           <input
             type="text"
             value={searchQuery}
@@ -139,7 +139,7 @@ function ExploreContent() {
           {searchQuery && (
             <button
               onClick={() => setSearchQuery("")}
-              className="absolute right-3.5 top-1/2 -translate-y-1/2 text-neutral-400 hover:text-neutral-700 dark:hover:text-neutral-200 p-1"
+              className="absolute right-3.5 top-1/2 -translate-y-1/2 text-neutral-600 dark:text-neutral-400 hover:text-neutral-700 dark:hover:text-neutral-200 p-1"
             >
               <X size={14} />
             </button>
@@ -153,7 +153,7 @@ function ExploreContent() {
             className={`px-4 py-1.5 rounded-full transition-all flex items-center gap-1.5 ${
               viewMode === "catalogue" 
                 ? "bg-white dark:bg-neutral-950 text-neutral-900 dark:text-neutral-100 font-medium shadow-sm" 
-                : "text-neutral-500 hover:text-neutral-900 dark:hover:text-neutral-100"
+                : "text-neutral-600 dark:text-neutral-400 hover:text-neutral-900 dark:hover:text-neutral-100"
             }`}
           >
             <Layers size={13} />
@@ -164,7 +164,7 @@ function ExploreContent() {
             className={`px-4 py-1.5 rounded-full transition-all flex items-center gap-1.5 ${
               viewMode === "constellation" 
                 ? "bg-white dark:bg-neutral-950 text-neutral-900 dark:text-neutral-100 font-medium shadow-sm" 
-                : "text-neutral-500 hover:text-neutral-900 dark:hover:text-neutral-100"
+                : "text-neutral-600 dark:text-neutral-400 hover:text-neutral-900 dark:hover:text-neutral-100"
             }`}
           >
             <Sparkles size={13} />
@@ -191,7 +191,7 @@ function ExploreContent() {
                     className={`relative py-1.5 whitespace-nowrap transition-colors tracking-wide ${
                       isActive 
                         ? "text-neutral-900 dark:text-neutral-100 font-medium" 
-                        : "text-neutral-400 hover:text-neutral-700 dark:hover:text-neutral-300"
+                        : "text-neutral-600 dark:text-neutral-400 hover:text-neutral-700 dark:hover:text-neutral-300"
                     }`}
                   >
                     <span>{group.label}</span>
@@ -228,7 +228,7 @@ function ExploreContent() {
                     className={`px-3 py-1 rounded-full transition-colors ${
                       writingSubfilter === sub.id 
                         ? "bg-neutral-900 text-white dark:bg-neutral-100 dark:text-neutral-900 font-medium" 
-                        : "text-neutral-500 hover:text-neutral-800 dark:hover:text-neutral-200 bg-neutral-200/50 dark:bg-neutral-900/50"
+                        : "text-neutral-600 dark:text-neutral-400 hover:text-neutral-800 dark:hover:text-neutral-200 bg-neutral-200/50 dark:bg-neutral-900/50"
                     }`}
                   >
                     {sub.label}
@@ -240,7 +240,7 @@ function ExploreContent() {
 
           {/* Topic / Tag Chips */}
           {topics.length > 0 && <div className="flex items-center gap-2 flex-wrap text-xs">
-            <span className="text-neutral-400 font-mono text-[11px] uppercase mr-1">Filter:</span>
+            <span className="text-neutral-600 dark:text-neutral-400 font-mono text-[11px] uppercase mr-1">Filter:</span>
             {topics.map(tag => {
               const isSelected = selectedTag.toLowerCase() === tag.toLowerCase();
               return (
@@ -270,11 +270,11 @@ function ExploreContent() {
           {/* Pieces Grid */}
           <div className="pt-2">
             <div className="flex justify-between items-baseline mb-6">
-              <span className="text-xs font-mono tracking-widest uppercase text-neutral-400">
+              <span className="text-xs font-mono tracking-widest uppercase text-neutral-600 dark:text-neutral-400">
                 {filteredPieces.length} {filteredPieces.length === 1 ? "Piece" : "Pieces"} Archived
               </span>
               {searchQuery && (
-                <span className="text-xs text-neutral-500">
+                <span className="text-xs text-neutral-600 dark:text-neutral-400">
                   Matching &ldquo;{searchQuery}&rdquo;
                 </span>
               )}
@@ -285,7 +285,7 @@ function ExploreContent() {
                 <p className="font-serif text-lg text-neutral-600 dark:text-neutral-400 mb-1">
                   No pieces found matching your criteria.
                 </p>
-                <p className="text-xs text-neutral-400 max-w-sm mx-auto mb-4">
+                <p className="text-xs text-neutral-600 dark:text-neutral-400 max-w-sm mx-auto mb-4">
                   Try clearing your search query or selecting a different editorial mode.
                 </p>
                 {(searchQuery || selectedTag) && (
@@ -317,7 +317,7 @@ function ExploreContent() {
         <div className="space-y-4">
           <div className="relative w-full h-[600px] bg-neutral-900/40 dark:bg-neutral-950/60 rounded-3xl border border-neutral-200/60 dark:border-neutral-800/60 overflow-hidden">
             {filteredPieces.length === 0 ? (
-              <div className="absolute inset-0 flex items-center justify-center text-neutral-400 font-serif">
+              <div className="absolute inset-0 flex items-center justify-center text-neutral-600 dark:text-neutral-400 font-serif">
                 No stars found in this sector.
               </div>
             ) : (
@@ -346,7 +346,7 @@ function ExploreContent() {
                           {poem.mode || "Poetry"}
                         </span>
                         <p className="font-serif text-base text-neutral-900 dark:text-neutral-100 mb-0.5">{poem.title}</p>
-                        <p className="text-xs text-neutral-500">By {poem.authorName || "Marrgin"}</p>
+                        <p className="text-xs text-neutral-600 dark:text-neutral-400">By {poem.authorName || "Marrgin"}</p>
                       </div>
                     </motion.div>
                   </Link>

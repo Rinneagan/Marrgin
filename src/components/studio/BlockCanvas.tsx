@@ -5,6 +5,7 @@ import { StudioBlock, BlockType, generateBlockId } from "@/lib/studioBlocks";
 import { EditorialMode } from "@/lib/db";
 import { SlashCommandMenu } from "./SlashCommandMenu";
 import { ImageBlock } from "./ImageBlock";
+import { TableBlock } from "./TableBlock";
 import { 
   Plus, 
   Trash2, 
@@ -125,7 +126,12 @@ export function BlockCanvas({ blocks, mode, onChange, readOnly = false, fontSize
     updateBlock(block.id, {
       type,
       content: cleanedContent,
-      meta: type === "image" ? { url: "", caption: "", alt: "" } : undefined,
+      meta:
+        type === "image"
+          ? { url: "", caption: "", alt: "" }
+          : type === "table"
+          ? { rows: [["", ""], ["", ""]] }
+          : undefined,
     });
 
     setSlashMenuBlockId(null);
@@ -281,7 +287,7 @@ export function BlockCanvas({ blocks, mode, onChange, readOnly = false, fontSize
       if ((val.startsWith("- ") || val.startsWith("* ")) && block.type !== "bullet-list") {
         updateBlock(block.id, {
           type: "bullet-list",
-          content: val.replace(/^[-*]\s+/, ""),
+          content: val.replace(/^[-*]\s+/gm, ""),
         });
         return;
       }
@@ -290,7 +296,7 @@ export function BlockCanvas({ blocks, mode, onChange, readOnly = false, fontSize
       if (val.startsWith("1. ") && block.type !== "numbered-list") {
         updateBlock(block.id, {
           type: "numbered-list",
-          content: val.replace(/^1\.\s+/, ""),
+          content: val.replace(/^\d+\.\s+/gm, ""),
         });
         return;
       }
@@ -358,6 +364,17 @@ export function BlockCanvas({ blocks, mode, onChange, readOnly = false, fontSize
                 onDelete={() => deleteBlock(index)}
               />
             </div>
+          );
+        }
+
+        if (block.type === "table") {
+          return (
+            <TableBlock
+              key={block.id}
+              rows={block.meta?.rows || []}
+              onChange={(rows) => updateBlock(block.id, { meta: { rows } })}
+              onDelete={() => deleteBlock(index)}
+            />
           );
         }
 

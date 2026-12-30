@@ -110,10 +110,10 @@ export default function CommentsSection({ poemId }: CommentsSectionProps) {
     <section className="mt-16 pt-12 border-t border-gray-200/70 dark:border-gray-800/70 max-w-2xl mx-auto font-sans">
       {/* Header */}
       <div className="flex items-baseline justify-between mb-8">
-        <h3 className="font-mono text-xs uppercase tracking-[0.25em] text-neutral-400 dark:text-neutral-500 font-medium">
+        <h3 className="font-mono text-xs uppercase tracking-[0.25em] text-neutral-600 dark:text-neutral-400 font-medium">
           Comments ({comments.filter((c) => c.status === "approved" || isAdmin).length})
         </h3>
-        <span className="text-[11px] text-neutral-400 italic">
+        <span className="text-[11px] text-neutral-600 dark:text-neutral-400 italic">
           Pseudonyms are assigned automatically to readers.
         </span>
       </div>
@@ -173,11 +173,11 @@ export default function CommentsSection({ poemId }: CommentsSectionProps) {
 
       {/* Comment Stream */}
       {isLoading ? (
-        <div className="py-8 text-center text-xs text-neutral-400 italic">
+        <div className="py-8 text-center text-xs text-neutral-600 dark:text-neutral-400 italic">
           Loading comments...
         </div>
       ) : comments.length === 0 ? (
-        <div className="py-8 text-center text-xs text-neutral-400 italic border-t border-dashed border-gray-200/60 dark:border-gray-800/60">
+        <div className="py-8 text-center text-xs text-neutral-600 dark:text-neutral-400 italic border-t border-dashed border-gray-200/60 dark:border-gray-800/60">
           No comments yet. Leave the first observation.
         </div>
       ) : (
@@ -196,7 +196,7 @@ export default function CommentsSection({ poemId }: CommentsSectionProps) {
                     </span>
                   )}
                 </div>
-                <span className="text-xs text-neutral-400">
+                <span className="text-xs text-neutral-600 dark:text-neutral-400">
                   {formatRelativeTime(comment.createdAt)}
                 </span>
               </div>
@@ -208,7 +208,7 @@ export default function CommentsSection({ poemId }: CommentsSectionProps) {
 
               {/* Admin Moderation Controls */}
               {isAdmin && (
-                <div className="mt-2.5 flex items-center gap-3 text-[11px] font-mono uppercase tracking-wider text-neutral-400">
+                <div className="mt-2.5 flex items-center gap-3 text-[11px] font-mono uppercase tracking-wider text-neutral-600 dark:text-neutral-400">
                   {comment.status === "approved" ? (
                     <button
                       onClick={() => handleModerate(comment.id, "hide")}
