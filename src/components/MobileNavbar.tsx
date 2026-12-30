@@ -8,7 +8,6 @@ import {
   Home, 
   Compass, 
   Plus, 
-  BookMarked, 
   Bell, 
   User, 
   LogOut, 
@@ -78,7 +77,6 @@ function MobileNavbarContent() {
     {
       title: "Library",
       items: [
-        { name: "Anthologies", href: "/collections", icon: BookMarked },
         { name: FAVORITES_TITLE, href: FAVORITES_PATH, icon: Quote },
         { name: "About", href: "/about", icon: Info },
         ...(user ? [

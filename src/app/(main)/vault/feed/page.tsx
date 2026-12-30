@@ -54,7 +54,7 @@ export default function VaultFeedPage() {
 
   const lockVault = () => {
     sessionStorage.removeItem("vaultUnlocked");
-    router.push("/collections");
+    router.push("/explore");
   };
 
   if (loading) {

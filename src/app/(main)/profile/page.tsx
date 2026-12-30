@@ -9,7 +9,7 @@ import { getPlainText } from "@/lib/plainText";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { motion, AnimatePresence } from "framer-motion";
-import { PenTool, Heart, BookOpen, Pin, Palette, Activity, Eye, Clock, CheckCircle, ListMusic } from "lucide-react";
+import { PenTool, Heart, BookOpen, Pin, Palette, Activity, Eye, Clock, CheckCircle } from "lucide-react";
 
 const container: any = {
   hidden: { opacity: 0 },
@@ -31,7 +31,6 @@ export default function ProfilePage() {
   const [poems, setPoems] = useState<Poem[]>([]);
   const [loading, setLoading] = useState(true);
   const [theme, setTheme] = useState<"slate" | "parchment">("slate");
-  const [activeTab, setActiveTab] = useState<"poems" | "playlists">("poems");
   
   // Edit Bio state
   const [isEditing, setIsEditing] = useState(false);
@@ -217,23 +216,6 @@ export default function ProfilePage() {
             )}
           </div>
 
-          {/* Profile Tabs */}
-          <div className="flex justify-center gap-8 border-t border-gray-200 dark:border-gray-800">
-            <button 
-              onClick={() => setActiveTab("poems")}
-              className={`flex items-center gap-2 py-4 border-t-2 ${activeTab === 'poems' ? 'border-accent text-accent' : 'border-transparent text-secondary hover:text-black'}`}
-            >
-              <BookOpen size={18} />
-              <span>Poems</span>
-            </button>
-            <button 
-              onClick={() => setActiveTab("playlists")}
-              className={`flex items-center gap-2 py-4 border-t-2 ${activeTab === 'playlists' ? 'border-accent text-accent' : 'border-transparent text-secondary hover:text-black'}`}
-            >
-              <ListMusic size={18} />
-              <span>Playlists</span>
-            </button>
-          </div>
         </motion.div>
         {isAdmin && (
           <div className="mb-20">
@@ -284,14 +266,13 @@ export default function ProfilePage() {
           </div>
         )}
 
-        {/* Published Works / Playlists */}
+        {/* Published Works */}
         <div>
           <h2 className={`font-serif text-3xl mb-8 border-b pb-4 ${theme === 'parchment' ? 'border-amber-900/20' : 'border-gray-100 dark:border-gray-800'}`}>
-            {activeTab === "poems" ? "Complete Collection" : "Curated Playlists"}
+            Complete Collection
           </h2>
           
-          {activeTab === "poems" && (
-            poems.length === 0 ? (
+          {poems.length === 0 ? (
             <p className="text-secondary text-center py-8">No poems published yet.</p>
           ) : (
             <motion.div 
@@ -328,35 +309,6 @@ export default function ProfilePage() {
                   </Link>
                 </motion.div>
               ))}
-            </motion.div>
-          ))}
-
-          {activeTab === "playlists" && (
-            <motion.div
-              variants={container}
-              initial="hidden"
-              animate="show"
-              className="grid grid-cols-1 md:grid-cols-2 gap-6"
-            >
-              {profile?.playlists && profile.playlists.length > 0 ? (
-                profile.playlists.map((playlist: any) => (
-                  <motion.div variants={item} key={playlist.id}>
-                    <Link href={`/playlist/${playlist.id}`}>
-                      <div className={`p-8 border rounded-3xl group hover:border-accent transition-colors ${theme === 'parchment' ? 'bg-[#eee4cf]/50 border-amber-900/10' : 'bg-white/40 dark:bg-black/20 border-white/40 dark:border-white/10'}`}>
-                        <h3 className="font-serif text-2xl mb-4 group-hover:text-accent transition-colors">{playlist.name}</h3>
-                        <p className="text-secondary text-sm uppercase tracking-widest mb-6">
-                          {playlist.poemIds.length} Poems
-                        </p>
-                      </div>
-                    </Link>
-                  </motion.div>
-                ))
-              ) : (
-                <div className="col-span-full py-20 text-center border border-dashed border-gray-200 dark:border-gray-800 rounded-3xl">
-                  <p className="text-secondary text-lg mb-2">No playlists created yet.</p>
-                  <p className="text-sm text-gray-600">Save poems to playlists while reading.</p>
-                </div>
-              )}
             </motion.div>
           )}
         </div>

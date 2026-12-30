@@ -5,11 +5,18 @@ const nextConfig = {
   htmlLimitedBots: /.*/,
   // The author's two earlier accounts lead to the main profile
   async redirects() {
-    return ["trWzgTvRoCV3vsy8KRvQAHB5bPP2", "O0ePpSc6JTUrMKZ0cLZ2FM7eGPh2"].map(id => ({
+    const oldProfiles = ["trWzgTvRoCV3vsy8KRvQAHB5bPP2", "O0ePpSc6JTUrMKZ0cLZ2FM7eGPh2"].map(id => ({
       source: `/user/${id}`,
       destination: "/user/54WZPYBFR8VIPv9qpIDn1FI0bcz1",
       permanent: false,
     }));
+    // Anthologies were removed for now. Saved ones are still in the database.
+    const oldAnthologies = ["/collections/:id*", "/playlist/:id*"].map(source => ({
+      source,
+      destination: "/explore",
+      permanent: false,
+    }));
+    return [...oldProfiles, ...oldAnthologies];
   },
   async headers() {
     return [
