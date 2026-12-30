@@ -1,5 +1,6 @@
 import React from "react";
 import Link from "next/link";
+import CoverFog from "@/components/CoverFog";
 import FollowButton from "@/components/FollowButton";
 import BookmarkButton from "@/components/BookmarkButton";
 import LikeButton from "@/components/LikeButton";
@@ -47,7 +48,7 @@ export default function PieceHeader({
       {/* Optional Editorial Mode Tag */}
       {mode !== "poetry" && (
         <div className="mb-4">
-          <span className="text-[11px] font-mono uppercase tracking-widest px-3 py-1 rounded-full bg-white/[0.04] border border-gray-200 dark:border-gray-800 text-gray-500 dark:text-gray-400">
+          <span className="text-[13px] font-mono uppercase tracking-widest px-3 py-1 rounded-full bg-white/[0.04] border border-gray-200 dark:border-gray-800 text-gray-600 dark:text-gray-400">
             {mode.replace("-", " ")}
           </span>
         </div>
@@ -59,10 +60,7 @@ export default function PieceHeader({
           <div className="w-full h-[35vh] md:h-[48vh] relative rounded-2xl overflow-hidden shadow-2xl border border-gray-100 dark:border-gray-900">
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img src={piece.coverImage} alt={piece.coverAlt || piece.title || "Cover"} className="w-full h-full object-cover" />
-            {/* The fade suits poems and essays. News photographs are shown as they are. */}
-            {(mode === "poetry" || mode === "essay") && (
-              <div className="absolute inset-0 bg-gradient-to-t from-[#fdfbf7] dark:from-[#0a0a0a] via-transparent to-transparent" />
-            )}
+            <CoverFog mode={mode} />
           </div>
           {piece.coverCaption && (
             <figcaption className="text-center font-sans text-sm text-gray-600 dark:text-gray-400 mt-2.5 italic">
@@ -113,30 +111,30 @@ export default function PieceHeader({
       )}
 
       {/* Secondary Metadata Row (Date, Updated, Location, Reading Time, Anthology) */}
-      <div className="mt-6 pt-4 border-t border-dashed border-gray-100 dark:border-gray-900 flex flex-wrap items-center justify-between gap-4 font-sans text-xs text-gray-600 dark:text-gray-400 uppercase tracking-widest">
+      <div className="mt-6 pt-4 border-t border-dashed border-gray-100 dark:border-gray-900 flex flex-wrap items-center justify-between gap-4 font-sans text-sm text-gray-600 uppercase tracking-widest">
         <div className="flex flex-wrap items-center gap-4">
           {shownDate && (
             <span className="flex items-center gap-1.5">
-              <Calendar size={13} className="text-gray-600 dark:text-gray-400" />
+              <Calendar size={13} className="text-gray-600" />
               {shownDate}
             </span>
           )}
 
           {showUpdated && (
-            <span className="text-gray-600 dark:text-gray-400 font-normal lowercase">
+            <span className="text-gray-600 font-normal lowercase">
               (updated {formattedUpdatedDate})
             </span>
           )}
 
           {piece.location?.trim() && (
-            <span className="flex items-center gap-1.5 text-gray-600 dark:text-gray-400">
+            <span className="flex items-center gap-1.5 text-gray-600">
               <MapPin size={13} className="text-accent" />
               {piece.location.trim()}
             </span>
           )}
 
           {readingTimeText && (
-            <span className="flex items-center gap-1.5 text-gray-600 dark:text-gray-400">
+            <span className="flex items-center gap-1.5 text-gray-600">
               <Clock size={13} />
               {readingTimeText}
             </span>
@@ -145,17 +143,17 @@ export default function PieceHeader({
 
         <button
           onClick={onSaveToPlaylist}
-          className="flex items-center gap-1.5 px-3 py-1.5 rounded-full transition-all bg-white/40 dark:bg-black/20 border border-gray-200 dark:border-gray-800 text-gray-600 dark:text-gray-400 hover:text-black dark:hover:text-white hover:border-accent"
+          className="flex items-center gap-1.5 px-3 py-1.5 rounded-full transition-all bg-white/40 dark:bg-black/20 border border-gray-200 dark:border-gray-800 text-gray-600 hover:text-black dark:hover:text-white hover:border-accent"
         >
           <ListPlus size={14} />
-          <span className="text-[11px] font-medium font-sans">Save to Anthology</span>
+          <span className="text-[13px] font-medium font-sans">Save to Anthology</span>
         </button>
       </div>
 
       {/* Prominently Featured: THE QUESTION (Investigation Mode or Data Story Mode) */}
       {(mode === "investigation" || mode === "data-story") && piece.centralQuestion && (
         <div className="mt-8 p-6 md:p-8 rounded-2xl bg-white/[0.03] dark:bg-white/[0.02] border border-accent/40 dark:border-accent/30 shadow-sm relative overflow-hidden">
-          <div className="flex items-center gap-2 text-xs font-mono uppercase tracking-widest text-accent font-semibold mb-2">
+          <div className="flex items-center gap-2 text-sm font-mono uppercase tracking-widest text-accent font-semibold mb-2">
             <HelpCircle size={15} />
             <span>The Reporting Question</span>
           </div>

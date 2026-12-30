@@ -144,10 +144,10 @@ export default function SignupPage() {
               </div>
             </div>
             {usernameAvailable === false && (
-              <p className="text-xs text-red-500 mt-1 ml-1">This username is taken</p>
+              <p className="text-sm text-red-500 mt-1 ml-1">This username is taken</p>
             )}
             {usernameAvailable === true && (
-              <p className="text-xs text-green-600 dark:text-green-400 mt-1 ml-1">Username available</p>
+              <p className="text-sm text-green-600 dark:text-green-400 mt-1 ml-1">Username available</p>
             )}
           </div>
 

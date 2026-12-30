@@ -43,7 +43,7 @@ export default function BookmarkButton({ poemId }: { poemId: string }) {
       className={`p-2 rounded-full transition-all duration-300 ${
         isBookmarked 
           ? "bg-accent/10 text-accent" 
-          : "text-gray-600 dark:text-gray-400 hover:bg-gray-100 hover:text-gray-600"
+          : "text-gray-600 hover:bg-gray-100 hover:text-gray-600"
       } ${isAnimating ? "scale-110" : "scale-100"}`}
       title={isBookmarked ? "Remove from Collections" : "Save to Collection"}
     >

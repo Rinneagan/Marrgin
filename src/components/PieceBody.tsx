@@ -37,7 +37,7 @@ export default function PieceBody({
       {mode === "poetry" && (
         <>
           {piece.epigraph && (
-            <div className="mb-14 italic text-sm text-gray-500 dark:text-gray-400 text-right max-w-sm ml-auto border-r-2 border-gray-200 dark:border-gray-800 pr-4 font-serif">
+            <div className="mb-14 italic text-sm text-gray-600 dark:text-gray-400 text-right max-w-sm ml-auto border-r-2 border-gray-200 dark:border-gray-800 pr-4 font-serif">
               {piece.epigraph}
             </div>
           )}
@@ -70,7 +70,7 @@ export default function PieceBody({
           )}
 
           {piece.footnote && (
-            <div className="mt-14 pt-8 border-t border-gray-100 dark:border-gray-800 text-sm text-gray-500 dark:text-gray-400 font-serif">
+            <div className="mt-14 pt-8 border-t border-gray-100 dark:border-gray-800 text-sm text-gray-600 dark:text-gray-400 font-serif">
               * {piece.footnote}
             </div>
           )}
@@ -113,7 +113,7 @@ export default function PieceBody({
           />
 
           {piece.footnote && (
-            <div className="mt-14 pt-6 border-t border-gray-200 dark:border-gray-800 text-sm text-gray-500 dark:text-gray-400 font-serif">
+            <div className="mt-14 pt-6 border-t border-gray-200 dark:border-gray-800 text-sm text-gray-600 dark:text-gray-400 font-serif">
               * {piece.footnote}
             </div>
           )}
@@ -153,7 +153,7 @@ export default function PieceBody({
           <CorrectionsNotice corrections={piece.corrections} />
 
           {piece.footnote && (
-            <div className="mt-10 pt-6 border-t border-gray-100 dark:border-gray-900 text-xs text-gray-600 dark:text-gray-400 font-sans">
+            <div className="mt-10 pt-6 border-t border-gray-100 dark:border-gray-900 text-sm text-gray-600 dark:text-gray-400 font-sans">
               * {piece.footnote}
             </div>
           )}
@@ -172,7 +172,7 @@ export default function PieceBody({
           />
 
           {piece.footnote && (
-            <div className="mt-10 pt-6 border-t border-gray-100 dark:border-gray-900 text-xs text-gray-600 dark:text-gray-400 font-sans">
+            <div className="mt-10 pt-6 border-t border-gray-100 dark:border-gray-900 text-sm text-gray-600 dark:text-gray-400 font-sans">
               * {piece.footnote}
             </div>
           )}

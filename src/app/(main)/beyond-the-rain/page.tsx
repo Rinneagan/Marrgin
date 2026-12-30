@@ -88,7 +88,7 @@ export default function BeyondTheRainPage() {
               <p className="font-serif italic text-3xl md:text-5xl lg:text-6xl text-neutral-900 dark:text-neutral-100 mb-6 leading-tight">
                 &ldquo;Water is never just weather. In Ghana, it is drainage, politics, concrete, and memory.&rdquo;
               </p>
-              <p className="text-sm md:text-base text-neutral-500 dark:text-neutral-400 font-mono tracking-[0.25em] uppercase">
+              <p className="text-sm md:text-base text-neutral-600 dark:text-neutral-400 font-mono tracking-[0.25em] uppercase">
                 — Beyond the Rain in Ghana
               </p>
             </motion.div>
@@ -127,7 +127,7 @@ export default function BeyondTheRainPage() {
                 {synthesis.patterns.map((pattern: ArchivePattern, idx: number) => (
                   <div key={idx} className="py-5 space-y-2">
                     <div className="flex items-center gap-3">
-                      <span className="font-mono text-xs uppercase tracking-widest text-neutral-500 dark:text-neutral-400">
+                      <span className="font-mono text-sm uppercase tracking-widest text-neutral-600 dark:text-neutral-400">
                         {getClassificationLabel(pattern.classification)}
                       </span>
                     </div>
@@ -137,7 +137,7 @@ export default function BeyondTheRainPage() {
                     </p>
 
                     {pattern.supportingPieces && pattern.supportingPieces.length > 0 && (
-                      <div className="flex flex-wrap items-center gap-x-3 gap-y-1 pt-1 text-xs font-mono text-neutral-500 dark:text-neutral-400">
+                      <div className="flex flex-wrap items-center gap-x-3 gap-y-1 pt-1 text-sm font-mono text-neutral-600 dark:text-neutral-400">
                         <span>Supporting reporting:</span>
                         {pattern.supportingPieces.map((sp, pIdx) => (
                           <Link
@@ -172,13 +172,13 @@ export default function BeyondTheRainPage() {
             <h2 className="font-serif text-2xl sm:text-3xl text-neutral-900 dark:text-neutral-100">
               Reporting
             </h2>
-            <span className="text-xs font-mono text-neutral-500 dark:text-neutral-400">
+            <span className="text-sm font-mono text-neutral-600 dark:text-neutral-400">
               {pieces.length} {pieces.length === 1 ? "dispatch" : "dispatches"}
             </span>
           </div>
 
           {isLoadingPieces ? (
-            <div className="py-12 text-center font-serif italic text-neutral-600 dark:text-neutral-400">
+            <div className="py-12 text-center font-serif italic text-neutral-600">
               Loading dispatches...
             </div>
           ) : pieces.length === 0 ? (
@@ -189,7 +189,7 @@ export default function BeyondTheRainPage() {
               <div>
                 <Link
                   href="/write"
-                  className="inline-flex items-center gap-1 text-xs font-mono uppercase tracking-wider text-neutral-600 dark:text-neutral-400 hover:text-neutral-900 dark:hover:text-neutral-100 underline underline-offset-4"
+                  className="inline-flex items-center gap-1 text-sm font-mono uppercase tracking-wider text-neutral-600 dark:text-neutral-400 hover:text-neutral-900 dark:hover:text-neutral-100 underline underline-offset-4"
                 >
                   <span>Open Writing Desk</span>
                   <ArrowRight size={12} />
@@ -200,7 +200,7 @@ export default function BeyondTheRainPage() {
             <div className="divide-y divide-neutral-200 dark:divide-neutral-800">
               {pieces.map((piece) => (
                 <article key={piece.id} className="py-8 space-y-3 group">
-                  <div className="flex flex-wrap items-center gap-3 text-xs font-mono text-neutral-500 dark:text-neutral-400">
+                  <div className="flex flex-wrap items-center gap-3 text-sm font-mono text-neutral-600 dark:text-neutral-400">
                     {piece.location && (
                       <span className="inline-flex items-center gap-1">
                         <MapPin size={11} /> {piece.location}
@@ -222,14 +222,14 @@ export default function BeyondTheRainPage() {
 
                   {piece.centralQuestion && (
                     <p className="font-serif text-sm text-neutral-700 dark:text-neutral-300">
-                      <span className="font-mono uppercase text-[10px] tracking-wider text-neutral-600 dark:text-neutral-400 block mb-1">
+                      <span className="font-mono uppercase text-[13px] tracking-wider text-neutral-600 block mb-1">
                         Central Question
                       </span>
                       {piece.centralQuestion}
                     </p>
                   )}
 
-                  <div className="pt-2 flex items-center justify-between text-xs font-mono text-neutral-500 dark:text-neutral-400">
+                  <div className="pt-2 flex items-center justify-between text-sm font-mono text-neutral-600 dark:text-neutral-400">
                     <span>{piece.authorName || "Ebenezer Essel"}</span>
                     <Link
                       href={`/read/${piece.id}`}

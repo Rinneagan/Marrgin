@@ -67,7 +67,8 @@ export default function PoemRenderer({
         <div 
           key={`line-${currentIdx}`}
           onClick={() => onLineClick?.(currentIdx)}
-          className={`relative transition-all duration-700 ${onLineClick ? "cursor-pointer hover:text-accent" : ""}`}
+          data-poem-line
+          className={`relative transition-colors duration-700 ${onLineClick ? "cursor-pointer hover:text-accent" : ""}`}
         >
           {hasEcho && (
             <div className="absolute -left-6 top-1/2 -translate-y-1/2 w-2 h-2 rounded-full bg-accent/50 shadow-[0_0_8px_rgba(var(--accent),0.8)] animate-pulse" title="This line has echoes" />
@@ -79,21 +80,20 @@ export default function PoemRenderer({
     });
   };
 
-  const defaultPoemSizeClass = 
-    fontSize === 'small' ? "font-poem text-xl md:text-2xl lg:text-3xl text-center leading-[2.2] tracking-wide" :
-    fontSize === 'large' ? "font-poem text-3xl md:text-4xl lg:text-5xl text-center leading-[2.8] tracking-wide" :
-    "font-poem text-2xl md:text-3xl lg:text-4xl text-center leading-[2.5] tracking-wide";
+  // The text shrinks a little, down to a readable minimum, so the longest line fits the screen in one piece.
+  const longestLine = Math.max(1, ...content.replace(/<\/?fold>/g, "").split("\n").map(line => line.trim().length));
 
   return (
-    <div className={`
-      ${aesthetic === 'typewriter' ? "font-mono text-xl md:text-2xl tracking-tight leading-[2.5]" : ""}
+    <div className="poem-frame"><div className={`
+      ${aesthetic === 'typewriter' ? "font-mono text-xl md:text-2xl tracking-tight poem-lines" : ""}
       ${aesthetic === 'brutalist' ? "font-sans font-black uppercase text-3xl md:text-5xl lg:text-7xl tracking-tighter leading-[1.1]" : ""}
-      ${!aesthetic || aesthetic === 'default' ? defaultPoemSizeClass : ""}
+      ${!aesthetic || aesthetic === 'default' ? `font-poem text-center poem-lines poem-fit poem-${fontSize}` : ""}
       text-gray-800 dark:text-gray-200
     `}
+      style={{ "--longest-line": longestLine } as React.CSSProperties}
     >
       {blocks.map((block, i) => renderBlock(block, i))}
-    </div>
+    </div></div>
   );
 }
 
@@ -118,7 +118,7 @@ const FoldedBlock = ({ text }: { text: string }) => {
       ) : (
         <div className="animate-in fade-in slide-in-from-top-4 duration-700">
           {text.split('\n').map((line, idx) => (
-            <div key={idx}>{line ? emotionalTypography(line) : <br/>}</div>
+            <div key={idx} data-poem-line>{line ? emotionalTypography(line) : <br/>}</div>
           ))}
         </div>
       )}

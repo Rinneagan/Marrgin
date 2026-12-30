@@ -16,7 +16,7 @@ function SuggestedPiece({ label, piece }: { label: string; piece: Piece }) {
 
   return (
     <section>
-      <h2 className="font-mono text-xs uppercase tracking-[0.25em] text-neutral-500 dark:text-neutral-400 font-medium mb-4 px-1">
+      <h2 className="font-mono text-sm uppercase tracking-[0.25em] text-neutral-600 dark:text-neutral-400 font-medium mb-4 px-1">
         {label}
       </h2>
       <Link
@@ -33,7 +33,7 @@ function SuggestedPiece({ label, piece }: { label: string; piece: Piece }) {
           />
         )}
         <span className="flex-1 min-w-0">
-          <span className="block text-[11px] uppercase tracking-widest text-neutral-500 dark:text-neutral-400 mb-1">
+          <span className="block text-[13px] uppercase tracking-widest text-neutral-600 dark:text-neutral-400 mb-1">
             {(piece.mode || "poetry").replace("-", " ")}
           </span>
           <span className="block font-serif text-2xl md:text-3xl leading-tight text-neutral-900 dark:text-neutral-100 group-hover:underline underline-offset-4 decoration-1">

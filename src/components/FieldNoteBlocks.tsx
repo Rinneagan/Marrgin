@@ -45,10 +45,10 @@ export default function FieldNoteBlocks({
       {obsText && (
         <div className="rounded-2xl p-6 md:p-8 bg-black/[0.02] dark:bg-white/[0.02] border border-gray-200 dark:border-gray-800 relative">
           <div className="flex items-center gap-2 mb-3">
-            <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-mono uppercase tracking-wider font-semibold bg-blue-500/10 text-blue-600 dark:text-blue-400 border border-blue-500/20">
+            <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-sm font-mono uppercase tracking-wider font-semibold bg-blue-500/10 text-blue-600 dark:text-blue-400 border border-blue-500/20">
               <Eye size={12} /> Observation
             </span>
-            <span className="text-xs text-gray-600 dark:text-gray-400 font-mono">Empirical record</span>
+            <span className="text-sm text-gray-600 font-mono">Empirical record</span>
           </div>
           <div className="font-serif text-lg md:text-xl text-gray-900 dark:text-gray-100 leading-relaxed whitespace-pre-wrap">
             <InlineText text={obsText} />
@@ -60,10 +60,10 @@ export default function FieldNoteBlocks({
       {findText && (
         <div className="rounded-2xl p-6 md:p-8 bg-amber-500/[0.03] dark:bg-amber-500/[0.02] border border-amber-500/20 relative">
           <div className="flex items-center gap-2 mb-3">
-            <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-mono uppercase tracking-wider font-semibold bg-amber-500/10 text-amber-600 dark:text-amber-400 border border-amber-500/20">
+            <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-sm font-mono uppercase tracking-wider font-semibold bg-amber-500/10 text-amber-600 dark:text-amber-400 border border-amber-500/20">
               <Search size={12} /> Finding
             </span>
-            <span className="text-xs text-gray-600 dark:text-gray-400 font-mono">Evidentiary conclusion</span>
+            <span className="text-sm text-gray-600 font-mono">Evidentiary conclusion</span>
           </div>
           <div className="font-serif text-lg md:text-xl text-gray-900 dark:text-gray-100 leading-relaxed whitespace-pre-wrap">
             <InlineText text={findText} />
@@ -75,10 +75,10 @@ export default function FieldNoteBlocks({
       {infText && (
         <div className="rounded-2xl p-6 md:p-8 bg-purple-500/[0.03] dark:bg-purple-500/[0.02] border border-purple-500/20 relative">
           <div className="flex items-center gap-2 mb-3">
-            <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-mono uppercase tracking-wider font-semibold bg-purple-500/10 text-purple-600 dark:text-purple-400 border border-purple-500/20">
+            <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-sm font-mono uppercase tracking-wider font-semibold bg-purple-500/10 text-purple-600 dark:text-purple-400 border border-purple-500/20">
               <Sparkles size={12} /> Inference
             </span>
-            <span className="text-xs text-gray-600 dark:text-gray-400 font-mono">Analytical interpretation</span>
+            <span className="text-sm text-gray-600 font-mono">Analytical interpretation</span>
           </div>
           <div className="font-serif text-lg md:text-xl text-gray-800 dark:text-gray-200 leading-relaxed italic whitespace-pre-wrap">
             <InlineText text={infText} />

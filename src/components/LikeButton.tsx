@@ -50,7 +50,7 @@ export default function LikeButton({ poemId, initialLikesCount = 0 }: { poemId: 
     <button
       onClick={toggleLike}
       className={`flex items-center gap-2 transition-colors relative group ${
-        isLiked ? "text-red-500" : "text-gray-600 dark:text-gray-400 hover:text-red-400"
+        isLiked ? "text-red-500" : "text-gray-600 hover:text-red-400"
       }`}
       title={isLiked ? "Unlike" : "Like"}
     >

@@ -1,5 +1,6 @@
 "use client";
 
+import CoverFog from "@/components/CoverFog";
 import React, { createContext, useContext } from "react";
 import { getPlainText } from "@/lib/plainText";
 import Link from "next/link";
@@ -30,23 +31,24 @@ export default function PieceCard({ piece, children, className = "" }: PieceCard
   return (
     <PieceCardContext.Provider value={{ piece }}>
       <article 
-        className={`w-full bg-white/70 dark:bg-black/60 backdrop-blur-xl border border-gray-200/80 dark:border-gray-800/80 rounded-2xl p-7 md:p-8 shadow-[0_4px_24px_rgba(0,0,0,0.02)] hover:shadow-[0_8px_30px_rgba(0,0,0,0.06)] dark:hover:border-gray-700/80 transition-all overflow-hidden relative group ${className}`}
+        className={`piece-card w-full h-full bg-white/70 dark:bg-black/60 backdrop-blur-xl border border-gray-200/80 dark:border-gray-800/80 rounded-2xl shadow-[0_4px_24px_rgba(0,0,0,0.02)] hover:shadow-[0_8px_30px_rgba(0,0,0,0.06)] dark:hover:border-gray-700/80 transition-all overflow-hidden relative group ${className}`}
       >
+        <div className="piece-card-layout flex flex-col h-full">
         {piece.coverImage && (
-          <div className="absolute top-0 left-0 w-full h-40 opacity-70 group-hover:opacity-85 transition-opacity z-0 overflow-hidden pointer-events-none">
-            <div className="absolute inset-0 bg-gradient-to-b from-transparent via-[#fbf9f5]/80 to-[#fbf9f5] dark:via-[#09090b]/80 dark:to-[#09090b] z-10"></div>
+          <div className="piece-card-cover relative overflow-hidden">
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img 
               src={piece.coverImage} 
               alt={piece.coverAlt || (piece.title ? `${piece.title} cover image` : "Editorial cover photograph")} 
               loading="lazy"
               decoding="async"
-              className="w-full h-full object-cover" 
+              className="w-full h-auto bg-neutral-100 dark:bg-neutral-900" 
             />
+            <CoverFog mode={piece.mode} />
           </div>
         )}
         
-        <div className={`relative z-10 flex flex-col h-full ${piece.coverImage ? 'pt-16' : ''}`}>
+        <div className="piece-card-words flex flex-col flex-1 p-7 md:p-8">
           {children ? children : (
             <>
               <PieceCard.Eyebrow />
@@ -56,6 +58,7 @@ export default function PieceCard({ piece, children, className = "" }: PieceCard
               <PieceCard.Meta />
             </>
           )}
+        </div>
         </div>
       </article>
     </PieceCardContext.Provider>
@@ -88,12 +91,12 @@ PieceCard.Eyebrow = function PieceCardEyebrow({ className = "" }: { className?: 
 
   return (
     <div className={`flex items-center gap-2 mb-3.5 ${className}`}>
-      <span className={`inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-medium tracking-widest uppercase border ${modeConfig.color}`}>
+      <span className={`inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[13px] font-medium tracking-widest uppercase border ${modeConfig.color}`}>
         <Icon size={11} strokeWidth={1.75} />
         {modeConfig.label}
       </span>
       {piece.aesthetic && piece.aesthetic !== "default" && piece.aesthetic !== "poetry" && (
-        <span className="text-[11px] uppercase tracking-wider text-neutral-600 dark:text-neutral-400 font-sans">
+        <span className="text-[13px] uppercase tracking-wider text-neutral-600 font-sans">
           · {piece.aesthetic}
         </span>
       )}
@@ -150,7 +153,7 @@ function InvestigationContext() {
   if (piece.centralQuestion) {
     return (
       <div className="mb-6 p-4 rounded-xl bg-amber-50/50 dark:bg-amber-950/15 border border-amber-200/60 dark:border-amber-900/40">
-        <div className="flex items-center gap-1.5 text-xs font-mono tracking-widest text-amber-900 dark:text-amber-400 uppercase mb-1">
+        <div className="flex items-center gap-1.5 text-sm font-mono tracking-widest text-amber-900 dark:text-amber-400 uppercase mb-1">
           <HelpCircle size={12} />
           <span>The Question</span>
         </div>
@@ -170,7 +173,7 @@ function FieldNoteContext() {
   if (piece.observation) {
     return (
       <div className="mb-6 p-4 rounded-xl bg-emerald-50/40 dark:bg-emerald-950/15 border border-emerald-200/50 dark:border-emerald-900/30">
-        <div className="flex items-center gap-1.5 text-xs font-mono tracking-widest text-emerald-900 dark:text-emerald-400 uppercase mb-1">
+        <div className="flex items-center gap-1.5 text-sm font-mono tracking-widest text-emerald-900 dark:text-emerald-400 uppercase mb-1">
           <Eye size={12} />
           <span>Direct Observation</span>
         </div>
@@ -191,11 +194,11 @@ function DataStoryContext() {
     <div className="mb-6">
       {piece.datasetName && (
         <div className="flex items-center gap-2 mb-2">
-          <span className="text-xs font-mono tracking-widest text-sky-800 dark:text-sky-400 uppercase bg-sky-500/10 px-2 py-0.5 rounded border border-sky-500/20 line-clamp-1">
+          <span className="text-sm font-mono tracking-widest text-sky-800 dark:text-sky-400 uppercase bg-sky-500/10 px-2 py-0.5 rounded border border-sky-500/20 line-clamp-1">
             {piece.datasetName}
           </span>
           {piece.dataUnits && (
-            <span className="text-xs text-neutral-500 dark:text-neutral-400">
+            <span className="text-sm text-neutral-600 dark:text-neutral-400">
               ({piece.dataUnits})
             </span>
           )}
@@ -258,7 +261,7 @@ PieceCard.Meta = function PieceCardMeta({ className = "" }: { className?: string
   };
 
   return (
-    <div className={`mt-auto pt-4 border-t border-gray-200/70 dark:border-gray-800/70 flex flex-wrap items-center justify-between gap-3 text-xs text-neutral-500 dark:text-neutral-400 ${className}`}>
+    <div className={`mt-auto pt-4 border-t border-gray-200/70 dark:border-gray-800/70 flex flex-wrap items-center justify-between gap-3 text-sm text-neutral-600 dark:text-neutral-400 ${className}`}>
       {/* Left: Author & Location */}
       <div className="flex items-center gap-3 flex-wrap">
         {authorId ? (
@@ -278,7 +281,7 @@ PieceCard.Meta = function PieceCardMeta({ className = "" }: { className?: string
 
         {/* Location: Shown ONLY if it exists! */}
         {piece.location && piece.location.trim().length > 0 && (
-          <span className="inline-flex items-center gap-1 text-neutral-500 dark:text-neutral-400">
+          <span className="inline-flex items-center gap-1 text-neutral-600 dark:text-neutral-400">
             <MapPin size={11} className="text-amber-700/80 dark:text-amber-400/80" />
             {piece.location.trim()}
           </span>
@@ -287,7 +290,7 @@ PieceCard.Meta = function PieceCardMeta({ className = "" }: { className?: string
 
       {/* Right: Reading Time & Actions */}
       <div className="flex items-center gap-4">
-        <span className="tracking-wider uppercase font-mono text-[11px]">
+        <span className="tracking-wider uppercase font-mono text-[13px]">
           {getReadingTime()}
         </span>
         <div className="flex items-center gap-3">

@@ -169,7 +169,7 @@ function LeftSidebarContent() {
                     animate={{ opacity: 1, y: 4, scale: 1 }}
                     exit={{ opacity: 0, y: -6, scale: 0.98 }}
                     transition={{ duration: 0.15 }}
-                    className="absolute top-full left-0 right-0 mt-1 bg-white dark:bg-neutral-950 border border-gray-200 dark:border-gray-800 rounded-xl p-1.5 shadow-xl z-50 text-xs font-sans"
+                    className="absolute top-full left-0 right-0 mt-1 bg-white dark:bg-neutral-950 border border-gray-200 dark:border-gray-800 rounded-xl p-1.5 shadow-xl z-50 text-sm font-sans"
                   >
                     {[
                       { mode: "poetry", label: "Poetry", icon: Feather },
@@ -184,7 +184,7 @@ function LeftSidebarContent() {
                         onClick={() => setIsNewPieceOpen(false)}
                         className="flex items-center gap-2.5 px-3 py-2 rounded-lg text-neutral-700 dark:text-neutral-300 hover:text-black dark:hover:text-white hover:bg-gray-100 dark:hover:bg-neutral-900 transition-colors"
                       >
-                        <item.icon size={13} className="text-neutral-600 dark:text-neutral-400" />
+                        <item.icon size={13} className="text-neutral-600" />
                         <span>{item.label}</span>
                       </Link>
                     ))}
@@ -209,7 +209,7 @@ function LeftSidebarContent() {
         {navSections.map((section) => (
           <div key={section.title} className="space-y-1">
             {!isCollapsed ? (
-              <h3 className="text-[10px] font-mono tracking-widest text-neutral-600 dark:text-neutral-400 uppercase px-3 mb-2 font-medium">
+              <h3 className="text-[13px] font-mono tracking-widest text-neutral-600 uppercase px-3 mb-2 font-medium">
                 {section.title}
               </h3>
             ) : (
@@ -236,7 +236,7 @@ function LeftSidebarContent() {
                       <Icon 
                         strokeWidth={active ? 2 : 1.6} 
                         size={18} 
-                        className={active ? "text-amber-900 dark:text-amber-400" : "text-neutral-600 dark:text-neutral-400 group-hover:text-neutral-800 dark:group-hover:text-neutral-200 transition-colors"}
+                        className={active ? "text-amber-900 dark:text-amber-400" : "text-neutral-600 group-hover:text-neutral-800 dark:group-hover:text-neutral-200 transition-colors"}
                       />
                       {(item as any).badge && (
                         <span className="absolute -top-0.5 -right-0.5 w-2 h-2 bg-red-500 rounded-full"></span>
@@ -263,7 +263,7 @@ function LeftSidebarContent() {
                 <SurpriseButton
                   showLabel={!isCollapsed}
                   iconSize={18}
-                  iconClassName="text-neutral-600 dark:text-neutral-400 group-hover:text-neutral-800 dark:group-hover:text-neutral-200 transition-colors"
+                  iconClassName="text-neutral-600 group-hover:text-neutral-800 dark:group-hover:text-neutral-200 transition-colors"
                   className="flex items-center gap-3 px-3 py-2 w-full rounded-xl text-sm font-medium transition-all group text-neutral-600 dark:text-neutral-400 hover:text-neutral-900 dark:hover:text-neutral-100 hover:bg-neutral-50 dark:hover:bg-neutral-900/40"
                 />
               )}
@@ -279,14 +279,14 @@ function LeftSidebarContent() {
             {!isCollapsed ? (
               <Link 
                 href="/login" 
-                className="text-center text-xs font-medium text-neutral-600 dark:text-neutral-400 hover:text-black dark:hover:text-white py-1.5 transition-colors"
+                className="text-center text-sm font-medium text-neutral-600 dark:text-neutral-400 hover:text-black dark:hover:text-white py-1.5 transition-colors"
               >
                 Sign In
               </Link>
             ) : null}
             <Link 
               href="/signup" 
-              className={`bg-neutral-900 text-white dark:bg-neutral-100 dark:text-neutral-900 rounded-xl ${isCollapsed ? 'py-2 px-0 flex justify-center' : 'py-2 px-4'} text-center text-xs font-medium hover:bg-neutral-800 dark:hover:bg-neutral-200 transition-colors shadow-sm`}
+              className={`bg-neutral-900 text-white dark:bg-neutral-100 dark:text-neutral-900 rounded-xl ${isCollapsed ? 'py-2 px-0 flex justify-center' : 'py-2 px-4'} text-center text-sm font-medium hover:bg-neutral-800 dark:hover:bg-neutral-200 transition-colors shadow-sm`}
             >
               {isCollapsed ? <User size={15} /> : "Join Waitlist"}
             </Link>
@@ -298,7 +298,7 @@ function LeftSidebarContent() {
           <button
             onClick={handleSignOut}
             title={isCollapsed ? "Sign Out" : ""}
-            className="flex items-center gap-3 px-3 py-2 w-full text-xs font-medium text-red-600/90 dark:text-red-400/90 hover:text-red-700 dark:hover:text-red-300 hover:bg-red-50/50 dark:hover:bg-red-950/20 rounded-xl transition-colors"
+            className="flex items-center gap-3 px-3 py-2 w-full text-sm font-medium text-red-600/90 dark:text-red-400/90 hover:text-red-700 dark:hover:text-red-300 hover:bg-red-50/50 dark:hover:bg-red-950/20 rounded-xl transition-colors"
           >
             <LogOut size={16} strokeWidth={1.75} className="flex-shrink-0" />
             {!isCollapsed && <span>Sign Out</span>}

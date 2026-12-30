@@ -24,7 +24,7 @@ export default function PrivacyPage() {
         <p className="text-xl text-secondary max-w-lg mx-auto font-poem italic">
           &ldquo;Documenting transparently. Respecting solitude.&rdquo;
         </p>
-        <p className="text-xs text-neutral-600 dark:text-neutral-400 font-mono mt-4 uppercase tracking-widest">
+        <p className="text-sm text-neutral-600 font-mono mt-4 uppercase tracking-widest">
           Effective Date: September 2026 · Accra, Ghana
         </p>
       </div>
