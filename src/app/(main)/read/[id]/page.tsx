@@ -1,11 +1,11 @@
 "use client";
 
 import { useEffect, useMemo, useState, use } from "react";
-import { getPoemById, getVaultedPoems, Piece, CommentData, getComments, trackPoemRead, getCollectionsForUser, createCollection, addPoemToCollection, Collection, deletePoem, unpublishPiece, EditorialMode } from "@/lib/db";
+import { getPoemById, getVaultedPoems, Piece, CommentData, getComments, trackPoemRead, deletePoem, unpublishPiece, EditorialMode } from "@/lib/db";
 import Link from "next/link";
 import { motion, useScroll, useSpring, AnimatePresence } from "framer-motion";
 import { useZenMode } from "@/context/ZenContext";
-import { Wind, Download, Trash2, Pencil, RotateCcw } from "lucide-react";
+import { Download, Trash2, Pencil, RotateCcw } from "lucide-react";
 import PieceHeader from "@/components/PieceHeader";
 import PieceBody from "@/components/PieceBody";
 import { getReadingTime } from "@/lib/readingTime";
@@ -29,7 +29,7 @@ export default function ReadingPage({ params }: { params: Promise<{ id: string }
   const resolvedParams = use(params);
   const [piece, setPiece] = useState<Piece | null>(null);
   const [loading, setLoading] = useState(true);
-  const { isZenMode, setZenMode, setAmbientColor } = useZenMode();
+  const { setAmbientColor } = useZenMode();
   const { user } = useAuth();
   const router = useRouter();
   
@@ -53,12 +53,6 @@ export default function ReadingPage({ params }: { params: Promise<{ id: string }
   const [showDeleteConfirm, setShowDeleteConfirm] = useState(false);
   const [isUnpublishing, setIsUnpublishing] = useState(false);
   
-  // Anthologies / Collections
-  const [isCollectionModalOpen, setIsCollectionModalOpen] = useState(false);
-  const [collections, setCollections] = useState<Collection[]>([]);
-  const [newCollectionName, setNewCollectionName] = useState("");
-  const [isCreatingCollection, setIsCreatingCollection] = useState(false);
-
   // Progress bar animation
   const { scrollYProgress } = useScroll();
   const scaleX = useSpring(scrollYProgress, {
@@ -165,10 +159,9 @@ export default function ReadingPage({ params }: { params: Promise<{ id: string }
     fetchCommentsData();
     
     return () => {
-      setZenMode(false);
       setAmbientColor(null);
     };
-  }, [resolvedParams.id, setZenMode, setAmbientColor]);
+  }, [resolvedParams.id, setAmbientColor]);
 
   // Reads shown in the Writing Desk
   const loadedPieceId = piece?.id;
@@ -269,42 +262,6 @@ export default function ReadingPage({ params }: { params: Promise<{ id: string }
     }
   };
 
-  const handleSaveToPlaylist = async () => {
-    if (!user || !piece) {
-      alert("Please sign in to save pieces to an anthology.");
-      return;
-    }
-    const userCollections = await getCollectionsForUser(user.uid);
-    setCollections(userCollections);
-    setIsCollectionModalOpen(true);
-  };
-
-  const handleAddToCollection = async (collectionId: string) => {
-    if (!piece) return;
-    try {
-      await addPoemToCollection(collectionId, piece.id);
-      setIsCollectionModalOpen(false);
-    } catch (e) {
-      console.error(e);
-    }
-  };
-
-  const handleCreateAndAddCollection = async (e: React.FormEvent) => {
-    e.preventDefault();
-    if (!user || !piece || !newCollectionName.trim()) return;
-    setIsCreatingCollection(true);
-    try {
-      const newColId = await createCollection(user.uid, user.displayName || "Unknown", newCollectionName);
-      await addPoemToCollection(newColId, piece.id);
-      setIsCollectionModalOpen(false);
-      setNewCollectionName("");
-    } catch (error) {
-      console.error(error);
-    } finally {
-      setIsCreatingCollection(false);
-    }
-  };
-
   return (
     <>
       {/* Poetry-Only Weather Overlay */}
@@ -348,19 +305,6 @@ export default function ReadingPage({ params }: { params: Promise<{ id: string }
       >
         {/* Universal & Mode-Filtered Controls Toolbar */}
         <div className="flex flex-wrap justify-end mb-10 gap-3 font-sans">
-          {/* Universal: Zen Mode */}
-          <button 
-            onClick={() => setZenMode(!isZenMode)}
-            className={`flex items-center gap-1.5 px-3.5 py-1.5 rounded-full transition-all text-sm font-medium ${
-              isZenMode 
-                ? "bg-accent text-white shadow-[0_0_15px_rgba(var(--accent),0.3)]" 
-                : "bg-white/40 dark:bg-black/20 border border-gray-200 dark:border-gray-800 text-gray-600 hover:text-black dark:hover:text-white"
-            }`}
-          >
-            <Wind size={15} />
-            <span>Zen Mode</span>
-          </button>
-
           {/* Universal: Tear Out (Export Canvas) */}
           <button 
             onClick={handleExport}
@@ -410,8 +354,6 @@ export default function ReadingPage({ params }: { params: Promise<{ id: string }
         <PieceHeader 
           piece={shownPiece || piece}
           readingTimeText={getReadingTime(piece)}
-          onSaveToPlaylist={handleSaveToPlaylist}
-          isZenMode={isZenMode}
         />
         
         {twiContent && <LanguageSwitch language={language} onChange={setLanguage} />}
@@ -440,21 +382,17 @@ export default function ReadingPage({ params }: { params: Promise<{ id: string }
         </div>
       </motion.article>
 
-      {!isZenMode && <ReadNext piece={piece} />}
+      <ReadNext piece={piece} />
 
-      {!isZenMode && (
-        <div className="w-full max-w-[820px] mx-auto mt-12 px-6 sm:px-10">
-          <EmailSignup />
-          <HomeScreenCard />
-        </div>
-      )}
+      <div className="w-full max-w-[820px] mx-auto mt-12 px-6 sm:px-10">
+        <EmailSignup />
+        <HomeScreenCard />
+      </div>
 
       {/* Global Comments Section (Universal across all modes) */}
-      {!isZenMode && (
-        <div className="relative w-full max-w-[820px] mx-auto bg-transparent border-t border-gray-200 dark:border-gray-800 pb-24 mt-16 pt-16 px-6 sm:px-10">
-          <CommentsSection poemId={piece.id} />
-        </div>
-      )}
+      <div className="relative w-full max-w-[820px] mx-auto bg-transparent border-t border-gray-200 dark:border-gray-800 pb-24 mt-16 pt-16 px-6 sm:px-10">
+        <CommentsSection poemId={piece.id} />
+      </div>
 
       {/* Echoes Marginalia Panel Side Flyout (Universal across all modes) */}
       <EchoesPanel 
@@ -465,73 +403,6 @@ export default function ReadingPage({ params }: { params: Promise<{ id: string }
         onClose={() => setSelectedLineIndex(null)}
         onRefresh={fetchCommentsData}
       />
-
-      {/* Save to Collection / Anthology Modal */}
-      <AnimatePresence>
-        {isCollectionModalOpen && (
-          <div className="fixed inset-0 z-50 flex items-center justify-center px-4">
-            <motion.div 
-              initial={{ opacity: 0 }}
-              animate={{ opacity: 1 }}
-              exit={{ opacity: 0 }}
-              onClick={() => setIsCollectionModalOpen(false)}
-              className="absolute inset-0 bg-black/40 backdrop-blur-sm"
-            />
-            <motion.div 
-              initial={{ opacity: 0, scale: 0.95, y: 20 }}
-              animate={{ opacity: 1, scale: 1, y: 0 }}
-              exit={{ opacity: 0, scale: 0.95, y: 20 }}
-              className="relative bg-white dark:bg-black border border-gray-200 dark:border-gray-800 rounded-3xl p-8 max-w-md w-full shadow-2xl"
-            >
-              <h2 className="font-serif text-3xl mb-2">Save to Anthology</h2>
-              <p className="text-secondary mb-6">Choose an anthology to save "{piece.title}" to.</p>
-
-              {collections.length > 0 ? (
-                <div className="space-y-2 mb-6 max-h-[40vh] overflow-y-auto">
-                  {collections.map(col => (
-                    <button
-                      key={col.id}
-                      onClick={() => handleAddToCollection(col.id)}
-                      className="w-full text-left px-4 py-3 rounded-xl border border-gray-200 dark:border-gray-800 hover:border-black dark:hover:border-white transition-colors flex justify-between items-center"
-                    >
-                      <span className="font-medium">{col.title}</span>
-                      <span className="text-sm text-secondary">{col.poemIds.length} pieces</span>
-                    </button>
-                  ))}
-                </div>
-              ) : (
-                <p className="text-secondary mb-6 text-sm">You don't have any anthologies yet.</p>
-              )}
-
-              <div className="border-t border-gray-200 dark:border-gray-800 pt-6">
-                <form onSubmit={handleCreateAndAddCollection} className="flex gap-2">
-                  <input 
-                    type="text" 
-                    value={newCollectionName}
-                    onChange={e => setNewCollectionName(e.target.value)}
-                    placeholder="New Anthology Name..."
-                    className="flex-1 bg-transparent border border-gray-200 dark:border-gray-800 rounded-xl px-4 py-2 focus:outline-none focus:border-black dark:focus:border-white text-sm"
-                  />
-                  <button 
-                    type="submit"
-                    disabled={!newCollectionName.trim() || isCreatingCollection}
-                    className="bg-black text-white dark:bg-white dark:text-black px-4 py-2 rounded-xl text-sm font-medium hover:opacity-90 disabled:opacity-50"
-                  >
-                    Create & Add
-                  </button>
-                </form>
-              </div>
-
-              <button 
-                onClick={() => setIsCollectionModalOpen(false)}
-                className="mt-6 w-full py-3 rounded-xl text-secondary hover:text-black dark:hover:text-white font-medium transition-colors"
-              >
-                Cancel
-              </button>
-            </motion.div>
-          </div>
-        )}
-      </AnimatePresence>
 
       {/* Delete / Burn Page Modal */}
       <AnimatePresence>

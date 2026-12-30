@@ -2,13 +2,13 @@
 
 import { useEffect, useState } from "react";
 import { useParams, useRouter } from "next/navigation";
-import { getUserProfile, getPoemsByUser, getCollectionsForUser, Poem, Collection, toggleFollowUser, checkIsFollowing } from "@/lib/db";
+import { getUserProfile, getPoemsByUser, Poem, toggleFollowUser, checkIsFollowing } from "@/lib/db";
 import { bylineName } from "@/lib/author";
 import { useAuth } from "@/context/AuthContext";
 import { getPlainText } from "@/lib/plainText";
 import Link from "next/link";
 import { motion } from "framer-motion";
-import { BookOpen, Library, CheckCircle, Heart, Feather } from "lucide-react";
+import { BookOpen, CheckCircle, Heart, Feather } from "lucide-react";
 
 export default function UserProfilePage() {
   const params = useParams();
@@ -17,14 +17,11 @@ export default function UserProfilePage() {
   
   const [profile, setProfile] = useState<any>(null);
   const [poems, setPoems] = useState<Poem[]>([]);
-  const [collections, setCollections] = useState<Collection[]>([]);
   const [loading, setLoading] = useState(true);
   
   const [isFollowing, setIsFollowing] = useState(false);
   const [isTogglingFollow, setIsTogglingFollow] = useState(false);
   
-  const [activeTab, setActiveTab] = useState<"poems" | "anthologies">("poems");
-
   const adminEmails = process.env.NEXT_PUBLIC_ADMIN_EMAILS?.split(",").map(e => e.trim().toLowerCase()) || [];
   const isAdmin = user?.email && adminEmails.includes(user.email.toLowerCase());
   const isOwnProfile = user?.uid === params.id;
@@ -45,10 +42,6 @@ export default function UserProfilePage() {
         // Fetch their public poems
         const poemsData = await getPoemsByUser(uid);
         setPoems(poemsData);
-
-        // Fetch their public collections
-        const collectionsData = await getCollectionsForUser(uid, true);
-        setCollections(collectionsData);
 
         // Check if current user is following this profile
         if (user && !isOwnProfile) {
@@ -167,98 +160,44 @@ export default function UserProfilePage() {
         )}
       </div>
 
-      {/* Tabs */}
       <div className="max-w-[1000px] mx-auto px-8">
         <div className="flex border-b border-gray-200 dark:border-gray-800 mb-12">
-          <button 
-            onClick={() => setActiveTab("poems")}
-            className={`flex items-center gap-2 pb-4 px-6 text-sm font-medium transition-colors relative ${
-              activeTab === "poems" ? "text-black dark:text-white" : "text-gray-600 hover:text-gray-600 dark:hover:text-gray-300"
-            }`}
-          >
+          <h2 className="flex items-center gap-2 pb-4 px-6 text-sm font-medium border-b-2 border-black dark:border-white">
             <BookOpen size={18} /> Published Work
-            {activeTab === "poems" && (
-              <motion.div layoutId="profileTabIndicator" className="absolute bottom-0 left-0 right-0 h-0.5 bg-black dark:bg-white" />
-            )}
-          </button>
-          <button 
-            onClick={() => setActiveTab("anthologies")}
-            className={`flex items-center gap-2 pb-4 px-6 text-sm font-medium transition-colors relative ${
-              activeTab === "anthologies" ? "text-black dark:text-white" : "text-gray-600 hover:text-gray-600 dark:hover:text-gray-300"
-            }`}
-          >
-            <Library size={18} /> Anthologies
-            {activeTab === "anthologies" && (
-              <motion.div layoutId="profileTabIndicator" className="absolute bottom-0 left-0 right-0 h-0.5 bg-black dark:bg-white" />
-            )}
-          </button>
+          </h2>
         </div>
 
-        {/* Tab Content */}
-        {activeTab === "poems" && (
-          <div>
-            {poems.length === 0 ? (
-              <div className="text-center py-20 text-secondary">
-                No published poems yet.
-              </div>
-            ) : (
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-                {poems.map((poem, index) => (
-                  <motion.div
-                    initial={{ opacity: 0, y: 20 }}
-                    animate={{ opacity: 1, y: 0 }}
-                    transition={{ delay: index * 0.1 }}
-                    key={poem.id}
-                  >
-                    <Link href={`/read/${poem.id}`} className="block group h-full">
-                      <div className="h-full flex flex-col p-8 rounded-2xl border border-gray-100 dark:border-gray-800 hover:border-gray-300 dark:hover:border-gray-700 hover:bg-gray-50 dark:hover:bg-gray-900/50 transition-all">
-                        <h3 className="font-serif text-2xl mb-4 group-hover:text-blue-600 dark:group-hover:text-blue-400 transition-colors">{poem.title}</h3>
-                        <p className="text-gray-600 dark:text-gray-400 line-clamp-4 font-poem flex-1">
-                          {getPlainText(poem).replace(/<[^>]+>/g, '')}
-                        </p>
-                        <div className="mt-6 text-sm text-secondary uppercase tracking-widest flex items-center gap-4">
-                          <span>{poem.createdAt?.toDate().toLocaleDateString()}</span>
-                          <span className="flex items-center gap-1"><Heart size={12} /> {poem.likesCount || 0}</span>
-                        </div>
+        <div>
+          {poems.length === 0 ? (
+            <div className="text-center py-20 text-secondary">
+              No published poems yet.
+            </div>
+          ) : (
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+              {poems.map((poem, index) => (
+                <motion.div
+                  initial={{ opacity: 0, y: 20 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  transition={{ delay: index * 0.1 }}
+                  key={poem.id}
+                >
+                  <Link href={`/read/${poem.id}`} className="block group h-full">
+                    <div className="h-full flex flex-col p-8 rounded-2xl border border-gray-100 dark:border-gray-800 hover:border-gray-300 dark:hover:border-gray-700 hover:bg-gray-50 dark:hover:bg-gray-900/50 transition-all">
+                      <h3 className="font-serif text-2xl mb-4 group-hover:text-blue-600 dark:group-hover:text-blue-400 transition-colors">{poem.title}</h3>
+                      <p className="text-gray-600 dark:text-gray-400 line-clamp-4 font-poem flex-1">
+                        {getPlainText(poem).replace(/<[^>]+>/g, '')}
+                      </p>
+                      <div className="mt-6 text-sm text-secondary uppercase tracking-widest flex items-center gap-4">
+                        <span>{poem.createdAt?.toDate().toLocaleDateString()}</span>
+                        <span className="flex items-center gap-1"><Heart size={12} /> {poem.likesCount || 0}</span>
                       </div>
-                    </Link>
-                  </motion.div>
-                ))}
-              </div>
-            )}
-          </div>
-        )}
-
-        {activeTab === "anthologies" && (
-          <div>
-            {collections.length === 0 ? (
-              <div className="text-center py-20 text-secondary">
-                No public anthologies yet.
-              </div>
-            ) : (
-              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
-                {collections.map((collection, index) => (
-                  <motion.div
-                    initial={{ opacity: 0, y: 20 }}
-                    animate={{ opacity: 1, y: 0 }}
-                    transition={{ delay: index * 0.1 }}
-                    key={collection.id}
-                  >
-                    <Link href={`/collections/${collection.id}`} className="group block">
-                      <div className="aspect-[4/5] rounded-2xl overflow-hidden relative bg-gray-100 dark:bg-gray-900 border border-gray-200 dark:border-gray-800 shadow-sm transition-transform duration-500 group-hover:-translate-y-2 group-hover:shadow-xl">
-                        <img src={collection.coverImage} alt={collection.title} className="w-full h-full object-cover opacity-80 group-hover:opacity-100 transition-opacity duration-500" />
-                        <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/20 to-transparent flex flex-col justify-end p-6">
-                          <h3 className="text-white font-serif text-2xl mb-1">{collection.title}</h3>
-                          <p className="text-gray-300 text-sm">{collection.poemIds.length} Poems</p>
-                        </div>
-                      </div>
-                    </Link>
-                  </motion.div>
-                ))}
-              </div>
-            )}
-          </div>
-        )}
+                    </div>
+                  </Link>
+                </motion.div>
+              ))}
+            </div>
+          )}
+        </div>
       </div>
     </div>
   );

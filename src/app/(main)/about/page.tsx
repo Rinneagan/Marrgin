@@ -117,7 +117,7 @@ export default function AboutPage() {
 
         <Section icon={Wind} title="Room to read">
           <p className={bodyClass}>
-            No algorithm decides what you see. Pieces appear by date or are chosen by hand, and you can take them at your own pace. Zen Mode clears everything off the screen except the words.
+            No algorithm decides what you see. Pieces appear by date or are chosen by hand, and you can take them at your own pace.
           </p>
         </Section>
 

@@ -7,21 +7,17 @@ import LikeButton from "@/components/LikeButton";
 import ShareButton from "@/components/ShareButton";
 import InlineText from "@/components/InlineText";
 import ReadingPlayer from "@/components/ReadingPlayer";
-import { ListPlus, MapPin, Calendar, HelpCircle, Clock } from "lucide-react";
+import { MapPin, Calendar, HelpCircle, Clock } from "lucide-react";
 import { Piece, EditorialMode } from "@/lib/db";
 
 interface PieceHeaderProps {
   piece: Piece;
   readingTimeText: string | null;
-  onSaveToPlaylist?: () => void;
-  isZenMode?: boolean;
 }
 
 export default function PieceHeader({
   piece,
   readingTimeText,
-  onSaveToPlaylist = () => {},
-  isZenMode = false,
 }: PieceHeaderProps) {
   const mode: EditorialMode = piece.mode || "poetry";
 
@@ -44,7 +40,7 @@ export default function PieceHeader({
   const isPublic = !piece.isVaulted && (!piece.status || piece.status === "published");
 
   return (
-    <header className={`mb-14 transition-opacity duration-1000 ${isZenMode ? "opacity-20 hover:opacity-100" : "opacity-100"}`}>
+    <header className="mb-14">
       {/* Optional Editorial Mode Tag */}
       {mode !== "poetry" && (
         <div className="mb-4">
@@ -110,7 +106,7 @@ export default function PieceHeader({
         />
       )}
 
-      {/* Secondary Metadata Row (Date, Updated, Location, Reading Time, Anthology) */}
+      {/* Secondary Metadata Row (Date, Updated, Location, Reading Time) */}
       <div className="mt-6 pt-4 border-t border-dashed border-gray-100 dark:border-gray-900 flex flex-wrap items-center justify-between gap-4 font-sans text-sm text-gray-600 uppercase tracking-widest">
         <div className="flex flex-wrap items-center gap-4">
           {shownDate && (
@@ -140,14 +136,6 @@ export default function PieceHeader({
             </span>
           )}
         </div>
-
-        <button
-          onClick={onSaveToPlaylist}
-          className="flex items-center gap-1.5 px-3 py-1.5 rounded-full transition-all bg-white/40 dark:bg-black/20 border border-gray-200 dark:border-gray-800 text-gray-600 hover:text-black dark:hover:text-white hover:border-accent"
-        >
-          <ListPlus size={14} />
-          <span className="text-[13px] font-medium font-sans">Save to Anthology</span>
-        </button>
       </div>
 
       {/* Prominently Featured: THE QUESTION (Investigation Mode or Data Story Mode) */}

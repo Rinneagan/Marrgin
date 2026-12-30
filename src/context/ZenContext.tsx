@@ -2,26 +2,23 @@
 
 import React, { createContext, useContext, useState } from "react";
 
+// Zen Mode is gone. This only carries the colour a piece gives the particle ring, and keeps its
+// old name so the ring itself stays untouched.
 interface ZenContextType {
-  isZenMode: boolean;
-  setZenMode: (val: boolean) => void;
   ambientColor: string | null;
   setAmbientColor: (val: string | null) => void;
 }
 
 const ZenContext = createContext<ZenContextType>({
-  isZenMode: false,
-  setZenMode: () => {},
   ambientColor: null,
   setAmbientColor: () => {},
 });
 
 export const ZenProvider = ({ children }: { children: React.ReactNode }) => {
-  const [isZenMode, setZenMode] = useState(false);
   const [ambientColor, setAmbientColor] = useState<string | null>(null);
   
   return (
-    <ZenContext.Provider value={{ isZenMode, setZenMode, ambientColor, setAmbientColor }}>
+    <ZenContext.Provider value={{ ambientColor, setAmbientColor }}>
       {children}
     </ZenContext.Provider>
   );
