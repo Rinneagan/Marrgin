@@ -3,7 +3,9 @@
 import { useState, useRef } from "react";
 import { MessageCircle, Heart, X, Pin } from "lucide-react";
 import { useAuth } from "@/context/AuthContext";
-import { addComment, CommentData, pinComment } from "@/lib/db";
+import { addComment, CommentData, deleteComment, pinComment } from "@/lib/db";
+import { AUTHOR_UID, bylineName } from "@/lib/author";
+import { AUTHOR_NAME } from "@/lib/site";
 import { motion, AnimatePresence } from "framer-motion";
 
 interface EchoesPanelProps {
@@ -22,8 +24,7 @@ export default function EchoesPanel({ poemId, lineIndex, lineText, comments, onC
   const [replyToId, setReplyToId] = useState<string | null>(null);
   const textareaRef = useRef<HTMLTextAreaElement>(null);
 
-  const adminEmails = process.env.NEXT_PUBLIC_ADMIN_EMAILS?.split(",").map(e => e.trim().toLowerCase()) || [];
-  const isAdmin = user?.email && adminEmails.includes(user.email.toLowerCase());
+  const isAdmin = user?.uid === AUTHOR_UID;
 
   // Filter comments for this specific line
   const lineComments = comments.filter(c => c.lineIndex === lineIndex);
@@ -51,8 +52,7 @@ export default function EchoesPanel({ poemId, lineIndex, lineText, comments, onC
 
     setIsSubmitting(true);
     try {
-      const displayName = user.email ? user.email.split("@")[0] : "Anonymous";
-      await addComment(poemId, user.uid, displayName, newComment.trim(), lineIndex, replyToId);
+      await addComment(poemId, user.uid, newComment.trim(), lineIndex, replyToId);
       
       setNewComment("");
       setReplyToId(null);
@@ -78,6 +78,20 @@ export default function EchoesPanel({ poemId, lineIndex, lineText, comments, onC
       console.error(e);
     }
   };
+
+  const handleRemove = async (commentId: string) => {
+    if (!isAdmin || !confirm("Remove this echo and any replies to it? This cannot be undone.")) return;
+    try {
+      await deleteComment(poemId, commentId);
+      onRefresh();
+    } catch (e) {
+      console.error("Failed to remove echo", e);
+      alert("The echo could not be removed. Please try again.");
+    }
+  };
+
+  const echoName = (comment: CommentData) =>
+    comment.authorId === AUTHOR_UID ? AUTHOR_NAME : bylineName(comment.authorName) || "Reader";
 
   return (
     <AnimatePresence>
@@ -111,18 +125,23 @@ export default function EchoesPanel({ poemId, lineIndex, lineText, comments, onC
                 <div key={comment.id} className={`space-y-4 ${comment.isPinned ? 'p-4 bg-accent/5 dark:bg-accent/10 rounded-xl border border-accent/20' : ''}`}>
                   <div className="flex gap-3 group">
                     <div className="w-8 h-8 rounded-full bg-gray-100 dark:bg-gray-800 flex-shrink-0 flex items-center justify-center text-gray-600 text-sm font-medium">
-                      {comment.authorName.charAt(0).toUpperCase()}
+                      {echoName(comment).charAt(0).toUpperCase()}
                     </div>
                     <div className="flex-1">
                       <div className="flex items-center justify-between mb-1">
                         <div className="flex items-center gap-2">
-                          <span className="font-medium text-sm">{comment.authorName}</span>
+                          <span className="font-medium text-sm">{echoName(comment)}</span>
                           {comment.isPinned && <Pin size={12} className="text-accent" />}
                         </div>
                         {isAdmin && (
-                          <button onClick={() => handlePin(comment.id, !!comment.isPinned)} className="opacity-0 group-hover:opacity-100 text-sm text-secondary hover:text-accent transition-all">
-                            {comment.isPinned ? 'Unpin' : 'Pin'}
-                          </button>
+                          <div className="flex gap-3 text-sm text-secondary">
+                            <button onClick={() => handlePin(comment.id, !!comment.isPinned)} className="hover:text-accent transition-colors">
+                              {comment.isPinned ? 'Unpin' : 'Pin'}
+                            </button>
+                            <button onClick={() => handleRemove(comment.id)} className="hover:text-red-600 transition-colors">
+                              Remove
+                            </button>
+                          </div>
                         )}
                       </div>
                       <p className="text-sm text-gray-700 dark:text-gray-300 mb-2 leading-relaxed">{comment.content}</p>
@@ -141,11 +160,16 @@ export default function EchoesPanel({ poemId, lineIndex, lineText, comments, onC
                       {replies.filter(r => r.parentId === comment.id).map(reply => (
                         <div key={reply.id} className="flex gap-3">
                            <div className="w-6 h-6 rounded-full bg-gray-100 dark:bg-gray-800 flex-shrink-0 flex items-center justify-center text-gray-600 text-sm font-medium">
-                            {reply.authorName.charAt(0).toUpperCase()}
+                            {echoName(reply).charAt(0).toUpperCase()}
                           </div>
                           <div className="flex-1">
-                            <span className="font-medium text-sm mr-2">{reply.authorName}</span>
+                            <span className="font-medium text-sm mr-2">{echoName(reply)}</span>
                             <span className="text-sm text-gray-600 dark:text-gray-400 leading-relaxed">{reply.content}</span>
+                            {isAdmin && (
+                              <button onClick={() => handleRemove(reply.id)} className="block text-sm text-secondary hover:text-red-600 transition-colors">
+                                Remove
+                              </button>
+                            )}
                           </div>
                         </div>
                       ))}
@@ -172,6 +196,7 @@ export default function EchoesPanel({ poemId, lineIndex, lineText, comments, onC
                     value={newComment}
                     onChange={(e) => setNewComment(e.target.value)}
                     onInput={handleInput}
+                    maxLength={2000}
                     placeholder="Leave an echo..."
                     className="flex-1 bg-transparent border-b border-gray-300 dark:border-gray-700 pb-2 outline-none resize-none overflow-hidden focus:border-accent transition-colors min-h-[30px] text-sm placeholder:text-gray-500"
                   />

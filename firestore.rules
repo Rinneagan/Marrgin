@@ -23,6 +23,15 @@ service cloud.firestore {
       return value is string && value.size() <= 300;
     }
 
+    // The names a signed-in person may post under: the username registered to their account, or
+    // plain "Reader". Only the administrator may use any other name.
+    function mayPostAs(name) {
+      return isAdmin() || name == 'Reader' || (
+        name is string && name.matches('[A-Za-z0-9_]{3,40}') &&
+        get(/databases/$(database)/documents/usernames/$(name.lower())).data.uid == request.auth.uid
+      );
+    }
+
     // A piece is public only if it is published and not vaulted.
     // Legacy documents lacking 'status' or 'isVaulted' are backward-compatible published poems.
     function isPublicPiece() {
@@ -45,18 +54,39 @@ service cloud.firestore {
 
       // Updates permitted for Admin (editorial changes) or readers (atomic metric counters only)
       allow update: if isAdmin() || (
-        // Public reader analytics: increment readsCount, totalReadTime, completionsCount
-        request.resource.data.diff(resource.data).affectedKeys().hasOnly(['readsCount', 'totalReadTime', 'completionsCount'])
+        // Public reader analytics: one visit adds one read, at most one completion and an hour
+        request.resource.data.diff(resource.data).affectedKeys().hasOnly(['readsCount', 'totalReadTime', 'completionsCount']) &&
+        growth('readsCount') == 1 &&
+        growth('completionsCount') in [0, 1] &&
+        growth('totalReadTime') >= 0 && growth('totalReadTime') <= 3600
       ) || (
-        // Authenticated reader likes
-        isAuthenticated() && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['likesCount'])
+        // Authenticated reader likes: the count moves by one, together with the reader's own like
+        isAuthenticated() && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['likesCount']) &&
+        growth('likesCount') == (existsAfter(likePath()) ? 1 : 0) - (exists(likePath()) ? 1 : 0) &&
+        growth('likesCount') != 0
       );
 
-      // Legacy poem subcollection comments (preserved for backward-compatibility)
+      function growth(field) {
+        return request.resource.data.get(field, 0) - resource.data.get(field, 0);
+      }
+
+      function likePath() {
+        return /databases/$(database)/documents/poems/$(pieceId)/likes/$(request.auth.uid);
+      }
+
+      // Echoes: notes readers leave on a line. Each is signed with the writer's own account and name.
       match /comments/{commentId} {
         allow read: if true;
-        allow create: if isAuthenticated();
-        allow update, delete: if isAdmin() || (isAuthenticated() && request.auth.uid == resource.data.authorId);
+        allow create: if isAuthenticated() &&
+          request.resource.data.keys().hasOnly(['authorId', 'authorName', 'content', 'createdAt', 'lineIndex', 'parentId', 'isPinned']) &&
+          request.resource.data.authorId == request.auth.uid &&
+          mayPostAs(request.resource.data.authorName) &&
+          request.resource.data.content is string &&
+          request.resource.data.content.size() > 0 && request.resource.data.content.size() <= 2000 &&
+          request.resource.data.createdAt == request.time &&
+          request.resource.data.isPinned == false;
+        allow update: if isAdmin();
+        allow delete: if isAdmin() || (isAuthenticated() && request.auth.uid == resource.data.authorId);
       }
 
       // Likes subcollection
@@ -156,13 +186,20 @@ service cloud.firestore {
           request.resource.data.keys().hasOnly(['type', 'details', 'link', 'createdAt', 'isRead']) &&
           request.resource.data.type == 'reply' &&
           isShortText(request.resource.data.details) &&
+          request.resource.data.details.matches('.+ replied to your comment') &&
+          mayPostAs(request.resource.data.details.split(' replied to ')[0]) &&
           request.resource.data.link.matches('/read/[^/]+');
       }
     }
 
     match /usernames/{username} {
       allow read: if true;
-      allow create: if isAuthenticated();
+      // A name is claimed for the account claiming it. Names that read as the author's are kept back.
+      allow create: if isAdmin() || (
+        isAuthenticated() && request.resource.data.uid == request.auth.uid &&
+        username.matches('[a-z0-9_]{3,40}') &&
+        !username.matches('.*(ebenezer|essel|marrgin|admin).*')
+      );
       allow update, delete: if isAdmin();
     }
 
@@ -203,6 +240,8 @@ service cloud.firestore {
         request.resource.data.keys().hasOnly(['type', 'details', 'link', 'createdAt']) &&
         request.resource.data.type == 'comment' &&
         isShortText(request.resource.data.details) &&
+        request.resource.data.details.matches('New comment by .+') &&
+        mayPostAs(request.resource.data.details.split('New comment by ')[1]) &&
         request.resource.data.link.matches('/read/[^/]+')
       );
       allow update, delete: if isAdmin();
