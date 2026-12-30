@@ -4,7 +4,6 @@ Marrgin is a modern, beautifully crafted platform for reading and publishing poe
 
 ## Features
 
-- **Immersive Reading:** A custom "Zen Mode" that strips away navigation and sidebars, letting the poetry take center stage.
 - **Dynamic Particle Ring:** A mesmerizing, interactive HTML5 Canvas particle ring that flows organically around the text and reacts to user input.
 - **Cinematic UI/UX:** Powered by Framer Motion and Tailwind CSS, featuring micro-interactions, glassmorphism, and smooth page transitions.
 - **Poetry-Themed Usernames:** An automated, unique username generator that provides new users with beautiful, poetry-inspired identities (e.g., "Ethereal_Moon", "Silent_Echo").

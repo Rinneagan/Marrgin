@@ -14,14 +14,12 @@ interface PieceHeaderProps {
   piece: Piece;
   readingTimeText: string | null;
   onSaveToPlaylist?: () => void;
-  isZenMode?: boolean;
 }
 
 export default function PieceHeader({
   piece,
   readingTimeText,
   onSaveToPlaylist = () => {},
-  isZenMode = false,
 }: PieceHeaderProps) {
   const mode: EditorialMode = piece.mode || "poetry";
 
@@ -44,7 +42,7 @@ export default function PieceHeader({
   const isPublic = !piece.isVaulted && (!piece.status || piece.status === "published");
 
   return (
-    <header className={`mb-14 transition-opacity duration-1000 ${isZenMode ? "opacity-20 hover:opacity-100" : "opacity-100"}`}>
+    <header className="mb-14">
       {/* Optional Editorial Mode Tag */}
       {mode !== "poetry" && (
         <div className="mb-4">

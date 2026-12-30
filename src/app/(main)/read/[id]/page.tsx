@@ -5,7 +5,7 @@ import { getPoemById, getVaultedPoems, Piece, CommentData, getComments, trackPoe
 import Link from "next/link";
 import { motion, useScroll, useSpring, AnimatePresence } from "framer-motion";
 import { useZenMode } from "@/context/ZenContext";
-import { Wind, Download, Trash2, Pencil, RotateCcw } from "lucide-react";
+import { Download, Trash2, Pencil, RotateCcw } from "lucide-react";
 import PieceHeader from "@/components/PieceHeader";
 import PieceBody from "@/components/PieceBody";
 import { getReadingTime } from "@/lib/readingTime";
@@ -29,7 +29,7 @@ export default function ReadingPage({ params }: { params: Promise<{ id: string }
   const resolvedParams = use(params);
   const [piece, setPiece] = useState<Piece | null>(null);
   const [loading, setLoading] = useState(true);
-  const { isZenMode, setZenMode, setAmbientColor } = useZenMode();
+  const { setAmbientColor } = useZenMode();
   const { user } = useAuth();
   const router = useRouter();
   
@@ -165,10 +165,9 @@ export default function ReadingPage({ params }: { params: Promise<{ id: string }
     fetchCommentsData();
     
     return () => {
-      setZenMode(false);
       setAmbientColor(null);
     };
-  }, [resolvedParams.id, setZenMode, setAmbientColor]);
+  }, [resolvedParams.id, setAmbientColor]);
 
   // Reads shown in the Writing Desk
   const loadedPieceId = piece?.id;
@@ -348,19 +347,6 @@ export default function ReadingPage({ params }: { params: Promise<{ id: string }
       >
         {/* Universal & Mode-Filtered Controls Toolbar */}
         <div className="flex flex-wrap justify-end mb-10 gap-3 font-sans">
-          {/* Universal: Zen Mode */}
-          <button 
-            onClick={() => setZenMode(!isZenMode)}
-            className={`flex items-center gap-1.5 px-3.5 py-1.5 rounded-full transition-all text-sm font-medium ${
-              isZenMode 
-                ? "bg-accent text-white shadow-[0_0_15px_rgba(var(--accent),0.3)]" 
-                : "bg-white/40 dark:bg-black/20 border border-gray-200 dark:border-gray-800 text-gray-600 hover:text-black dark:hover:text-white"
-            }`}
-          >
-            <Wind size={15} />
-            <span>Zen Mode</span>
-          </button>
-
           {/* Universal: Tear Out (Export Canvas) */}
           <button 
             onClick={handleExport}
@@ -411,7 +397,6 @@ export default function ReadingPage({ params }: { params: Promise<{ id: string }
           piece={shownPiece || piece}
           readingTimeText={getReadingTime(piece)}
           onSaveToPlaylist={handleSaveToPlaylist}
-          isZenMode={isZenMode}
         />
         
         {twiContent && <LanguageSwitch language={language} onChange={setLanguage} />}
@@ -440,21 +425,17 @@ export default function ReadingPage({ params }: { params: Promise<{ id: string }
         </div>
       </motion.article>
 
-      {!isZenMode && <ReadNext piece={piece} />}
+      <ReadNext piece={piece} />
 
-      {!isZenMode && (
-        <div className="w-full max-w-[820px] mx-auto mt-12 px-6 sm:px-10">
-          <EmailSignup />
-          <HomeScreenCard />
-        </div>
-      )}
+      <div className="w-full max-w-[820px] mx-auto mt-12 px-6 sm:px-10">
+        <EmailSignup />
+        <HomeScreenCard />
+      </div>
 
       {/* Global Comments Section (Universal across all modes) */}
-      {!isZenMode && (
-        <div className="relative w-full max-w-[820px] mx-auto bg-transparent border-t border-gray-200 dark:border-gray-800 pb-24 mt-16 pt-16 px-6 sm:px-10">
-          <CommentsSection poemId={piece.id} />
-        </div>
-      )}
+      <div className="relative w-full max-w-[820px] mx-auto bg-transparent border-t border-gray-200 dark:border-gray-800 pb-24 mt-16 pt-16 px-6 sm:px-10">
+        <CommentsSection poemId={piece.id} />
+      </div>
 
       {/* Echoes Marginalia Panel Side Flyout (Universal across all modes) */}
       <EchoesPanel 
