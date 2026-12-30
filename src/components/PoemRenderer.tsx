@@ -85,7 +85,7 @@ export default function PoemRenderer({
 
   return (
     <div className="poem-frame"><div className={`
-      ${aesthetic === 'typewriter' ? "font-mono text-xl md:text-2xl tracking-tight poem-lines" : ""}
+      ${aesthetic === 'typewriter' ? "font-mono text-[1.15rem] md:text-2xl tracking-tight poem-lines" : ""}
       ${aesthetic === 'brutalist' ? "font-sans font-black uppercase text-3xl md:text-5xl lg:text-7xl tracking-tighter leading-[1.1]" : ""}
       ${!aesthetic || aesthetic === 'default' ? `font-poem text-center poem-lines poem-fit poem-${fontSize}` : ""}
       text-gray-800 dark:text-gray-200

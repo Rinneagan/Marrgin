@@ -88,20 +88,12 @@ const TITLE_SIZE = 42;
 const TITLE_LINE = 50;
 const HOST_SIZE = 34;
 
-// Only the site's own font. The variable also names a stand-in that uses a font installed on the
-// device, and loading that one fails on phones without it.
-function cardFont() {
-  const styles = getComputedStyle(document.documentElement);
-  const [family] = styles.getPropertyValue("--font-cormorant").split(",");
-  const [twiLetters] = styles.getPropertyValue("--font-twi-letters").split(",");
-  return [twiLetters, family, "serif"].map((name) => name.trim()).filter(Boolean).join(", ");
-}
+const FONT = "Marrgin, serif";
 
 // The text decides which character sets are fetched, such as accented letters
 export async function loadCardFonts({ piece, passages }: Quote): Promise<void> {
-  const family = cardFont();
   const text = `${AUTHOR_NAME} ${piece.title} ${passages.map((passage) => passage.text).join(" ")}`;
-  await Promise.all(["500", "600", "italic 500"].map((style) => document.fonts.load(`${style} 48px ${family}`, text)));
+  await Promise.all(["500", "600", "italic 500"].map((style) => document.fonts.load(`${style} 48px ${FONT}`, text)));
 }
 
 function wrap(ctx: CanvasRenderingContext2D, text: string, width: number, hang = 0): string[] {
@@ -124,8 +116,7 @@ type Layout = { size: number; rows: Row[]; height: number; titleLines: string[] 
 
 // The largest setting of the quote that fits the picture, or null when it is too long
 function layOut(ctx: CanvasRenderingContext2D, passages: Passage[], title: string, isPoem: boolean, shape: CardShape): Layout | null {
-  const family = cardFont();
-  ctx.font = `italic 500 ${TITLE_SIZE}px ${family}`;
+  ctx.font = `italic 500 ${TITLE_SIZE}px ${FONT}`;
   const titleLines = wrap(ctx, title, TEXT_WIDTH);
   const creditHeight = CREDIT_GAP + NAME_SIZE + titleLines.length * TITLE_LINE + HOST_SIZE + 24;
   const room = HEIGHT[shape] - SAFE_TOP[shape] - SAFE_BOTTOM[shape] - creditHeight;
@@ -139,7 +130,7 @@ function layOut(ctx: CanvasRenderingContext2D, passages: Passage[], title: strin
 
   let broken: Layout | null = null;
   for (let size = MAX_SIZE; size >= MIN_SIZE; size -= 2) {
-    ctx.font = `500 ${size}px ${family}`;
+    ctx.font = `500 ${size}px ${FONT}`;
     const hang = isPoem ? size * 0.8 : 0;
     const rows: Row[] = [];
     let y = 0;
@@ -198,7 +189,6 @@ export async function drawQuoteCard(quote: Quote, shape: CardShape, tone: CardTo
   if (!ctx || !layout) throw new Error("The quote does not fit the picture");
 
   const { paper, ink, muted, rule } = TONES[tone];
-  const family = cardFont();
   ctx.fillStyle = paper;
   ctx.fillRect(0, 0, canvas.width, canvas.height);
   ctx.fillStyle = rule;
@@ -208,21 +198,21 @@ export async function drawQuoteCard(quote: Quote, shape: CardShape, tone: CardTo
   const top = SAFE_TOP[shape] + (room - layout.height) / 2;
 
   ctx.fillStyle = ink;
-  ctx.font = `500 ${layout.size}px ${family}`;
+  ctx.font = `500 ${layout.size}px ${FONT}`;
   for (const row of layout.rows) ctx.fillText(row.text, row.x, top + row.y + layout.size);
 
   const quoteHeight = layout.height - (CREDIT_GAP + NAME_SIZE + layout.titleLines.length * TITLE_LINE + HOST_SIZE + 24);
   let y = top + quoteHeight + CREDIT_GAP + NAME_SIZE * 0.75;
   if (logo) ctx.drawImage(logo, 32, y - NAME_SIZE * 0.75, 76, 76);
-  ctx.font = `600 ${NAME_SIZE}px ${family}`;
+  ctx.font = `600 ${NAME_SIZE}px ${FONT}`;
   ctx.fillText(AUTHOR_NAME, TEXT_X, y);
-  ctx.font = `italic 500 ${TITLE_SIZE}px ${family}`;
+  ctx.font = `italic 500 ${TITLE_SIZE}px ${FONT}`;
   for (const line of layout.titleLines) {
     y += TITLE_LINE;
     ctx.fillText(line, TEXT_X, y);
   }
   ctx.fillStyle = muted;
-  ctx.font = `500 ${HOST_SIZE}px ${family}`;
+  ctx.font = `500 ${HOST_SIZE}px ${FONT}`;
   ctx.fillText(SITE_HOST, TEXT_X, y + HOST_SIZE + 20);
 
   return new Promise((resolve, reject) =>

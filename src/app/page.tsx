@@ -55,7 +55,7 @@ function NewestPiece({ piece }: { piece: Piece }) {
         />
       )}
       <div className="min-w-0 flex-1 md:self-center">
-        <p className="text-sm text-neutral-600 dark:text-neutral-400">
+        <p className="text-sm md:mb-1.5 text-neutral-600 dark:text-neutral-400">
           Newest {isPoem ? "poem" : "piece"}
         </p>
         <h3 className="font-serif text-2xl sm:text-3xl md:text-5xl text-neutral-900 dark:text-neutral-100 group-hover:text-amber-900 dark:group-hover:text-amber-400 transition-colors leading-tight mb-2 md:mb-4">

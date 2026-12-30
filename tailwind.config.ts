@@ -17,9 +17,9 @@ const config: Config = {
         success: "#22C55E",
       },
       fontFamily: {
-        sans: ["var(--font-cormorant)", "serif"],
-        serif: ["var(--font-cormorant)", "serif"],
-        poem: ["var(--font-cormorant)", "serif"],
+        sans: ["Marrgin", "serif"],
+        serif: ["Marrgin", "serif"],
+        poem: ["Marrgin", "serif"],
       },
     },
   },
