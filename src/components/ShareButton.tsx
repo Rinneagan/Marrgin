@@ -49,7 +49,7 @@ export default function ShareButton({ pieceId, title }: { pieceId: string; title
     <button
       type="button"
       onClick={share}
-      className="flex items-center gap-1.5 px-3.5 py-1.5 rounded-full border border-gray-200 dark:border-gray-800 text-gray-500 hover:text-black dark:hover:text-white hover:border-accent transition-colors font-sans text-sm font-medium"
+      className="flex items-center gap-1.5 px-3.5 py-1.5 rounded-full border border-gray-200 dark:border-gray-800 text-gray-600 hover:text-black dark:hover:text-white hover:border-accent transition-colors font-sans text-sm font-medium"
     >
       {copied ? <Check size={16} /> : <Share2 size={16} />}
       <span aria-live="polite">{copied ? "Link copied" : "Share"}</span>

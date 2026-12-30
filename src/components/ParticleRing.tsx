@@ -4,6 +4,10 @@ import { useEffect, useRef } from "react";
 import { motion } from "framer-motion";
 import { useZenMode } from "@/context/ZenContext";
 
+const TEXT_ELEMENTS = "h1, h2, h3, h4, p, a, button, label, blockquote, li, input, textarea, [data-poem-line]";
+// How much of its brightness a dot keeps behind text
+const TEXT_STRENGTH = 0.12;
+
 export default function ParticleRing() {
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const { ambientColor } = useZenMode();
@@ -66,7 +70,43 @@ export default function ParticleRing() {
     window.addEventListener("touchmove", handleTouchMove);
     window.addEventListener("touchstart", handleTouchMove);
 
+    // Coarse map of where text sits on screen, so the dots can fade behind it and stay bright elsewhere.
+    const cell = 24;
+    let cols = 0;
+    let gridRows = 0;
+    let covered = new Uint8Array(0);
+    let strength = new Float32Array(0);
+
+    const mapText = () => {
+      const newCols = Math.ceil(window.innerWidth / cell);
+      const newRows = Math.ceil(window.innerHeight / cell);
+      if (newCols !== cols || newRows !== gridRows) {
+        cols = newCols;
+        gridRows = newRows;
+        covered = new Uint8Array(cols * gridRows);
+        strength = new Float32Array(cols * gridRows).fill(TEXT_STRENGTH);
+      }
+      covered.fill(0);
+      document.querySelectorAll(TEXT_ELEMENTS).forEach(el => {
+        const box = el.getBoundingClientRect();
+        if (!box.width || !box.height || box.bottom < -cell || box.top > window.innerHeight + cell) return;
+        const left = Math.max(0, Math.floor(box.left / cell) - 1);
+        const right = Math.min(cols - 1, Math.floor(box.right / cell) + 1);
+        const top = Math.max(0, Math.floor(box.top / cell) - 1);
+        const bottom = Math.min(gridRows - 1, Math.floor(box.bottom / cell) + 1);
+        for (let row = top; row <= bottom; row++) {
+          covered.fill(1, row * cols + left, row * cols + right + 1);
+        }
+      });
+    };
+    mapText();
+    const mapTimer = window.setInterval(mapText, 250);
+
     const animate = (time: number) => {
+      for (let i = 0; i < strength.length; i++) {
+        strength[i] += ((covered[i] ? TEXT_STRENGTH : 1) - strength[i]) * 0.12;
+      }
+
       // Smooth out mouse movement to make it feel like viscous fluid
       currentX += (targetX - currentX) * 0.008;
       currentY += (targetY - currentY) * 0.008;
@@ -123,7 +163,9 @@ export default function ParticleRing() {
 
           const phase = (r * 0.5) + (p * 0.2) + (Math.sin(px * 0.01) + Math.cos(py * 0.01));
           const shimmer = (Math.sin(timeSlow + phase) + 1) / 2;
-          const alpha = 0.1 + (shimmer * 0.9);
+          const col = Math.min(cols - 1, Math.max(0, Math.floor(px / cell)));
+          const row = Math.min(gridRows - 1, Math.max(0, Math.floor(py / cell)));
+          const alpha = (0.1 + (shimmer * 0.9)) * strength[row * cols + col];
 
           ctx.fillStyle = `rgba(${colorRef.current}, ${alpha})`;
           ctx.beginPath();
@@ -142,6 +184,7 @@ export default function ParticleRing() {
       window.removeEventListener("mousemove", handleMouseMove);
       window.removeEventListener("touchmove", handleTouchMove);
       window.removeEventListener("touchstart", handleTouchMove);
+      window.clearInterval(mapTimer);
       cancelAnimationFrame(rafId);
     };
   }, []);

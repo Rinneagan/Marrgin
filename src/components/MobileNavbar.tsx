@@ -19,10 +19,12 @@ import {
   Eye, 
   BarChart3, 
   Info,
+  Quote,
   CloudRain
 } from "lucide-react";
 import { useAuth } from "@/context/AuthContext";
 import { HomeScreenMenuItem } from "@/components/AddToHomeScreen";
+import { FAVORITES_PATH, FAVORITES_TITLE } from "@/lib/favorites";
 import { useEmptySections } from "@/lib/sections";
 import { auth } from "@/lib/firebase";
 import { signOut } from "firebase/auth";
@@ -77,6 +79,7 @@ function MobileNavbarContent() {
       title: "Library",
       items: [
         { name: "Anthologies", href: "/collections", icon: BookMarked },
+        { name: FAVORITES_TITLE, href: FAVORITES_PATH, icon: Quote },
         { name: "About", href: "/about", icon: Info },
         ...(user ? [
           { name: "Notifications", href: "/notifications", icon: Bell, badge: true },
@@ -104,7 +107,7 @@ function MobileNavbarContent() {
           MARRGIN
         </Link>
         <div className="flex items-center gap-1">
-          <SurpriseButton className="flex items-center gap-1.5 px-3 py-1.5 mr-1 rounded-full border border-gray-200 dark:border-gray-800 text-xs font-medium text-neutral-600 dark:text-neutral-300 hover:text-black dark:hover:text-white transition-colors" />
+          <SurpriseButton className="flex items-center gap-1.5 px-3 py-1.5 mr-1 rounded-full border border-gray-200 dark:border-gray-800 text-sm font-medium text-neutral-600 dark:text-neutral-300 hover:text-black dark:hover:text-white transition-colors" />
           <Link 
             href="/explore" 
             aria-label="Explore and Search"
@@ -169,7 +172,7 @@ function MobileNavbarContent() {
                   <Link
                     href="/write"
                     onClick={() => setIsOpen(false)}
-                    className="flex items-center justify-center gap-2 w-full py-2.5 px-4 rounded-xl bg-neutral-900 text-white dark:bg-neutral-100 dark:text-neutral-900 font-medium text-xs tracking-wide shadow-sm"
+                    className="flex items-center justify-center gap-2 w-full py-2.5 px-4 rounded-xl bg-neutral-900 text-white dark:bg-neutral-100 dark:text-neutral-900 font-medium text-sm tracking-wide shadow-sm"
                   >
                     <Plus size={15} />
                     <span>New Piece</span>
@@ -181,7 +184,7 @@ function MobileNavbarContent() {
               <nav className="flex flex-col gap-6 flex-1">
                 {navSections.map((section) => (
                   <div key={section.title} className="space-y-1">
-                    <h3 className="text-[10px] font-mono tracking-widest text-neutral-400/90 uppercase px-2 mb-1.5 font-medium">
+                    <h3 className="text-[13px] font-mono tracking-widest text-neutral-600 uppercase px-2 mb-1.5 font-medium">
                       {section.title}
                     </h3>
                     <div className="space-y-0.5">
@@ -203,7 +206,7 @@ function MobileNavbarContent() {
                             <Icon 
                               size={17} 
                               strokeWidth={active ? 2 : 1.6} 
-                              className={active ? "text-amber-800 dark:text-amber-400" : "text-neutral-500"} 
+                              className={active ? "text-amber-800 dark:text-amber-400" : "text-neutral-600"} 
                             />
                             <span>{item.name}</span>
                             {(item as any).badge && (
@@ -225,22 +228,23 @@ function MobileNavbarContent() {
                     <Link
                       href="/login"
                       onClick={() => setIsOpen(false)}
-                      className="text-center text-xs font-medium text-neutral-600 dark:text-neutral-400 hover:text-black dark:hover:text-white py-1.5"
+                      className="text-center text-sm font-medium text-neutral-600 dark:text-neutral-400 hover:text-black dark:hover:text-white py-1.5"
                     >
                       Sign In
                     </Link>
                     <Link
                       href="/signup"
                       onClick={() => setIsOpen(false)}
-                      className="bg-neutral-900 text-white dark:bg-neutral-100 dark:text-neutral-900 rounded-xl py-2 text-center text-xs font-medium"
+                      className="bg-neutral-900 text-white dark:bg-neutral-100 dark:text-neutral-900 rounded-xl py-2 text-center text-sm font-medium"
                     >
                       Join Waitlist
                     </Link>
+                    <p className="text-center text-sm text-neutral-600 dark:text-neutral-400">Reading is free. No account needed.</p>
                   </div>
                 ) : (
                   <button
                     onClick={handleSignOut}
-                    className="flex items-center gap-3 px-3 py-2 w-full text-xs font-medium text-red-600 dark:text-red-400 hover:bg-red-50/50 dark:hover:bg-red-950/20 rounded-xl transition-colors"
+                    className="flex items-center gap-3 px-3 py-2 w-full text-sm font-medium text-red-600 dark:text-red-400 hover:bg-red-50/50 dark:hover:bg-red-950/20 rounded-xl transition-colors"
                   >
                     <LogOut size={16} />
                     <span>Sign Out</span>

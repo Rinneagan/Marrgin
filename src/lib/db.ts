@@ -1,5 +1,7 @@
 import { db } from "./firebase";
 import { pieceByline } from "./author";
+import type { FavoritePoem } from "./favorites";
+import { STARTER_FAVORITES } from "./starterFavorites";
 import { doc, setDoc, getDoc, serverTimestamp, updateDoc, collection, addDoc, getDocs, query, where, orderBy, limit, deleteDoc, increment, writeBatch, QueryConstraint } from "firebase/firestore";
 
 export const createUserProfile = async (uid: string, username: string) => {
@@ -186,6 +188,15 @@ export const getReaderNumbers = async (): Promise<ReaderNumbers> => {
   return { since: data?.since ?? null, pieces: data?.pieces ?? {} };
 };
 
+// Favorite poems by other writers. Readers get them through the server, which reads this same document.
+const favoritesRef = () => doc(db, "adminConfig", "favoritePoems");
+
+export const getFavorites = async (): Promise<FavoritePoem[]> =>
+  (await getDoc(favoritesRef())).data()?.poems ?? STARTER_FAVORITES;
+
+export const saveFavorites = (poems: FavoritePoem[]) =>
+  setDoc(favoritesRef(), { poems, updatedAt: serverTimestamp() });
+
 // The only way public pages may list pieces. Firestore refuses a query unless the query itself
 // guarantees every result is allowed, so both conditions must stay. They are equality-only
 // (sorted here, not in the query) so no composite index is needed.
@@ -197,6 +208,8 @@ const fetchPublicPieces = async (...extra: QueryConstraint[]): Promise<Piece[]> 
     ...extra
   );
   const snapshot = await getDocs(q);
+  // With no connection Firestore answers from its own empty cache instead of failing
+  if (snapshot.empty && snapshot.metadata.fromCache) throw new Error("Could not reach the archive");
   return snapshot.docs
     .map(d => normalizePiece(d.data(), d.id))
     .filter(p => p.createdAt)
@@ -278,6 +291,8 @@ export interface Piece extends Poem {
   publishedAt?: any;
   scheduledAt?: any;
   coverImagePrompt?: string;
+  coverCaption?: string; // Caption or photo credit shown under the cover
+  coverAlt?: string; // Describes the cover to readers who can't see it
   slug?: string;
   tags?: string[];
   readingTimeMinutes?: number;
@@ -378,6 +393,8 @@ export const normalizePiece = (raw: any, id: string): Piece => {
     afterword: raw.afterword || "",
     location: raw.location || "",
     coverImage: raw.coverImage || "",
+    coverCaption: raw.coverCaption || "",
+    coverAlt: raw.coverAlt || "",
     subtitle: raw.subtitle || "",
     mode: raw.mode || "poetry",
     status: raw.status || "published", // Backward compatibility: legacy pieces without status are published
@@ -560,6 +577,7 @@ export function searchPieces(queryStr: string, pieces: Piece[]): Piece[] {
 }
 
 export interface HomepageData {
+  newestPiece: Piece | null;
   leadPiece: Piece | null;
   modePieces: {
     writing: Piece[];
@@ -613,6 +631,7 @@ export const getHomepageData = async (): Promise<HomepageData> => {
     .slice(0, 8);
 
   return {
+    newestPiece: pieces[0] || null,
     leadPiece,
     modePieces,
     featuredLocations

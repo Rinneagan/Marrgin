@@ -1,4 +1,4 @@
-import { EditorialMode } from "./db";
+import type { EditorialMode } from "./db";
 
 export type BlockType = 
   | "paragraph" 
@@ -10,7 +10,8 @@ export type BlockType =
   | "numbered-list" 
   | "divider" 
   | "image" 
-  | "callout";
+  | "callout"
+  | "table";
 
 export interface StudioBlock {
   id: string;
@@ -21,12 +22,124 @@ export interface StudioBlock {
     alt?: string;
     url?: string;
     attribution?: string;
+    rows?: string[][]; // Tables only. The first row holds the column headings.
   };
 }
 
 export function generateBlockId(): string {
   return "blk_" + Math.random().toString(36).substring(2, 9) + "_" + Date.now().toString(36);
 }
+
+export type BlockContent = Omit<StudioBlock, "id">;
+
+const TABLE_DIVIDER = /^\|(?:\s*:?-{3,}:?\s*\|)+$/;
+
+// Cells sit between bars. A bar or backslash typed in a cell is saved with a backslash before it.
+function parseTableRow(line: string): string[] {
+  const cells: string[] = [];
+  let cell = "";
+  for (let i = 1; i < line.length; i++) {
+    if (line[i] === "\\" && i + 1 < line.length) {
+      cell += line[++i];
+    } else if (line[i] === "|") {
+      cells.push(cell.trim());
+      cell = "";
+    } else {
+      cell += line[i];
+    }
+  }
+  return cells;
+}
+
+function serializeTable(rows: string[][]): string {
+  if (!rows.some(row => row.some(cell => cell.trim()))) return "";
+  const width = Math.max(...rows.map(row => row.length));
+  const toLine = (row: string[]) =>
+    `| ${Array.from({ length: width }, (_, i) =>
+      (row[i] || "").replace(/\s+/g, " ").trim().replace(/[\\|]/g, "\\$&")
+    ).join(" | ")} |`;
+  const [head, ...body] = rows.map(toLine);
+  return [head, `|${" --- |".repeat(width)}`, ...body].join("\n");
+}
+
+// Reads a section that is written as something other than a paragraph. Returns null for a paragraph.
+function readMarkedSection(trimmed: string): BlockContent | null {
+  if (trimmed.startsWith("### ")) {
+    return { type: "heading3", content: trimmed.replace(/^###\s+/, "") };
+  }
+
+  if (trimmed.startsWith("## ")) {
+    return { type: "heading2", content: trimmed.replace(/^##\s+/, "") };
+  }
+
+  if (trimmed.startsWith("> ")) {
+    // Observation callout
+    if (trimmed.startsWith("> 📋") || trimmed.startsWith("> **Observation:**") || trimmed.startsWith("> [Observation]")) {
+      return {
+        type: "callout",
+        content: trimmed.replace(/^>\s*(📋\s*)?(\*\*Observation:\*\*|\[Observation\])?\s*/i, ""),
+      };
+    }
+    // Clean the leading > from every line of a longer quote
+    return { type: "blockquote", content: trimmed.split("\n").map(l => l.replace(/^>\s?/, "")).join("\n") };
+  }
+
+  if (trimmed === "---" || trimmed === "***" || trimmed === "* * *") {
+    return { type: "divider", content: "---" };
+  }
+
+  // ![caption](url), where the caption may itself hold a link to the photographer
+  const imgMatch = trimmed.match(/^!\[(.*)\]\((.*?)\)$/);
+  if (imgMatch) {
+    const [, caption, url] = imgMatch;
+    return { type: "image", content: url, meta: { caption, url, alt: caption || "Article image" } };
+  }
+
+  if (trimmed.startsWith("- ") || trimmed.startsWith("* ")) {
+    return { type: "bullet-list", content: trimmed.split("\n").map(l => l.replace(/^[-*]\s+/, "")).join("\n") };
+  }
+
+  // Lists are always saved counting from 1, so any other number is the author's own, such as a year
+  if (/^1\.\s+/.test(trimmed)) {
+    return { type: "numbered-list", content: trimmed.split("\n").map(l => l.replace(/^\d+\.\s+/, "")).join("\n") };
+  }
+
+  const lines = trimmed.split("\n").map(l => l.trim());
+  if (lines.length > 1 && TABLE_DIVIDER.test(lines[1]) && lines.every(l => /^\|.*\|$/.test(l))) {
+    return { type: "table", content: "", meta: { rows: [lines[0], ...lines.slice(2)].map(parseTableRow) } };
+  }
+
+  return null;
+}
+
+// A paragraph that would read as a heading, list or the like is saved with a backslash in front.
+const looksMarked = (text: string) => readMarkedSection(text.trim().replace(/^\\+/, "")) !== null;
+
+const protectParagraph = (text: string) => (looksMarked(text) ? text.replace(/^\s*/, "$&\\") : text);
+
+/** The sections of a prose piece, as separated by blank lines. Echoes are stored by position in this list. */
+export const splitSections = (content: string): string[] => content.replace(/\r\n/g, "\n").split(/\n\s*\n/);
+
+/** Reads one section of a prose piece. The Writing Desk and the published page both use this. */
+export function parseSection(section: string): BlockContent {
+  const trimmed = section.trim();
+  if (trimmed.startsWith("\\") && looksMarked(trimmed)) {
+    return { type: "paragraph", content: section.replace("\\", "") };
+  }
+  // Keep a paragraph's single line breaks intact
+  return readMarkedSection(trimmed) ?? { type: "paragraph", content: section };
+}
+
+/** Prose about to become a poem, without the backslashes that protect its paragraphs */
+export const unprotectParagraphs = (content: string, mode: EditorialMode): string =>
+  mode === "poetry"
+    ? content
+    : splitSections(content)
+        .map(section => {
+          const { type, content: text } = parseSection(section);
+          return type === "paragraph" ? text : section;
+        })
+        .join("\n\n");
 
 /**
  * Parses raw text/markdown into an array of structured StudioBlocks.
@@ -75,113 +188,9 @@ export function parseContentToBlocks(rawContent: string, mode: EditorialMode): S
   }
 
   // Non-poetry modes (Essay, Investigation, Field Note, Data Story)
-  const rawSections = normalized.split(/\n\s*\n/);
-  const blocks: StudioBlock[] = [];
-
-  for (const section of rawSections) {
-    const trimmed = section.trim();
-    if (!trimmed) continue;
-
-    // 1. Heading 3
-    if (trimmed.startsWith("### ")) {
-      blocks.push({
-        id: generateBlockId(),
-        type: "heading3",
-        content: trimmed.replace(/^###\s+/, ""),
-      });
-      continue;
-    }
-
-    // 2. Heading 2
-    if (trimmed.startsWith("## ")) {
-      blocks.push({
-        id: generateBlockId(),
-        type: "heading2",
-        content: trimmed.replace(/^##\s+/, ""),
-      });
-      continue;
-    }
-
-    // 3. Blockquote
-    if (trimmed.startsWith("> ")) {
-      // Check if it's an observation callout
-      if (trimmed.startsWith("> 📋") || trimmed.startsWith("> **Observation:**") || trimmed.startsWith("> [Observation]")) {
-        const cleanCallout = trimmed.replace(/^>\s*(📋\s*)?(\*\*Observation:\*\*|\[Observation\])?\s*/i, "");
-        blocks.push({
-          id: generateBlockId(),
-          type: "callout",
-          content: cleanCallout,
-        });
-        continue;
-      }
-
-      // Standard quote: clean leading > from all lines if multi-line quote
-      const quoteLines = trimmed.split("\n").map(l => l.replace(/^>\s?/, "")).join("\n");
-      blocks.push({
-        id: generateBlockId(),
-        type: "blockquote",
-        content: quoteLines,
-      });
-      continue;
-    }
-
-    // 4. Divider
-    if (trimmed === "---" || trimmed === "***" || trimmed === "* * *") {
-      blocks.push({
-        id: generateBlockId(),
-        type: "divider",
-        content: "---",
-      });
-      continue;
-    }
-
-    // 5. Image: ![caption](url)
-    const imgMatch = trimmed.match(/^!\[(.*?)\]\((.*?)\)$/);
-    if (imgMatch) {
-      const caption = imgMatch[1];
-      const url = imgMatch[2];
-      blocks.push({
-        id: generateBlockId(),
-        type: "image",
-        content: url,
-        meta: {
-          caption,
-          url,
-          alt: caption || "Article image",
-        },
-      });
-      continue;
-    }
-
-    // 6. Bullet List: lines starting with - or *
-    if (trimmed.startsWith("- ") || trimmed.startsWith("* ")) {
-      const listLines = trimmed.split("\n").map(l => l.replace(/^[-*]\s+/, "")).join("\n");
-      blocks.push({
-        id: generateBlockId(),
-        type: "bullet-list",
-        content: listLines,
-      });
-      continue;
-    }
-
-    // 7. Numbered List: lines starting with 1.
-    if (/^\d+\.\s+/.test(trimmed)) {
-      const listLines = trimmed.split("\n").map(l => l.replace(/^\d+\.\s+/, "")).join("\n");
-      blocks.push({
-        id: generateBlockId(),
-        type: "numbered-list",
-        content: listLines,
-      });
-      continue;
-    }
-
-    // 8. Standard Prose Paragraph
-    blocks.push({
-      id: generateBlockId(),
-      type: "paragraph",
-      content: section, // keep internal single line breaks intact
-    });
-  }
+  const blocks: StudioBlock[] = splitSections(rawContent)
+    .filter(section => section.trim())
+    .map(section => ({ id: generateBlockId(), ...parseSection(section) }));
 
   if (blocks.length === 0) {
     blocks.push({
@@ -270,11 +279,17 @@ export function serializeBlocksToContent(blocks: StudioBlock[], mode: EditorialM
         }
         break;
 
+      case "table": {
+        const table = serializeTable(block.meta?.rows || []);
+        if (table) sections.push(table);
+        break;
+      }
+
       case "poetry-stanza":
       case "paragraph":
       default:
         if (block.content.trim()) {
-          sections.push(block.content);
+          sections.push(protectParagraph(block.content));
         }
         break;
     }

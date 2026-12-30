@@ -23,7 +23,7 @@ export default function TermsPage() {
         <p className="text-xl text-secondary max-w-lg mx-auto font-poem italic">
           &ldquo;The compact between writer, reader, and publication.&rdquo;
         </p>
-        <p className="text-xs text-neutral-400 font-mono mt-4 uppercase tracking-widest">
+        <p className="text-sm text-neutral-600 font-mono mt-4 uppercase tracking-widest">
           Effective Date: September 2026 · Accra, Ghana
         </p>
       </div>

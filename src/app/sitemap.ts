@@ -1,4 +1,5 @@
 import type { MetadataRoute } from "next";
+import { FAVORITES_PATH } from "@/lib/favorites";
 import { SITE_URL } from "@/lib/site";
  
 export default function sitemap(): MetadataRoute.Sitemap {
@@ -29,6 +30,12 @@ export default function sitemap(): MetadataRoute.Sitemap {
       lastModified: now,
       changeFrequency: "weekly" as const,
       priority: 0.7,
+    },
+    {
+      url: `${baseUrl}${FAVORITES_PATH}`,
+      lastModified: now,
+      changeFrequency: "monthly" as const,
+      priority: 0.6,
     },
     {
       url: `${baseUrl}/about`,

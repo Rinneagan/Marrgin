@@ -5,6 +5,7 @@ import { bylineName } from "@/lib/author";
 import { AUTHOR_NAME } from "@/lib/site";
 import { useAuth } from "@/context/AuthContext";
 import { getUserProfile, updateAdminBio, updatePenNames, getAllPoems, Poem } from "@/lib/db";
+import { getPlainText } from "@/lib/plainText";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { motion, AnimatePresence } from "framer-motion";
@@ -180,7 +181,7 @@ export default function ProfilePage() {
                       placeholder="Add new pen name..." 
                       className="flex-1 bg-transparent border-b outline-none text-sm p-1"
                     />
-                    <button onClick={handleAddPenName} className="text-xs bg-black text-white px-3 py-1 rounded-full">Add</button>
+                    <button onClick={handleAddPenName} className="text-sm bg-black text-white px-3 py-1 rounded-full">Add</button>
                   </div>
                 </div>
                 <div className="flex gap-4">
@@ -240,22 +241,22 @@ export default function ProfilePage() {
               <div className="p-6 rounded-2xl bg-white/40 dark:bg-black/20 border border-white/40 dark:border-white/10 text-center">
                 <Eye size={24} className="mx-auto text-secondary mb-2" />
                 <div className="text-3xl font-serif mb-1">{totalReads}</div>
-                <div className="text-xs uppercase tracking-widest text-secondary">Total Reads</div>
+                <div className="text-sm uppercase tracking-widest text-secondary">Total Reads</div>
               </div>
               <div className="p-6 rounded-2xl bg-white/40 dark:bg-black/20 border border-white/40 dark:border-white/10 text-center">
                 <Clock size={24} className="mx-auto text-secondary mb-2" />
                 <div className="text-3xl font-serif mb-1">{formatTime(totalTimeSeconds)}</div>
-                <div className="text-xs uppercase tracking-widest text-secondary">Total Time Read</div>
+                <div className="text-sm uppercase tracking-widest text-secondary">Total Time Read</div>
               </div>
               <div className="p-6 rounded-2xl bg-white/40 dark:bg-black/20 border border-white/40 dark:border-white/10 text-center">
                 <Clock size={24} className="mx-auto text-secondary mb-2" />
                 <div className="text-3xl font-serif mb-1">{formatTime(avgReadTime)}</div>
-                <div className="text-xs uppercase tracking-widest text-secondary">Avg Read Time</div>
+                <div className="text-sm uppercase tracking-widest text-secondary">Avg Read Time</div>
               </div>
               <div className="p-6 rounded-2xl bg-white/40 dark:bg-black/20 border border-white/40 dark:border-white/10 text-center">
                 <CheckCircle size={24} className="mx-auto text-secondary mb-2" />
                 <div className="text-3xl font-serif mb-1">{completionRate}%</div>
-                <div className="text-xs uppercase tracking-widest text-secondary">Completion Rate</div>
+                <div className="text-sm uppercase tracking-widest text-secondary">Completion Rate</div>
               </div>
             </div>
           </div>
@@ -272,7 +273,7 @@ export default function ProfilePage() {
               <div className={`p-12 rounded-3xl border shadow-2xl transition-transform hover:-translate-y-2 cursor-pointer ${theme === 'parchment' ? 'bg-[#eee4cf] border-amber-900/10' : 'bg-gradient-to-br from-white/60 to-white/20 dark:from-black/40 dark:to-black/10 backdrop-blur-2xl border-white/40 dark:border-white/10'}`}>
                 <h3 className="font-serif text-5xl mb-6">{pinnedPoem.title || "Untitled"}</h3>
                 <p className={`font-poem text-2xl leading-loose mb-10 line-clamp-4 ${theme === 'parchment' ? 'text-amber-900/80' : 'text-gray-700 dark:text-gray-300'}`}>
-                  {pinnedPoem.content}
+                  {getPlainText(pinnedPoem)}
                 </p>
                 <div className="flex justify-between items-center text-sm font-medium uppercase tracking-widest text-secondary">
                   <span>Read Full Poem &rarr;</span>
@@ -309,15 +310,15 @@ export default function ProfilePage() {
                       {poem.title || "Untitled"}
                     </h3>
                     <p className={`font-poem line-clamp-3 mb-6 leading-relaxed ${theme === 'parchment' ? 'text-amber-900/70' : 'text-gray-600 dark:text-gray-400'}`}>
-                      {poem.content}
+                      {getPlainText(poem)}
                     </p>
                     <div className="flex flex-col gap-2 mt-auto">
-                      <div className="flex items-center justify-between text-xs font-medium uppercase tracking-widest text-secondary">
+                      <div className="flex items-center justify-between text-sm font-medium uppercase tracking-widest text-secondary">
                         <span>{Math.max(1, Math.ceil(poem.content.length / 500))} min read</span>
                         <span className="flex items-center gap-1"><Heart size={14} /> {poem.likesCount || 0}</span>
                       </div>
                       {isAdmin && (
-                        <div className="flex items-center gap-4 text-xs font-mono text-gray-400 border-t border-gray-200 dark:border-gray-800 pt-2 mt-2">
+                        <div className="flex items-center gap-4 text-sm font-mono text-gray-600 border-t border-gray-200 dark:border-gray-800 pt-2 mt-2">
                           <span title="Reads"><Eye size={12} className="inline mr-1"/> {poem.readsCount || 0}</span>
                           <span title="Avg Read Time"><Clock size={12} className="inline mr-1"/> {formatTime(poem.readsCount ? Math.round((poem.totalReadTime||0)/(poem.readsCount)) : 0)}</span>
                           <span title="Completion Rate"><CheckCircle size={12} className="inline mr-1"/> {poem.readsCount ? Math.round(((poem.completionsCount||0)/(poem.readsCount))*100) : 0}%</span>
@@ -353,7 +354,7 @@ export default function ProfilePage() {
               ) : (
                 <div className="col-span-full py-20 text-center border border-dashed border-gray-200 dark:border-gray-800 rounded-3xl">
                   <p className="text-secondary text-lg mb-2">No playlists created yet.</p>
-                  <p className="text-sm text-gray-400">Save poems to playlists while reading.</p>
+                  <p className="text-sm text-gray-600">Save poems to playlists while reading.</p>
                 </div>
               )}
             </motion.div>

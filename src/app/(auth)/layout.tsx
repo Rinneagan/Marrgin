@@ -11,7 +11,7 @@ export default function AuthLayout({
           <p className="font-poem text-5xl leading-tight mb-8">
             "And now here is my secret, a very simple secret: It is only with the heart that one can see rightly; what is essential is invisible to the eye."
           </p>
-          <p className="text-xl text-secondary font-medium">— Antoine de Saint-Exupéry</p>
+          <p className="text-xl text-gray-600 font-medium">— Antoine de Saint-Exupéry</p>
         </div>
       </div>
 

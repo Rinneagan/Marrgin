@@ -164,7 +164,7 @@ export function ImageBlock({ block, onChange, onDelete }: ImageBlockProps) {
       </div>
 
       {caption ? (
-        <figcaption className="mt-2 text-xs font-serif italic text-neutral-500 dark:text-neutral-400">
+        <figcaption className="mt-2 text-sm font-serif italic text-neutral-600 dark:text-neutral-400">
           {caption}
         </figcaption>
       ) : (

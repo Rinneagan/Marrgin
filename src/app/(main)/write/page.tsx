@@ -19,6 +19,7 @@ import {
 import { 
   parseContentToBlocks, 
   serializeBlocksToContent, 
+  unprotectParagraphs,
   StudioBlock 
 } from "@/lib/studioBlocks";
 import { 
@@ -88,6 +89,7 @@ function WritingDeskContent() {
   const [status, setStatus] = useState<"draft" | "published" | "archived" | "scheduled">("draft");
   const [scheduledAt, setScheduledAt] = useState<string | null>(null);
   const [publishedAt, setPublishedAt] = useState<any>(null);
+  const [loadedPiece, setLoadedPiece] = useState<Piece | null>(null);
   const [title, setTitle] = useState("");
   const [subtitle, setSubtitle] = useState("");
   const [content, setContent] = useState("");
@@ -96,6 +98,8 @@ function WritingDeskContent() {
   const [tagsInput, setTagsInput] = useState("");
   const [coverImage, setCoverImage] = useState("");
   const [coverImagePrompt, setCoverImagePrompt] = useState("");
+  const [coverCaption, setCoverCaption] = useState("");
+  const [coverAlt, setCoverAlt] = useState("");
   const [isFeatured, setIsFeatured] = useState(false);
   const [chapter, setChapter] = useState("");
 
@@ -123,6 +127,7 @@ function WritingDeskContent() {
   const [isSettingsDrawerOpen, setIsSettingsDrawerOpen] = useState(false);
   const [isWorkspaceDrawerOpen, setIsWorkspaceDrawerOpen] = useState(false);
   const [isPreviewModalOpen, setIsPreviewModalOpen] = useState(false);
+  const [deskPreviewPiece, setDeskPreviewPiece] = useState<Piece | null>(null);
   const [isReadingModalOpen, setIsReadingModalOpen] = useState(false);
   const [isTwiModalOpen, setIsTwiModalOpen] = useState(false);
   const [isPublishModalOpen, setIsPublishModalOpen] = useState(false);
@@ -192,6 +197,7 @@ function WritingDeskContent() {
       const pieceMode = piece.mode || "poetry";
       const rawContent = piece.content || "";
 
+      setLoadedPiece(piece);
       setTitle(piece.title || "");
       setSubtitle(piece.subtitle || "");
       setContent(rawContent);
@@ -204,6 +210,8 @@ function WritingDeskContent() {
       setTagsInput(piece.tags?.join(", ") || "");
       setCoverImage(piece.coverImage || "");
       setCoverImagePrompt(piece.coverImagePrompt || "");
+      setCoverCaption(piece.coverCaption || "");
+      setCoverAlt(piece.coverAlt || "");
       setIsFeatured(Boolean((piece as any).isFeatured));
       setEpigraph(piece.epigraph || "");
       setDedication(piece.dedication || "");
@@ -246,6 +254,8 @@ function WritingDeskContent() {
       tags,
       coverImage,
       coverImagePrompt: coverImagePrompt.trim() || undefined,
+      coverCaption: coverCaption.trim(),
+      coverAlt: coverAlt.trim(),
       isVaulted,
       passphrase: isVaulted ? passphrase.trim() : "",
       epigraph,
@@ -268,7 +278,7 @@ function WritingDeskContent() {
     } as any;
   }, [
     activePieceId, title, subtitle, content, mode, status, scheduledAt, publishedAt,
-    location, tagsInput, coverImage, coverImagePrompt, isVaulted, passphrase, epigraph, dedication,
+    location, tagsInput, coverImage, coverImagePrompt, coverCaption, coverAlt, isVaulted, passphrase, epigraph, dedication,
     footnote, afterword, centralQuestion, methodology, limitations, observationDate,
     datasetName, dataSource, dataUnits, dataTimeframe, user, userDisplayName, isFeatured, chapter, fontSize
   ]);
@@ -510,33 +520,6 @@ function WritingDeskContent() {
   // VIEW 1: THE WRITING DESK (DASHBOARD)
   // -------------------------------------------------------------------------
   if (!activePieceId) {
-    const previewSnapshot: Piece = {
-      id: "preview",
-      title: title || "Untitled Piece",
-      subtitle,
-      content,
-      mode,
-      status: "draft",
-      authorId: user?.uid || "anonymous",
-      authorName: userDisplayName,
-      createdAt: new Date(),
-      likesCount: 0,
-      readsCount: 0,
-      totalReadTime: 0,
-      completionsCount: 0,
-      location,
-      tags: tagsInput.split(",").map((t) => t.trim().toLowerCase()).filter(Boolean),
-      coverImage,
-      epigraph,
-      dedication,
-      footnote,
-      afterword,
-      centralQuestion,
-      methodology,
-      limitations,
-      fontSize,
-    };
-
     return (
       <>
         <WritingDeskDashboard
@@ -549,22 +532,7 @@ function WritingDeskContent() {
           onDeleteDraft={handleDeleteDraft}
           onUnpublishPiece={handleUnpublishPiece}
           onArchivePiece={handleArchivePiece}
-          onPreviewPiece={(piece) => {
-            setTitle(piece.title || "");
-            setSubtitle(piece.subtitle || "");
-            setContent(piece.content || "");
-            setMode(piece.mode || "poetry");
-            setFontSize((piece as any).fontSize || "medium");
-            setLocation(piece.location || "");
-            setEpigraph(piece.epigraph || "");
-            setDedication(piece.dedication || "");
-            setFootnote(piece.footnote || "");
-            setAfterword(piece.afterword || "");
-            setCentralQuestion(piece.centralQuestion || "");
-            setMethodology(piece.methodology || "");
-            setLimitations(piece.limitations || "");
-            setIsPreviewModalOpen(true);
-          }}
+          onPreviewPiece={setDeskPreviewPiece}
           onOpenAdminAccount={() => setIsAdminAccountModalOpen(true)}
           userDisplayName={userDisplayName}
           currentUserId={user?.uid}
@@ -577,11 +545,9 @@ function WritingDeskContent() {
             user={user}
           />
         )}
-        <PiecePreviewModal
-          isOpen={isPreviewModalOpen}
-          onClose={() => setIsPreviewModalOpen(false)}
-          piece={previewSnapshot}
-        />
+        {deskPreviewPiece && (
+          <PiecePreviewModal isOpen onClose={() => setDeskPreviewPiece(null)} piece={deskPreviewPiece} />
+        )}
       </>
     );
   }
@@ -590,6 +556,7 @@ function WritingDeskContent() {
   // VIEW 2: MARRGIN AUTHORING STUDIO
   // -------------------------------------------------------------------------
   const pieceSnapshot = getCurrentPieceSnapshot() as Piece;
+  const savedPiece = loadedPiece?.id === activePieceId ? loadedPiece : null;
 
   return (
     <div className={`min-h-screen flex flex-col bg-background text-neutral-900 dark:text-neutral-100 transition-colors ${
@@ -824,9 +791,10 @@ function WritingDeskContent() {
         mode={mode}
         onModeChange={(newMode) => {
           setMode(newMode);
-          // If switching to/from poetry, adjust blocks model
-          const reParsed = parseContentToBlocks(content, newMode);
-          setBlocks(reParsed);
+          // Poems are shown exactly as written, so they must not keep the backslashes that protect paragraphs
+          const newContent = newMode === "poetry" ? unprotectParagraphs(content, mode) : content;
+          setContent(newContent);
+          setBlocks(parseContentToBlocks(newContent, newMode));
           triggerAutosave();
         }}
         location={location}
@@ -927,6 +895,16 @@ function WritingDeskContent() {
           setDataTimeframe(val);
           triggerAutosave();
         }}
+        coverCaption={coverCaption}
+        onCoverCaptionChange={(val) => {
+          setCoverCaption(val);
+          triggerAutosave();
+        }}
+        coverAlt={coverAlt}
+        onCoverAltChange={(val) => {
+          setCoverAlt(val);
+          triggerAutosave();
+        }}
         coverImagePrompt={coverImagePrompt}
         onCoverImagePromptChange={(val) => {
           setCoverImagePrompt(val);
@@ -985,7 +963,8 @@ function WritingDeskContent() {
       <PiecePreviewModal
         isOpen={isPreviewModalOpen}
         onClose={() => setIsPreviewModalOpen(false)}
-        piece={pieceSnapshot}
+        // Details that are not edited here, such as the date and corrections, come from the saved piece
+        piece={{ ...savedPiece, ...pieceSnapshot, createdAt: savedPiece?.createdAt || new Date() }}
       />
 
       {/* Deliberate Publishing Confirmation Modal */}

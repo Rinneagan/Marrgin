@@ -7,6 +7,7 @@
     "build": "next build",
     "start": "next start",
     "lint": "next lint",
+    "test": "node --test tests/studio-blocks.test.mjs tests/inline-text.test.mjs tests/read-next.test.mjs",
     "test:rules": "npx -y firebase-tools@14 emulators:exec --only firestore --project demo-marrgin 'node --test tests/firestore-rules.test.mjs'"
   },
   "dependencies": {
