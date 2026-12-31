@@ -1,7 +1,7 @@
 import type { Piece } from "@/lib/db";
-import { makeImagePdf, PdfPage } from "@/lib/imagePdf";
+import { makeImagePdf, PdfLink, PdfPage } from "@/lib/imagePdf";
 import { canQuote, getPassages, Passage } from "@/lib/quoteCard";
-import { AUTHOR_NAME, SITE_HOST } from "@/lib/site";
+import { AUTHOR_NAME, SITE_HOST, SITE_URL } from "@/lib/site";
 
 // The background is a detail of an untitled moonlit harbour by Edward Mitchell Bannister, about 1868, from
 // the Smithsonian American Art Museum (1983.95.76), which gives it to anyone to use freely (CC0).
@@ -40,6 +40,7 @@ const TITLE_LINE = 80;
 const TITLE_GAP = 62;
 
 const FONT = "Marrgin, serif";
+const SITE_NAME = "MARRGIN";
 
 type Row = { text: string; indent: number; gap: number; isBroken: boolean };
 type Layout = { size: number; left: number; titleLines: string[]; pages: Row[][] };
@@ -151,6 +152,25 @@ function drawWatermark(ctx: CanvasRenderingContext2D, colour: string) {
   ctx.restore();
 }
 
+// Marrgin on the left, the author on the right. Returns the part that opens the site.
+function drawFooter(ctx: CanvasRenderingContext2D, paper: PoemPaper, left: number, pageNumber: string): PdfLink {
+  const nameLine = HEIGHT - 128;
+  const smallLine = HEIGHT - 86;
+  ctx.fillStyle = paper.ink;
+  ctx.font = `400 42px ${FONT}`;
+  ctx.fillText(SITE_NAME, left, nameLine);
+  ctx.textAlign = "right";
+  ctx.fillText(AUTHOR_NAME, WIDTH - left, nameLine);
+  ctx.fillStyle = paper.muted;
+  ctx.font = `400 28px ${FONT}`;
+  ctx.fillText(pageNumber, WIDTH - left, smallLine);
+  ctx.textAlign = "left";
+  ctx.fillText(SITE_HOST, left, smallLine);
+  const width = ctx.measureText(SITE_HOST).width;
+  ctx.fillRect(left, smallLine + 8, width, 2);
+  return { url: SITE_URL, x: left - 20, y: nameLine - 55, width: width + 40, height: 125 };
+}
+
 async function toJpeg(canvas: HTMLCanvasElement): Promise<PdfPage> {
   const blob = await new Promise<Blob | null>((resolve) => canvas.toBlob(resolve, "image/jpeg", 0.88));
   if (!blob) throw new Error("The page could not be made");
@@ -164,7 +184,7 @@ export async function makePoemPdf(piece: Piece, paper: PoemPaper = POEM_PAPER): 
   if (passages.length === 0) throw new Error("This poem has no words yet");
 
   // The text decides which character sets are fetched, such as Twi letters
-  const text = `${AUTHOR_NAME} ${title} ${passages.map((passage) => passage.text).join(" ")}`;
+  const text = `${AUTHOR_NAME} ${SITE_NAME} ${SITE_HOST} ${title} ${passages.map((passage) => passage.text).join(" ")}`;
   const [background] = await Promise.all([loadImage(paper.src), document.fonts.load(`400 48px ${FONT}`, text)]);
 
   const canvas = document.createElement("canvas");
@@ -173,6 +193,9 @@ export async function makePoemPdf(piece: Piece, paper: PoemPaper = POEM_PAPER): 
   const ctx = canvas.getContext("2d");
   if (!ctx) throw new Error("The page could not be made");
   const { size, left, titleLines, pages } = layOut(ctx, passages, title);
+
+  // In line with the poem, unless its lines are too short to fit both names under
+  const footerLeft = Math.min(left, 300);
 
   const pictures: PdfPage[] = [];
   for (const [i, rows] of pages.entries()) {
@@ -199,18 +222,8 @@ export async function makePoemPdf(piece: Piece, paper: PoemPaper = POEM_PAPER): 
 
     drawWatermark(ctx, paper.mark);
 
-    ctx.fillStyle = paper.ink;
-    ctx.font = `400 42px ${FONT}`;
-    ctx.fillText(AUTHOR_NAME, left, HEIGHT - 128);
-    ctx.fillStyle = paper.muted;
-    ctx.font = `400 28px ${FONT}`;
-    ctx.fillText(SITE_HOST, left, HEIGHT - 86);
-    if (pages.length > 1) {
-      ctx.textAlign = "right";
-      ctx.fillText(`${i + 1} of ${pages.length}`, WIDTH - MARGIN, HEIGHT - 86);
-      ctx.textAlign = "left";
-    }
-    pictures.push(await toJpeg(canvas));
+    const link = drawFooter(ctx, paper, footerLeft, pages.length > 1 ? `${i + 1} of ${pages.length}` : "");
+    pictures.push({ ...(await toJpeg(canvas)), link });
   }
   return makeImagePdf(pictures, { title, author: AUTHOR_NAME });
 }

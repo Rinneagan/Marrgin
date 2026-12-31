@@ -1,4 +1,6 @@
-export type PdfPage = { jpeg: Uint8Array; width: number; height: number };
+// `link` is a spot on the picture, in its own pixels, that opens an address when tapped
+export type PdfLink = { url: string; x: number; y: number; width: number; height: number };
+export type PdfPage = { jpeg: Uint8Array; width: number; height: number; link?: PdfLink };
 
 // A4, in the points a PDF measures with
 const PAGE_WIDTH = 595.28;
@@ -9,6 +11,16 @@ function pdfText(text: string): string {
   let hex = "FEFF";
   for (let i = 0; i < text.length; i++) hex += text.charCodeAt(i).toString(16).padStart(4, "0");
   return `<${hex}>`;
+}
+
+function linkSpot({ width, height, link }: PdfPage): string {
+  if (!link) return "";
+  const across = (x: number) => ((x / width) * PAGE_WIDTH).toFixed(2);
+  // A PDF counts upwards from the bottom of the page
+  const up = (y: number) => ((1 - y / height) * PAGE_HEIGHT).toFixed(2);
+  const corners = [across(link.x), up(link.y + link.height), across(link.x + link.width), up(link.y)].join(" ");
+  const url = encodeURI(link.url).replace(/[()\\]/g, "\\$&");
+  return ` /Annots [<< /Type /Annot /Subtype /Link /Rect [${corners}] /Border [0 0 0] /A << /S /URI /URI (${url}) >> >>]`;
 }
 
 // A PDF with one full-page picture on each page
@@ -36,12 +48,13 @@ export function makeImagePdf(pages: PdfPage[], { title, author }: { title: strin
   writeObject(1, "<< /Type /Catalog /Pages 2 0 R >>");
   writeObject(2, `<< /Type /Pages /Count ${pages.length} /Kids [${pages.map((_, i) => `${pageObject(i)} 0 R`).join(" ")}] >>`);
   writeObject(3, `<< /Title ${pdfText(title)} /Author ${pdfText(author)} >>`);
-  pages.forEach(({ jpeg, width, height }, i) => {
+  pages.forEach((picture, i) => {
+    const { jpeg, width, height } = picture;
     const page = pageObject(i);
     const steps = `q ${PAGE_WIDTH} 0 0 ${PAGE_HEIGHT} 0 0 cm /Picture Do Q`;
     writeObject(
       page,
-      `<< /Type /Page /Parent 2 0 R /MediaBox [0 0 ${PAGE_WIDTH} ${PAGE_HEIGHT}] /Contents ${page + 1} 0 R /Resources << /XObject << /Picture ${page + 2} 0 R >> >> >>`
+      `<< /Type /Page /Parent 2 0 R /MediaBox [0 0 ${PAGE_WIDTH} ${PAGE_HEIGHT}] /Contents ${page + 1} 0 R /Resources << /XObject << /Picture ${page + 2} 0 R >> >>${linkSpot(picture)} >>`
     );
     writeObject(page + 1, `<< /Length ${steps.length} >>\nstream\n${steps}\nendstream`);
     writeObject(
