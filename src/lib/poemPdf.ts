@@ -5,8 +5,8 @@ import { canQuote, getPassages, Passage } from "@/lib/quoteCard";
 import { AUTHOR_NAME, SITE_HOST, SITE_URL } from "@/lib/site";
 
 const INKS = {
-  light: { ink: "#FFF8EC", muted: "#F1E9DC", mark: "rgba(255, 255, 255, 0.13)" },
-  dark: { ink: "#211B18", muted: "#352D28", mark: "rgba(33, 27, 24, 0.13)" },
+  light: { ink: "#FFF8EC", muted: "#F1E9DC" },
+  dark: { ink: "#211B18", muted: "#352D28" },
 };
 type Ink = (typeof INKS)["light"];
 
@@ -130,22 +130,6 @@ function loadImage(src: string): Promise<HTMLImageElement> {
   });
 }
 
-// The name runs across the whole page, over the words, so it can't be cropped away
-function drawWatermark(ctx: CanvasRenderingContext2D, colour: string) {
-  ctx.save();
-  ctx.translate(WIDTH / 2, HEIGHT / 2);
-  ctx.rotate(-Math.PI / 6);
-  ctx.fillStyle = colour;
-  ctx.font = `400 58px ${FONT}`;
-  const step = ctx.measureText(AUTHOR_NAME).width + 110;
-  for (let row = -7; row <= 7; row++) {
-    for (let column = -4; column <= 4; column++) {
-      ctx.fillText(AUTHOR_NAME, column * step + (row % 2 ? step / 2 : 0), row * 190);
-    }
-  }
-  ctx.restore();
-}
-
 // Marrgin on the left, the author on the right. Returns the part that opens the site.
 function drawFooter(ctx: CanvasRenderingContext2D, { ink, muted }: Ink, left: number, pageNumber: string): PdfLink {
   const nameLine = HEIGHT - 128;
@@ -209,7 +193,6 @@ async function openPoem(piece: Piece, paper: PoemPaper): Promise<OpenPoem> {
       y += size * LINE_HEIGHT;
     });
 
-    drawWatermark(ctx, ink.mark);
     return drawFooter(ctx, ink, footerLeft, pages.length > 1 ? `${page + 1} of ${pages.length}` : "");
   };
   return { title, pageCount: pages.length, drawPage };
