@@ -1,20 +1,14 @@
 import type { Piece } from "@/lib/db";
 import { makeImagePdf, PdfLink, PdfPage } from "@/lib/imagePdf";
+import { PoemPaper, paperPicture } from "@/lib/poemPapers";
 import { canQuote, getPassages, Passage } from "@/lib/quoteCard";
 import { AUTHOR_NAME, SITE_HOST, SITE_URL } from "@/lib/site";
 
-// The background is a detail of an untitled moonlit harbour by Edward Mitchell Bannister, about 1868, from
-// the Smithsonian American Art Museum (1983.95.76), which gives it to anyone to use freely (CC0).
-// `wash` is a thin coat of colour over the picture that keeps the words readable
-export type PoemPaper = { src: string; ink: string; muted: string; wash: string; mark: string };
-
-export const POEM_PAPER: PoemPaper = {
-  src: "/poem-paper.jpg",
-  ink: "#F4EEDF",
-  muted: "#CFC8B8",
-  wash: "rgba(6, 8, 6, 0.22)",
-  mark: "rgba(255, 255, 255, 0.12)",
+const INKS = {
+  light: { ink: "#FFF8EC", muted: "#F1E9DC", mark: "rgba(255, 255, 255, 0.13)" },
+  dark: { ink: "#211B18", muted: "#352D28", mark: "rgba(33, 27, 24, 0.13)" },
 };
+type Ink = (typeof INKS)["light"];
 
 // Held back until the author has checked who wrote it: Temporary Things
 const NOT_DOWNLOADABLE = new Set(["kKLZNVQ3Or4B3b7gAvrI"]);
@@ -153,15 +147,15 @@ function drawWatermark(ctx: CanvasRenderingContext2D, colour: string) {
 }
 
 // Marrgin on the left, the author on the right. Returns the part that opens the site.
-function drawFooter(ctx: CanvasRenderingContext2D, paper: PoemPaper, left: number, pageNumber: string): PdfLink {
+function drawFooter(ctx: CanvasRenderingContext2D, { ink, muted }: Ink, left: number, pageNumber: string): PdfLink {
   const nameLine = HEIGHT - 128;
   const smallLine = HEIGHT - 86;
-  ctx.fillStyle = paper.ink;
+  ctx.fillStyle = ink;
   ctx.font = `400 42px ${FONT}`;
   ctx.fillText(SITE_NAME, left, nameLine);
   ctx.textAlign = "right";
   ctx.fillText(AUTHOR_NAME, WIDTH - left, nameLine);
-  ctx.fillStyle = paper.muted;
+  ctx.fillStyle = muted;
   ctx.font = `400 28px ${FONT}`;
   ctx.fillText(pageNumber, WIDTH - left, smallLine);
   ctx.textAlign = "left";
@@ -177,7 +171,10 @@ async function toJpeg(canvas: HTMLCanvasElement): Promise<PdfPage> {
   return { jpeg: new Uint8Array(await blob.arrayBuffer()), width: canvas.width, height: canvas.height };
 }
 
-export async function makePoemPdf(piece: Piece, paper: PoemPaper = POEM_PAPER): Promise<Blob> {
+type OpenPoem = { title: string; pageCount: number; drawPage: (ctx: CanvasRenderingContext2D, page: number) => PdfLink };
+
+// Loads the fonts and background and sets the poem out on its pages, ready to be drawn
+async function openPoem(piece: Piece, paper: PoemPaper): Promise<OpenPoem> {
   if (!canDownloadPoem(piece)) throw new Error("This piece can't be downloaded");
   const title = piece.title?.trim() || "Untitled";
   const passages = getPassages(piece);
@@ -185,27 +182,19 @@ export async function makePoemPdf(piece: Piece, paper: PoemPaper = POEM_PAPER): 
 
   // The text decides which character sets are fetched, such as Twi letters
   const text = `${AUTHOR_NAME} ${SITE_NAME} ${SITE_HOST} ${title} ${passages.map((passage) => passage.text).join(" ")}`;
-  const [background] = await Promise.all([loadImage(paper.src), document.fonts.load(`400 48px ${FONT}`, text)]);
+  const [background] = await Promise.all([loadImage(paperPicture(paper)), document.fonts.load(`400 48px ${FONT}`, text)]);
 
-  const canvas = document.createElement("canvas");
-  canvas.width = WIDTH;
-  canvas.height = HEIGHT;
-  const ctx = canvas.getContext("2d");
-  if (!ctx) throw new Error("The page could not be made");
-  const { size, left, titleLines, pages } = layOut(ctx, passages, title);
-
+  const { size, left, titleLines, pages } = layOut(getContext(document.createElement("canvas")), passages, title);
   // In line with the poem, unless its lines are too short to fit both names under
   const footerLeft = Math.min(left, 300);
+  const ink = INKS[paper.ink];
 
-  const pictures: PdfPage[] = [];
-  for (const [i, rows] of pages.entries()) {
+  const drawPage = (ctx: CanvasRenderingContext2D, page: number) => {
     ctx.drawImage(background, 0, 0, WIDTH, HEIGHT);
-    ctx.fillStyle = paper.wash;
-    ctx.fillRect(0, 0, WIDTH, HEIGHT);
 
     let y = TOP;
-    ctx.fillStyle = paper.ink;
-    if (i === 0) {
+    ctx.fillStyle = ink.ink;
+    if (page === 0) {
       ctx.font = `400 ${TITLE_SIZE}px ${FONT}`;
       for (const line of titleLines) {
         ctx.fillText(line, left, y + TITLE_SIZE * 0.8);
@@ -214,15 +203,41 @@ export async function makePoemPdf(piece: Piece, paper: PoemPaper = POEM_PAPER): 
       y += TITLE_GAP;
     }
     ctx.font = `400 ${size}px ${FONT}`;
-    rows.forEach((row, n) => {
+    pages[page].forEach((row, n) => {
       if (n > 0) y += row.gap;
       ctx.fillText(row.text, left + row.indent, y + size);
       y += size * LINE_HEIGHT;
     });
 
-    drawWatermark(ctx, paper.mark);
+    drawWatermark(ctx, ink.mark);
+    return drawFooter(ctx, ink, footerLeft, pages.length > 1 ? `${page + 1} of ${pages.length}` : "");
+  };
+  return { title, pageCount: pages.length, drawPage };
+}
 
-    const link = drawFooter(ctx, paper, footerLeft, pages.length > 1 ? `${i + 1} of ${pages.length}` : "");
+function getContext(canvas: HTMLCanvasElement): CanvasRenderingContext2D {
+  canvas.width = WIDTH;
+  canvas.height = HEIGHT;
+  const ctx = canvas.getContext("2d");
+  if (!ctx) throw new Error("The page could not be made");
+  return ctx;
+}
+
+// Gets the first page ready, then hands back the step that draws it, so a slow one can be dropped
+export async function preparePreview(piece: Piece, paper: PoemPaper): Promise<(canvas: HTMLCanvasElement) => void> {
+  const { drawPage } = await openPoem(piece, paper);
+  return (canvas) => {
+    drawPage(getContext(canvas), 0);
+  };
+}
+
+export async function makePoemPdf(piece: Piece, paper: PoemPaper): Promise<Blob> {
+  const { title, pageCount, drawPage } = await openPoem(piece, paper);
+  const canvas = document.createElement("canvas");
+  const ctx = getContext(canvas);
+  const pictures: PdfPage[] = [];
+  for (let page = 0; page < pageCount; page++) {
+    const link = drawPage(ctx, page);
     pictures.push({ ...(await toJpeg(canvas)), link });
   }
   return makeImagePdf(pictures, { title, author: AUTHOR_NAME });
