@@ -1,0 +1,216 @@
+import type { Piece } from "@/lib/db";
+import { makeImagePdf, PdfPage } from "@/lib/imagePdf";
+import { canQuote, getPassages, Passage } from "@/lib/quoteCard";
+import { AUTHOR_NAME, SITE_HOST } from "@/lib/site";
+
+// The background is a detail of an untitled moonlit harbour by Edward Mitchell Bannister, about 1868, from
+// the Smithsonian American Art Museum (1983.95.76), which gives it to anyone to use freely (CC0).
+// `wash` is a thin coat of colour over the picture that keeps the words readable
+export type PoemPaper = { src: string; ink: string; muted: string; wash: string; mark: string };
+
+export const POEM_PAPER: PoemPaper = {
+  src: "/poem-paper.jpg",
+  ink: "#F4EEDF",
+  muted: "#CFC8B8",
+  wash: "rgba(6, 8, 6, 0.22)",
+  mark: "rgba(255, 255, 255, 0.12)",
+};
+
+// Held back until the author has checked who wrote it: Temporary Things
+const NOT_DOWNLOADABLE = new Set(["kKLZNVQ3Or4B3b7gAvrI"]);
+
+export function canDownloadPoem(piece: Piece): boolean {
+  return (!piece.mode || piece.mode === "poetry") && canQuote(piece) && !NOT_DOWNLOADABLE.has(piece.id);
+}
+
+// A4 at 150 dots an inch
+const WIDTH = 1240;
+const HEIGHT = 1754;
+const MARGIN = 130;
+const TEXT_WIDTH = WIDTH - MARGIN * 2;
+const TOP = 170;
+const BOTTOM = HEIGHT - 230;
+
+const MAX_SIZE = 40;
+const MIN_SIZE = 29;
+const LINE_HEIGHT = 1.42;
+const STANZA_GAP = 0.75;
+const TITLE_SIZE = 74;
+const TITLE_LINE = 80;
+const TITLE_GAP = 62;
+
+const FONT = "Marrgin, serif";
+
+type Row = { text: string; indent: number; gap: number; isBroken: boolean };
+type Layout = { size: number; left: number; titleLines: string[]; pages: Row[][] };
+
+function wrap(ctx: CanvasRenderingContext2D, text: string, width: number, hang: number): string[] {
+  const lines: string[] = [];
+  let line = "";
+  for (const word of text.split(/\s+/)) {
+    const longer = line ? `${line} ${word}` : word;
+    if (line && ctx.measureText(longer).width > width - (lines.length ? hang : 0)) {
+      lines.push(line);
+      line = word;
+    } else {
+      line = longer;
+    }
+  }
+  return [...lines, line];
+}
+
+// Where a page may end, from best to worst: between stanzas, then inside one but never leaving
+// a single line behind, or parting the halves of a line that had to wrap.
+function splitPages(rows: Row[], size: number, titleHeight: number): Row[][] {
+  const step = size * LINE_HEIGHT;
+  const pages: Row[][] = [];
+  let start = 0;
+  while (start < rows.length) {
+    const room = BOTTOM - TOP - (pages.length ? 0 : titleHeight);
+    let height = 0;
+    let end = start;
+    while (end < rows.length) {
+      const next = step + (end > start ? rows[end].gap : 0);
+      if (height + next > room) break;
+      height += next;
+      end++;
+    }
+    if (end < rows.length) {
+      const startsStanza = (i: number) => rows[i].gap > 0;
+      let stanza = end;
+      while (stanza > start && !startsStanza(stanza)) stanza--;
+      if (stanza - start >= (end - start) * 0.6) {
+        end = stanza;
+      } else {
+        let cut = end;
+        while (
+          cut > start + 1 &&
+          (rows[cut].isBroken || startsStanza(cut - 1) || cut + 1 === rows.length || startsStanza(cut + 1))
+        )
+          cut--;
+        if (cut > start + 1) end = cut;
+      }
+    }
+    end = Math.max(end, start + 1);
+    pages.push(rows.slice(start, end));
+    start = end;
+  }
+  return pages;
+}
+
+function layOutAt(ctx: CanvasRenderingContext2D, passages: Passage[], titleLines: string[], size: number) {
+  ctx.font = `400 ${size}px ${FONT}`;
+  const hang = size * 1.2;
+  const rows = passages.flatMap((passage, i) =>
+    wrap(ctx, passage.text, TEXT_WIDTH, hang).map((text, n) => ({
+      text,
+      indent: n ? hang : 0,
+      gap: !n && i > 0 && passage.newBlock ? size * LINE_HEIGHT * STANZA_GAP : 0,
+      isBroken: n > 0,
+    }))
+  );
+  const widest = Math.max(...rows.map((row) => row.indent + ctx.measureText(row.text).width));
+  const pages = splitPages(rows, size, titleLines.length * TITLE_LINE + TITLE_GAP);
+  return { size, left: Math.max(MARGIN, (WIDTH - widest) / 2), titleLines, pages, broken: rows.filter((row) => row.isBroken).length };
+}
+
+// The fewest pages first, then the fewest broken lines, then the largest letters
+function layOut(ctx: CanvasRenderingContext2D, passages: Passage[], title: string): Layout {
+  ctx.font = `400 ${TITLE_SIZE}px ${FONT}`;
+  const titleLines = wrap(ctx, title, TEXT_WIDTH, 0);
+  let best = layOutAt(ctx, passages, titleLines, MAX_SIZE);
+  for (let size = MAX_SIZE - 1; size >= MIN_SIZE; size--) {
+    const next = layOutAt(ctx, passages, titleLines, size);
+    if (next.pages.length < best.pages.length || (next.pages.length === best.pages.length && next.broken < best.broken)) best = next;
+  }
+  return best;
+}
+
+function loadImage(src: string): Promise<HTMLImageElement> {
+  return new Promise((resolve, reject) => {
+    const image = new Image();
+    image.onload = () => resolve(image);
+    image.onerror = () => reject(new Error("The background could not be loaded"));
+    image.src = src;
+  });
+}
+
+// The name runs across the whole page, over the words, so it can't be cropped away
+function drawWatermark(ctx: CanvasRenderingContext2D, colour: string) {
+  ctx.save();
+  ctx.translate(WIDTH / 2, HEIGHT / 2);
+  ctx.rotate(-Math.PI / 6);
+  ctx.fillStyle = colour;
+  ctx.font = `400 58px ${FONT}`;
+  const step = ctx.measureText(AUTHOR_NAME).width + 110;
+  for (let row = -7; row <= 7; row++) {
+    for (let column = -4; column <= 4; column++) {
+      ctx.fillText(AUTHOR_NAME, column * step + (row % 2 ? step / 2 : 0), row * 190);
+    }
+  }
+  ctx.restore();
+}
+
+async function toJpeg(canvas: HTMLCanvasElement): Promise<PdfPage> {
+  const blob = await new Promise<Blob | null>((resolve) => canvas.toBlob(resolve, "image/jpeg", 0.88));
+  if (!blob) throw new Error("The page could not be made");
+  return { jpeg: new Uint8Array(await blob.arrayBuffer()), width: canvas.width, height: canvas.height };
+}
+
+export async function makePoemPdf(piece: Piece, paper: PoemPaper = POEM_PAPER): Promise<Blob> {
+  if (!canDownloadPoem(piece)) throw new Error("This piece can't be downloaded");
+  const title = piece.title?.trim() || "Untitled";
+  const passages = getPassages(piece);
+  if (passages.length === 0) throw new Error("This poem has no words yet");
+
+  // The text decides which character sets are fetched, such as Twi letters
+  const text = `${AUTHOR_NAME} ${title} ${passages.map((passage) => passage.text).join(" ")}`;
+  const [background] = await Promise.all([loadImage(paper.src), document.fonts.load(`400 48px ${FONT}`, text)]);
+
+  const canvas = document.createElement("canvas");
+  canvas.width = WIDTH;
+  canvas.height = HEIGHT;
+  const ctx = canvas.getContext("2d");
+  if (!ctx) throw new Error("The page could not be made");
+  const { size, left, titleLines, pages } = layOut(ctx, passages, title);
+
+  const pictures: PdfPage[] = [];
+  for (const [i, rows] of pages.entries()) {
+    ctx.drawImage(background, 0, 0, WIDTH, HEIGHT);
+    ctx.fillStyle = paper.wash;
+    ctx.fillRect(0, 0, WIDTH, HEIGHT);
+
+    let y = TOP;
+    ctx.fillStyle = paper.ink;
+    if (i === 0) {
+      ctx.font = `400 ${TITLE_SIZE}px ${FONT}`;
+      for (const line of titleLines) {
+        ctx.fillText(line, left, y + TITLE_SIZE * 0.8);
+        y += TITLE_LINE;
+      }
+      y += TITLE_GAP;
+    }
+    ctx.font = `400 ${size}px ${FONT}`;
+    rows.forEach((row, n) => {
+      if (n > 0) y += row.gap;
+      ctx.fillText(row.text, left + row.indent, y + size);
+      y += size * LINE_HEIGHT;
+    });
+
+    drawWatermark(ctx, paper.mark);
+
+    ctx.fillStyle = paper.ink;
+    ctx.font = `400 42px ${FONT}`;
+    ctx.fillText(AUTHOR_NAME, left, HEIGHT - 128);
+    ctx.fillStyle = paper.muted;
+    ctx.font = `400 28px ${FONT}`;
+    ctx.fillText(SITE_HOST, left, HEIGHT - 86);
+    if (pages.length > 1) {
+      ctx.textAlign = "right";
+      ctx.fillText(`${i + 1} of ${pages.length}`, WIDTH - MARGIN, HEIGHT - 86);
+      ctx.textAlign = "left";
+    }
+    pictures.push(await toJpeg(canvas));
+  }
+  return makeImagePdf(pictures, { title, author: AUTHOR_NAME });
+}

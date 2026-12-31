@@ -18,6 +18,8 @@ import EmailSignup from "@/components/EmailSignup";
 import { HomeScreenCard } from "@/components/AddToHomeScreen";
 import CopyEmailButton from "@/components/CopyEmailButton";
 import QuoteCard from "@/components/QuoteCard";
+import PoemPdfButton from "@/components/PoemPdfButton";
+import { canDownloadPoem } from "@/lib/poemPdf";
 import { BUTTONDOWN_USERNAME } from "@/lib/newsletter";
 import { toPng } from 'html-to-image';
 import { useRef } from "react";
@@ -305,15 +307,19 @@ export default function ReadingPage({ params }: { params: Promise<{ id: string }
       >
         {/* Universal & Mode-Filtered Controls Toolbar */}
         <div className="flex flex-wrap justify-end mb-10 gap-3 font-sans">
-          {/* Universal: Tear Out (Export Canvas) */}
-          <button 
-            onClick={handleExport}
-            disabled={isExporting}
-            className="flex items-center gap-1.5 px-3.5 py-1.5 rounded-full transition-all bg-white/40 dark:bg-black/20 border border-gray-200 dark:border-gray-800 text-gray-600 hover:text-black dark:hover:text-white disabled:opacity-50 text-sm font-medium"
-          >
-            <Download size={15} />
-            <span>{isExporting ? "Tearing..." : "Tear Out"}</span>
-          </button>
+          {/* A poem downloads as a PDF with the author's name on it; other pieces can be torn out as a picture */}
+          {canDownloadPoem(shownPiece || piece) ? (
+            <PoemPdfButton piece={shownPiece || piece} />
+          ) : (
+            <button 
+              onClick={handleExport}
+              disabled={isExporting}
+              className="flex items-center gap-1.5 px-3.5 py-1.5 rounded-full transition-all bg-white/40 dark:bg-black/20 border border-gray-200 dark:border-gray-800 text-gray-600 hover:text-black dark:hover:text-white disabled:opacity-50 text-sm font-medium"
+            >
+              <Download size={15} />
+              <span>{isExporting ? "Tearing..." : "Tear Out"}</span>
+            </button>
+          )}
 
           <QuoteCard piece={shownPiece || piece} />
           
